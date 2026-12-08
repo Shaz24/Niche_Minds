@@ -1,0 +1,58 @@
+<!-- Variant: Action &amp; Filter -->
+<div class="flex flex-wrap items-center gap-3">
+      <!-- COMPONENT: chip-action -->
+      <button
+        data-component-id="chip-action"
+        data-component-type="chip"
+        data-component-variant="filter"
+        aria-pressed="false"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:border-primary hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change"
+      >
+        <span data-design-text-token="label-md" class="font-label text-label-md">Astrophysics</span>
+      </button>
+
+      <!-- COMPONENT: chip-filter-selected -->
+      <button
+        data-component-id="chip-filter-selected"
+        data-component-type="chip"
+        data-component-variant="filter"
+        aria-pressed="true"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary-container border border-primary text-on-primary-container shadow-[0_0_16px_rgba(57,139,255,0.2)] transition-colors duration-state-change"
+      >
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">AI/ML</span>
+      </button>
+    </div>
+
+<!-- Variant: Input -->
+<div class="flex flex-wrap items-center gap-3">
+      <!-- COMPONENT: chip-input -->
+      <span
+        data-component-id="chip-input"
+        data-component-type="chip"
+        data-component-variant="input"
+        class="inline-flex items-center gap-2 pl-3.5 pr-2 py-1.5 rounded-full bg-tertiary-container/60 border border-tertiary/40 text-on-tertiary-container"
+      >
+        <span data-design-text-token="label-md" class="font-label text-label-md">Philosophy</span>
+        <button type="button" aria-label="Remove Philosophy" class="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-surface-container-highest text-on-tertiary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+        </button>
+      </span>
+    </div>
+
+<!-- Variant: With Icon -->
+<div class="flex flex-wrap items-center gap-3">
+      <!-- COMPONENT: chip-with-icon -->
+      <button
+        data-component-id="chip-with-icon"
+        data-component-type="chip"
+        data-component-variant="with-icon"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant text-secondary hover:border-secondary transition-colors duration-state-change"
+      >
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Request custom interest</span>
+      </button>
+    </div>

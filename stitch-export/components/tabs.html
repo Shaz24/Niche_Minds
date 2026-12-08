@@ -1,0 +1,89 @@
+<!-- Variant: Horizontal -->
+<div>
+      <!-- COMPONENT: tabs-horizontal -->
+      <div
+        data-component-id="tabs-horizontal"
+        data-component-type="tabs"
+        data-component-variant="horizontal"
+        class="flex flex-col gap-4"
+      >
+        <div role="tablist" aria-label="Discussion sort" class="inline-flex items-center gap-1 p-1 rounded-full bg-surface-container-low border border-outline-variant w-fit">
+          <button
+            role="tab"
+            id="tab-latest"
+            aria-selected="true"
+            aria-controls="panel-latest"
+            tabindex="0"
+            class="px-4 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change"
+          >
+            <span data-design-text-token="label-lg">Latest</span>
+          </button>
+          <button
+            role="tab"
+            id="tab-popular"
+            aria-selected="false"
+            aria-controls="panel-popular"
+            tabindex="-1"
+            class="px-4 py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change"
+          >
+            <span data-design-text-token="label-lg">Popular</span>
+          </button>
+        </div>
+
+        <div
+          role="tabpanel"
+          id="panel-latest"
+          aria-labelledby="tab-latest"
+          tabindex="0"
+          class="p-4 rounded bg-surface-container border border-outline-variant text-body-md text-on-surface-variant"
+        >
+          Showing most recent thoughtful discussions.
+        </div>
+      </div>
+    </div>
+
+<!-- Variant: With Icon -->
+<div>
+      <!-- COMPONENT: tabs-with-icon -->
+      <div
+        data-component-id="tabs-with-icon"
+        data-component-type="tabs"
+        data-component-variant="with-icon"
+        class="flex flex-col gap-4"
+      >
+        <div role="tablist" aria-label="Search categories" class="flex flex-wrap items-center gap-2 border-b border-outline-variant pb-2">
+          <button
+            role="tab"
+            id="tab-communities"
+            aria-selected="true"
+            aria-controls="panel-communities"
+            tabindex="0"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container-high text-secondary border border-secondary/40 font-label text-label-lg"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>
+            <span data-design-text-token="label-lg">Communities</span>
+          </button>
+          <button
+            role="tab"
+            id="tab-discussions"
+            aria-selected="false"
+            aria-controls="panel-discussions"
+            tabindex="-1"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-lg"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">forum</span>
+            <span data-design-text-token="label-lg">Discussions</span>
+          </button>
+        </div>
+
+        <div
+          role="tabpanel"
+          id="panel-communities"
+          aria-labelledby="tab-communities"
+          tabindex="0"
+          class="p-4 rounded bg-surface-container border border-outline-variant text-body-md text-on-surface-variant"
+        >
+          Community results panel.
+        </div>
+      </div>
+    </div>

@@ -1,0 +1,35 @@
+<!-- Variant: Text -->
+<div class="max-w-md">
+      <!-- COMPONENT: input-field-text -->
+      <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-2">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">What can you talk about for hours?</span>
+        <input
+          type="text"
+          placeholder="e.g., Quantum computing, Odia literature, urban ecology"
+          aria-describedby="input-field-text-1-hint"
+          class="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change"
+        >
+        <span id="input-field-text-1-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+          This helps people with matching curiosities start a real conversation.
+        </span>
+      </label>
+    </div>
+
+<!-- Variant: With Icon -->
+<div class="max-w-md">
+      <!-- COMPONENT: input-field-icon -->
+      <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-2">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Search Niche Minds</span>
+        <div class="relative flex items-center">
+          <span aria-hidden="true" class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-3.5 pointer-events-none">search</span>
+          <input
+            type="search"
+            placeholder="Search communities, discussions, or interests"
+            class="w-full rounded-full bg-surface-container-low border border-outline-variant pl-11 pr-4 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change"
+          >
+        </div>
+        <span id="input-field-icon-1-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+          Try "Astrophysics", "Bhubaneswar", or "Philosophy".
+        </span>
+      </label>
+    </div>

@@ -1,0 +1,161 @@
+import { getSupabaseClient } from '../integrations/supabase/client';
+import { Interest, PreferredLanguage, Profile } from '../types/database';
+import { sanitizeUserText } from '../lib/utils';
+
+export async function getProfileById(userId: string): Promise<Profile | null> {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) return null;
+
+  const [{ data: uiRows }, { data: langRows }] = await Promise.all([
+    supabase.from('user_interests').select('interest:interests(*)').eq('user_id', userId),
+    supabase.from('user_languages').select('language').eq('user_id', userId),
+  ]);
+
+  const interests = (uiRows ?? [])
+    .map((row) => (row as unknown as { interest: Interest | null }).interest)
+    .filter((i): i is Interest => Boolean(i));
+
+  const languages = (langRows ?? []).map((row) => row.language as PreferredLanguage);
+
+  return { ...(data as Profile), interests, languages };
+}
+
+export async function getProfileByUsername(username: string): Promise<Profile | null> {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('username', username)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) return null;
+  return getProfileById(data.id);
+}
+
+export async function listAllInterests(): Promise<Interest[]> {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from('interests')
+    .select('*')
+    .order('category', { ascending: true })
+    .order('name', { ascending: true });
+
+  if (error) throw error;
+  return (data ?? []) as Interest[];
+}
+
+export async function createCustomInterest(name: string, userId: string): Promise<Interest> {
+  const supabase = getSupabaseClient();
+  const cleanName = sanitizeUserText(name);
+  const { data, error } = await supabase
+    .from('interests')
+    .insert({
+      name: cleanName,
+      category: 'Community Proposed',
+      is_custom: true,
+      created_by: userId,
+    })
+    .select('*')
+    .single();
+
+  if (error) throw error;
+  return data as Interest;
+}
+
+export async function updateUserInterestsAndLanguages(
+  userId: string,
+  interestIds: string[],
+  languages: PreferredLanguage[]
+) {
+  const supabase = getSupabaseClient();
+
+  await supabase.from('user_interests').delete().eq('user_id', userId);
+  if (interestIds.length > 0) {
+    const { error: intErr } = await supabase.from('user_interests').insert(
+      interestIds.map((interest_id) => ({ user_id: userId, interest_id }))
+    );
+    if (intErr) throw intErr;
+  }
+
+  await supabase.from('user_languages').delete().eq('user_id', userId);
+  if (languages.length > 0) {
+    const { error: langErr } = await supabase.from('user_languages').insert(
+      languages.map((language) => ({ user_id: userId, language }))
+    );
+    if (langErr) throw langErr;
+  }
+}
+
+export async function updateProfile(
+  userId: string,
+  patch: Partial<
+    Pick<
+      Profile,
+      | 'full_name'
+      | 'username'
+      | 'avatar_url'
+      | 'bio'
+      | 'conversation_topics'
+      | 'city'
+      | 'state'
+      | 'country'
+      | 'is_discoverable'
+      | 'email_digest'
+      | 'onboarding_completed'
+      | 'account_status'
+    >
+  >
+): Promise<Profile> {
+  const supabase = getSupabaseClient();
+  const sanitizedPatch = { ...patch };
+  if (sanitizedPatch.full_name !== undefined) {
+    sanitizedPatch.full_name = sanitizeUserText(sanitizedPatch.full_name);
+  }
+  if (sanitizedPatch.bio !== undefined) {
+    sanitizedPatch.bio = sanitizeUserText(sanitizedPatch.bio);
+  }
+  if (sanitizedPatch.conversation_topics !== undefined) {
+    sanitizedPatch.conversation_topics = sanitizeUserText(sanitizedPatch.conversation_topics);
+  }
+
+  const { data, error } = await supabase
+    .from('profiles')
+    .update(sanitizedPatch)
+    .eq('id', userId)
+    .select('*')
+    .single();
+
+  if (error) throw error;
+  return data as Profile;
+}
+
+export async function uploadAvatar(userId: string, file: File): Promise<string> {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    throw new Error('Only JPEG, PNG, and WebP images are allowed.');
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    throw new Error('Image must be 2 MB or smaller.');
+  }
+
+  const supabase = getSupabaseClient();
+  const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+  const filePath = `${userId}/avatar-${Date.now()}.${ext}`;
+
+  const { error: uploadErr } = await supabase.storage
+    .from('avatars')
+    .upload(filePath, file, { upsert: true });
+
+  if (uploadErr) throw uploadErr;
+
+  const { data } = supabase.storage.from('avatars').getPublicUrl(filePath);
+  await updateProfile(userId, { avatar_url: data.publicUrl });
+  return data.publicUrl;
+}
