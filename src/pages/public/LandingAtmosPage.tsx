@@ -223,9 +223,7 @@ export function LandingAtmosPage() {
                   Log in
                 </Link>
                 <Link to="/signup">
-                  <Button size="sm" className="shadow-[0_0_24px_rgba(125,160,255,0.35)]">
-                    Find your people
-                  </Button>
+                  <Button size="sm">Find your people</Button>
                 </Link>
               </>
             )}
@@ -258,7 +256,7 @@ export function LandingAtmosPage() {
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <Link to={user ? '/discover' : '/signup'}>
-                  <Button size="lg" className="shadow-[0_0_28px_rgba(57,139,255,0.38)]">
+                  <Button size="lg">
                     <Compass className="w-4 h-4" />
                     <span>{user ? 'Open Discover' : 'Join oneUPONzero free'}</span>
                   </Button>
@@ -576,7 +574,7 @@ export function LandingAtmosPage() {
                     onClick={() => setActivePromptIdx(idx)}
                     className={`text-left px-4 py-3 rounded-xl border font-label text-label-md transition-all ${
                       activePromptIdx === idx
-                        ? 'bg-[#0F1A38] border-[#7DA0FF]/60 text-white shadow-[0_0_24px_rgba(49,86,196,0.25)]'
+                        ? 'bg-[#121D3B] border-[#7DA0FF]/45 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_4px_14px_rgba(4,7,15,0.35)]'
                         : 'bg-white/[0.03] border-white/10 text-[#9AAAC2] hover:text-white hover:border-white/25'
                     }`}
                   >

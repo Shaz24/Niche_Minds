@@ -206,7 +206,7 @@ export function AppShell({
                   className={({ isActive }) =>
                     `flex items-center justify-between px-3.5 py-2.5 rounded-xl font-label text-label-md transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                       isActive
-                        ? 'bg-[#0F1A38] text-white border border-[#7DA0FF]/50 shadow-[0_0_20px_rgba(49,86,196,0.25)]'
+                        ? 'bg-[#121D3B] text-white border border-[#7DA0FF]/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_8px_rgba(4,7,15,0.3)]'
                         : 'text-[#9AAAC2] hover:text-white hover:bg-white/[0.04] border border-transparent'
                     }`
                   }
@@ -230,7 +230,7 @@ export function AppShell({
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label text-label-md transition-all duration-state-change ${
                   isActive
-                    ? 'bg-[#0F1A38] text-white border border-[#7DA0FF]/50 shadow-[0_0_20px_rgba(49,86,196,0.25)]'
+                    ? 'bg-[#121D3B] text-white border border-[#7DA0FF]/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_8px_rgba(4,7,15,0.3)]'
                     : 'text-[#9AAAC2] hover:text-white hover:bg-white/[0.04] border border-transparent'
                 }`
               }

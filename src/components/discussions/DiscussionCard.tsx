@@ -198,8 +198,8 @@ export function DiscussionCard({
             aria-pressed={discussion.has_reacted}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-[12px] transition-colors duration-state-change ${
               discussion.has_reacted
-                ? 'bg-[#0F1A38] text-[#7DA0FF] border border-[#7DA0FF]/50 shadow-[0_0_16px_rgba(125,160,255,0.2)]'
-                : 'bg-white/[0.04] text-[#9AAAC2] border border-white/10 hover:text-[#7DA0FF]'
+                ? 'bg-[#121D3B] text-[#9AABFF] border border-[#7DA0FF]/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                : 'bg-white/[0.04] text-[#9AAAC2] border border-white/10 hover:text-white hover:border-white/25'
             }`}
           >
             <Lightbulb className="w-3.5 h-3.5" />

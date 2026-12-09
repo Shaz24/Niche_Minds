@@ -4,18 +4,19 @@ import { Check, X } from 'lucide-react';
 import { cn, getInitials } from '../../lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-full font-label transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 disabled:opacity-50 disabled:cursor-not-allowed',
+  'inline-flex items-center justify-center gap-2 rounded-full font-label tracking-[-0.01em] transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 active:scale-[0.985] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100',
   {
     variants: {
       variant: {
         primary:
-          'bg-gradient-to-r from-[#7DA0FF] to-[#65C9FF] text-[#070A12] font-semibold shadow-[0_0_24px_rgba(125,160,255,0.32)] hover:brightness-110 focus-visible:ring-secondary',
+          'bg-gradient-to-b from-[#7F9CF5] to-[#5E7CE2] text-[#070A12] font-semibold border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_8px_rgba(4,7,15,0.45)] hover:from-[#8CA7F8] hover:to-[#6B88EA] focus-visible:ring-secondary',
         secondary:
-          'bg-white/[0.05] text-white border border-white/15 hover:border-[#7DA0FF]/60 hover:bg-white/[0.08] focus-visible:ring-primary',
-        tertiary: 'text-[#7DA0FF] hover:bg-white/[0.06] focus-visible:ring-secondary',
-        danger: 'bg-[#FF5F54] text-[#1A0503] font-semibold hover:opacity-90 focus-visible:ring-error',
+          'bg-white/[0.045] text-[#F4F7FF] border border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_1px_4px_rgba(4,7,15,0.28)] hover:border-white/25 hover:bg-white/[0.08] focus-visible:ring-primary',
+        tertiary: 'text-[#9AABFF] hover:text-white hover:bg-white/[0.05] focus-visible:ring-secondary',
+        danger:
+          'bg-[#D94E45] text-white font-semibold border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(4,7,15,0.4)] hover:bg-[#E55B52] focus-visible:ring-error',
         success:
-          'bg-[#2FC941]/15 border border-[#2FC941]/45 text-[#2FC941] hover:border-[#2FC941] focus-visible:ring-success',
+          'bg-[#2FC941]/10 border border-[#2FC941]/30 text-[#6FE386] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:bg-[#2FC941]/15 hover:border-[#2FC941]/45 focus-visible:ring-success',
       },
       size: {
         sm: 'px-4 py-1.5 text-label-md',
@@ -122,8 +123,8 @@ export function FilterChip({
       className={cn(
         'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border font-label text-label-md transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         selected
-          ? 'bg-[#0F1A38] border-[#7DA0FF]/70 text-white shadow-[0_0_20px_rgba(125,160,255,0.22)]'
-          : 'bg-white/[0.03] border-white/10 text-[#9AAAC2] hover:border-[#7DA0FF]/40 hover:text-white'
+          ? 'bg-[#142042] border-[#7DA0FF]/50 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_1px_6px_rgba(4,7,15,0.35)]'
+          : 'bg-white/[0.03] border-white/10 text-[#9AAAC2] hover:border-white/25 hover:bg-white/[0.05] hover:text-white'
       )}
     >
       {selected ? <Check className="w-3.5 h-3.5 text-[#7DA0FF]" /> : icon}
