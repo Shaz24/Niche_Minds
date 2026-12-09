@@ -8,7 +8,6 @@ import { PreferredLanguage } from '../../types/database';
 import { AppShell } from '../../components/layout/AppShell';
 import { globalSearch } from '../../services/search.service';
 import {
-  createCustomInterest,
   listAllInterests,
   updateProfile,
   updateUserInterestsAndLanguages,
@@ -17,6 +16,7 @@ import {
 import { updatePassword } from '../../services/auth.service';
 import { listBlockedUsers, unblockUser } from '../../services/moderation.service';
 import { DiscussionCard } from '../../components/discussions/DiscussionCard';
+import { OpenAlexTopicModal } from '../../components/interests/OpenAlexTopicModal';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import {
   Badge,
@@ -207,7 +207,6 @@ export function SettingsPage() {
   const [newPassword, setNewPassword] = useState('');
   const [interestSearch, setInterestSearch] = useState('');
   const [customTopicOpen, setCustomTopicOpen] = useState(false);
-  const [customTopicName, setCustomTopicName] = useState('');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -215,19 +214,6 @@ export function SettingsPage() {
   const { data: allInterests = [] } = useQuery({
     queryKey: ['interests'],
     queryFn: listAllInterests,
-  });
-
-  const customTopicMutation = useMutation({
-    mutationFn: (name: string) => createCustomInterest(name, user!.id),
-    onSuccess: (created) => {
-      queryClient.invalidateQueries({ queryKey: ['interests'] });
-      setSelectedInterestIds((prev) => (prev.includes(created.id) ? prev : [...prev, created.id]));
-      setCustomTopicName('');
-      setCustomTopicOpen(false);
-    },
-    onError: (err) => {
-      setErrorMessage(err instanceof Error ? err.message : 'Unable to add custom topic');
-    },
   });
 
   const groupedInterests = useMemo(() => {
@@ -657,39 +643,16 @@ export function SettingsPage() {
         </div>
       </Modal>
 
-      <Modal
-        open={customTopicOpen}
-        onClose={() => setCustomTopicOpen(false)}
-        title="Add a custom topic"
-        subtitle="Add any niche interest not already listed."
-      >
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!customTopicName.trim()) return;
-            customTopicMutation.mutate(customTopicName);
-          }}
-          className="flex flex-col gap-4"
-        >
-          <input
-            type="text"
-            value={customTopicName}
-            onChange={(e) => setCustomTopicName(e.target.value)}
-            placeholder="e.g. Vedic Astronomy, Jazz Harmony, Origami"
-            maxLength={50}
-            required
-            className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2.5 text-body-md text-white focus:border-[#7DA0FF] focus:outline-none"
-          />
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setCustomTopicOpen(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" size="sm" disabled={customTopicMutation.isPending}>
-              {customTopicMutation.isPending ? 'Adding...' : 'Add topic'}
-            </Button>
-          </div>
-        </form>
-      </Modal>
+      {user && (
+        <OpenAlexTopicModal
+          open={customTopicOpen}
+          onClose={() => setCustomTopicOpen(false)}
+          userId={user.id}
+          onAdded={(created) =>
+            setSelectedInterestIds((prev) => (prev.includes(created.id) ? prev : [...prev, created.id]))
+          }
+        />
+      )}
     </AppShell>
   );
 }

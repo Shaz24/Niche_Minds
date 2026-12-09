@@ -6,7 +6,6 @@ import { CheckCircle2, Plus, Search, Upload } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { PreferredLanguage } from '../../types/database';
 import {
-  createCustomInterest,
   listAllInterests,
   updateProfile,
   updateUserInterestsAndLanguages,
@@ -20,8 +19,9 @@ import {
   listConnections,
   sendConnectionRequest,
 } from '../../services/people.service';
-import { Badge, Button, Card, FilterChip, Modal, UserAvatar } from '../../components/ui/primitives';
+import { Badge, Button, Card, FilterChip, UserAvatar } from '../../components/ui/primitives';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
+import { OpenAlexTopicModal } from '../../components/interests/OpenAlexTopicModal';
 
 const inputCls =
   'w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2.5 text-body-md text-white placeholder:text-[#9AAAC2]/50 focus:border-[#7DA0FF] focus:outline-none';
@@ -44,7 +44,6 @@ export function OnboardingPage() {
   );
   const [interestSearch, setInterestSearch] = useState('');
   const [customModalOpen, setCustomModalOpen] = useState(false);
-  const [customInterestName, setCustomInterestName] = useState('');
 
   const [conversationTopics, setConversationTopics] = useState(profile?.conversation_topics ?? '');
   const [bio, setBio] = useState(profile?.bio ?? '');
@@ -80,16 +79,6 @@ export function OnboardingPage() {
 
   const [pendingConnectId, setPendingConnectId] = useState<string | null>(null);
   const [connectError, setConnectError] = useState<string | null>(null);
-
-  const customInterestMutation = useMutation({
-    mutationFn: (name: string) => createCustomInterest(name, user!.id),
-    onSuccess: (created) => {
-      queryClient.invalidateQueries({ queryKey: ['interests'] });
-      setSelectedInterestIds((prev) => [...prev, created.id]);
-      setCustomInterestName('');
-      setCustomModalOpen(false);
-    },
-  });
 
   const joinMutation = useMutation({
     mutationFn: (communityId: string) => joinCommunity(communityId, user!.id),
@@ -555,38 +544,16 @@ export function OnboardingPage() {
         </footer>
       </div>
 
-      <Modal
-        open={customModalOpen}
-        onClose={() => setCustomModalOpen(false)}
-        title="Request custom interest"
-        subtitle="Add a niche topic you would like to explore."
-      >
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!customInterestName.trim()) return;
-            customInterestMutation.mutate(customInterestName.trim());
-          }}
-          className="flex flex-col gap-4"
-        >
-          <input
-            type="text"
-            required
-            value={customInterestName}
-            onChange={(e) => setCustomInterestName(e.target.value)}
-            placeholder="e.g., Odia Classical Music"
-            className={inputCls}
-          />
-          <div className="flex justify-end gap-3">
-            <Button variant="secondary" size="sm" onClick={() => setCustomModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" size="sm" disabled={customInterestMutation.isPending}>
-              Add interest
-            </Button>
-          </div>
-        </form>
-      </Modal>
+      {user && (
+        <OpenAlexTopicModal
+          open={customModalOpen}
+          onClose={() => setCustomModalOpen(false)}
+          userId={user.id}
+          onAdded={(created) =>
+            setSelectedInterestIds((prev) => (prev.includes(created.id) ? prev : [...prev, created.id]))
+          }
+        />
+      )}
     </main>
   );
 }

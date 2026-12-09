@@ -52,14 +52,33 @@ export async function listAllInterests(): Promise<Interest[]> {
   return (data ?? []) as Interest[];
 }
 
-export async function createCustomInterest(name: string, userId: string): Promise<Interest> {
+export async function createCustomInterest(
+  name: string,
+  userId: string,
+  category = 'Community Proposed'
+): Promise<Interest> {
   const supabase = getSupabaseClient();
-  const cleanName = sanitizeUserText(name);
+  const cleanName = sanitizeUserText(name).slice(0, 50).trim();
+  if (cleanName.length < 2) {
+    throw new Error('Topic name must be at least 2 characters.');
+  }
+
+  const { data: existing } = await supabase
+    .from('interests')
+    .select('*')
+    .ilike('name', cleanName)
+    .maybeSingle();
+
+  if (existing) {
+    return existing as Interest;
+  }
+
+  const cleanCategory = sanitizeUserText(category).slice(0, 50).trim() || 'Community Proposed';
   const { data, error } = await supabase
     .from('interests')
     .insert({
       name: cleanName,
-      category: 'Community Proposed',
+      category: cleanCategory,
       is_custom: true,
       created_by: userId,
     })
