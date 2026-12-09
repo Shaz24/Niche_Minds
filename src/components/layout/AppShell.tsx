@@ -152,7 +152,7 @@ export function AppShell({
   const navContent = (
     <div className="flex flex-col gap-5 h-full justify-between">
       <div className="flex flex-col gap-5">
-        {/* Atmos Window Chrome Header */}
+        {/* Brand Header */}
         <div className="flex items-center justify-between px-2">
           <Link
             to="/discover"
@@ -164,11 +164,6 @@ export function AppShell({
             </span>
             <span className="font-display font-semibold text-title-md text-white">oneUPONzero</span>
           </Link>
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F54]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FFBE32]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#2FC941]" />
-          </div>
         </div>
 
         <div className="mx-2 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/10 flex items-center justify-between font-mono text-[11px] text-[#9AAAC2]">

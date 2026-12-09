@@ -44,12 +44,7 @@ function AuthShell({
       />
 
       <Card className="relative z-10 w-full max-w-md overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.65),0_0_50px_rgba(49,86,196,0.2)]">
-        <div className="h-10 px-4 border-b border-white/10 bg-white/[0.02] flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F54]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FFBE32]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#2FC941]" />
-          </div>
+        <div className="h-10 px-4 border-b border-white/10 bg-white/[0.02] flex items-center justify-end">
           <span className="font-mono text-[10px] tracking-widest text-[#7DA0FF]">
             {label}
           </span>

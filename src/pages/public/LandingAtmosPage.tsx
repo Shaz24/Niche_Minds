@@ -282,10 +282,7 @@ export function LandingAtmosPage() {
               {/* Window Chrome */}
               <div className="h-11 px-4 border-b border-white/10 bg-white/[0.02] flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-[#FF5F54]" />
-                  <span className="w-3 h-3 rounded-full bg-[#FFBE32]" />
-                  <span className="w-3 h-3 rounded-full bg-[#2FC941]" />
-                  <span className="ml-3 font-mono text-[11px] text-[#9AAAC2] hidden sm:inline">
+                  <span className="font-mono text-[11px] text-[#9AAAC2]">
                     oneUPONzero • Workspace v1.0
                   </span>
                 </div>

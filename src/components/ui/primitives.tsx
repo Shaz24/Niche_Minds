@@ -214,11 +214,6 @@ export function Modal({
     >
       <header className="flex items-start justify-between gap-4 mb-4 pb-3 border-b border-white/10">
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-1.5 mb-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F54]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FFBE32]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#2FC941]" />
-          </div>
           <h2 className="font-headline text-title-lg text-white">{title}</h2>
           {subtitle && <p className="font-body text-body-sm text-[#9AAAC2]">{subtitle}</p>}
         </div>
