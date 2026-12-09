@@ -1,0 +1,23 @@
+User-agent: *
+Allow: /
+Allow: /about
+Allow: /how-it-works
+Allow: /communities
+Allow: /help
+Allow: /privacy
+
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /onboarding
+Disallow: /discover
+Disallow: /discussions
+Disallow: /people
+Disallow: /profile/
+Disallow: /notifications
+Disallow: /search
+Disallow: /settings
+Disallow: /admin
+
+Sitemap: https://oneuponzero.com/sitemap.xml
