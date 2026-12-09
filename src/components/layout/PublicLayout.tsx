@@ -34,7 +34,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
                 <Network className="w-4 h-4" />
               </span>
               <span className="font-display font-semibold text-title-md text-white tracking-tight">
-                Niche Minds
+                oneUPONzero
               </span>
             </Link>
 
@@ -114,7 +114,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
       <footer className="relative z-10 border-t border-white/10 bg-[#05070D]">
         <div className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-lg py-10 flex flex-wrap items-center justify-between gap-4">
           <p className="font-mono text-[11px] text-[#9AAAC2]">
-            © 2026 Niche Minds • Find your kind of curious.
+            © 2026 oneUPONzero • Find your kind of curious.
           </p>
           <div className="flex flex-wrap items-center gap-6">
             <Link to="/about" className="font-body text-body-sm text-[#9AAAC2] hover:text-white">

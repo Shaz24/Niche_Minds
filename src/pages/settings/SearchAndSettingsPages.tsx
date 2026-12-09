@@ -61,7 +61,7 @@ export function GlobalSearchPage() {
             POSTGRESQL FULL-TEXT SEARCH
           </p>
           <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-white">
-            Search Niche Minds
+            Search oneUPONzero
           </h1>
         </div>
         <label className="relative flex items-center">
@@ -90,7 +90,7 @@ export function GlobalSearchPage() {
       {!debouncedQuery.trim() ? (
         <EmptyState
           icon={<Search className="w-5 h-5" />}
-          title="Search across Niche Minds"
+          title="Search across oneUPONzero"
           description="Type an interest, city, community name, or discussion keyword."
         />
       ) : isFetching ? (

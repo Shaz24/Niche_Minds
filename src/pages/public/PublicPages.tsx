@@ -21,7 +21,7 @@ export function AboutPage() {
             Built for the curious ones who felt out of place.
           </h1>
           <p className="font-body text-body-lg text-[#9AAAC2] text-pretty">
-            Niche Minds started in Odisha with a simple observation: smart, introspective students
+            oneUPONzero started in Odisha with a simple observation: smart, introspective students
             and young professionals often have nobody in their immediate circle who wants to talk
             about astrophysics, Odia literature, systems thinking, or philosophy for hours.
           </p>
@@ -30,7 +30,7 @@ export function AboutPage() {
         <section className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
           <Card className="h-full p-6 flex flex-col gap-3">
             <Brain className="w-6 h-6 text-[#7DA0FF]" />
-            <h2 className="font-headline text-headline-sm text-white">Why Niche Minds exists</h2>
+            <h2 className="font-headline text-headline-sm text-white">Why oneUPONzero exists</h2>
             <p className="font-body text-body-md text-[#9AAAC2] text-pretty">
               Conventional social platforms reward outrage, selfies, and viral brevity. We built a
               calm, ad-free sanctuary where shared intellectual curiosity is the only currency.
@@ -167,7 +167,7 @@ export function HelpFaqPage() {
           <Badge className="mb-3">SUPPORT</Badge>
           <h1 className="font-headline text-headline-lg text-white">Help &amp; FAQ</h1>
           <p className="font-body text-body-lg text-[#9AAAC2] mt-1">
-            Common questions about Niche Minds.
+            Common questions about oneUPONzero.
           </p>
         </header>
 
@@ -175,10 +175,10 @@ export function HelpFaqPage() {
           <Card className="p-5">
             <details open>
               <summary className="font-title text-title-md text-white cursor-pointer">
-                Is Niche Minds really free?
+                Is oneUPONzero really free?
               </summary>
               <p className="font-body text-body-md text-[#9AAAC2] mt-2">
-                Yes. Niche Minds is 100% free with no subscriptions, no paywalls, and no ad-driven feeds.
+                Yes. oneUPONzero is 100% free with no subscriptions, no paywalls, and no ad-driven feeds.
               </p>
             </details>
           </Card>

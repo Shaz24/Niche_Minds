@@ -50,7 +50,7 @@ function AuthShell({
             <span className="w-2.5 h-2.5 rounded-full bg-[#FFBE32]" />
             <span className="w-2.5 h-2.5 rounded-full bg-[#2FC941]" />
           </div>
-          <span className="font-mono text-[10px] tracking-widest uppercase text-[#7DA0FF]">
+          <span className="font-mono text-[10px] tracking-widest text-[#7DA0FF]">
             {label}
           </span>
         </div>
@@ -117,9 +117,9 @@ export function LoginPage() {
 
   return (
     <AuthShell
-      label="NICHE MINDS • AUTH"
+      label="oneUPONzero • AUTH"
       title="Welcome back"
-      subtitle="Log in to continue your conversations on Niche Minds."
+      subtitle="Log in to continue your conversations on oneUPONzero."
     >
       <Button variant="secondary" onClick={handleGoogle} className="w-full">
         <KeyRound className="w-4 h-4 text-[#7DA0FF]" />
@@ -171,7 +171,7 @@ export function LoginPage() {
       </form>
 
       <p className="text-center font-body text-body-sm text-[#9AAAC2]">
-        New to Niche Minds?{' '}
+        New to oneUPONzero?{' '}
         <Link to="/signup" className="font-label text-[#7DA0FF] hover:underline">
           Create a free account
         </Link>
@@ -221,8 +221,8 @@ export function SignupPage() {
 
   return (
     <AuthShell
-      label="NICHE MINDS • REGISTER"
-      title="Join Niche Minds"
+      label="oneUPONzero • REGISTER"
+      title="Join oneUPONzero"
       subtitle="Free forever. Find your kind of curious."
     >
       {serverError && (
@@ -360,7 +360,7 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthShell
-      label="NICHE MINDS • RECOVERY"
+      label="oneUPONzero • RECOVERY"
       title="Reset your password"
       subtitle="Enter your email address and we will send a recovery link."
     >
@@ -422,7 +422,7 @@ export function ResetPasswordPage() {
 
   return (
     <AuthShell
-      label="NICHE MINDS • NEW PASSWORD"
+      label="oneUPONzero • NEW PASSWORD"
       title="Create new password"
       subtitle="Choose a strong password of at least 8 characters."
     >

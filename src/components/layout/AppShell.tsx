@@ -162,7 +162,7 @@ export function AppShell({
             <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#0F1A38] border border-[#7DA0FF]/40 text-[#7DA0FF]">
               <Network className="w-4 h-4" />
             </span>
-            <span className="font-display font-semibold text-title-md text-white">Niche Minds</span>
+            <span className="font-display font-semibold text-title-md text-white">oneUPONzero</span>
           </Link>
           <div className="flex items-center gap-1.5" aria-hidden="true">
             <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F54]" />
@@ -285,7 +285,7 @@ export function AppShell({
             <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#0F1A38] border border-[#7DA0FF]/40 text-[#7DA0FF]">
               <Network className="w-4 h-4" />
             </span>
-            <span className="font-display font-semibold text-title-md text-white">Niche Minds</span>
+            <span className="font-display font-semibold text-title-md text-white">oneUPONzero</span>
           </Link>
         </div>
 

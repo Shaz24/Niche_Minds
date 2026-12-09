@@ -9,7 +9,7 @@ export function useRealtimeSubscriptions(userId?: string, activeDiscussionId?: s
     if (!isSupabaseConfigured || !supabase || !userId) return;
 
     const channel = supabase
-      .channel(`niche-minds-realtime-${userId}`)
+      .channel(`oneuponzero-realtime-${userId}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'discussions' },

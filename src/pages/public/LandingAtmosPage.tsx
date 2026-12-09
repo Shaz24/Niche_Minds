@@ -45,7 +45,7 @@ const PREVIEW_PROMPTS = [
   },
   {
     id: 'scoring',
-    question: 'How does Niche Minds match people without swiping?',
+    question: 'How does oneUPONzero match people without swiping?',
     answer:
       'Every match is calculated transparently in PostgreSQL: 60% shared interests, 25% conversation topics, 10% language compatibility, and 5% regional proximity.',
     highlights: [
@@ -64,8 +64,8 @@ const REGIONAL_SIGNALS = [
 
 const FAQ_ITEMS = [
   {
-    q: 'Is Niche Minds really free?',
-    a: 'Yes. Niche Minds is 100% free with no subscriptions, no paywalls, and no ad-driven engagement loops.',
+    q: 'Is oneUPONzero really free?',
+    a: 'Yes. oneUPONzero is 100% free with no subscriptions, no paywalls, and no ad-driven engagement loops.',
   },
   {
     q: 'Is this a dating app?',
@@ -168,7 +168,7 @@ export function LandingAtmosPage() {
                 <Network className="w-4 h-4" />
               </span>
               <span className="font-display font-semibold text-title-md text-white tracking-tight">
-                Niche Minds
+                oneUPONzero
               </span>
             </Link>
 
@@ -252,7 +252,7 @@ export function LandingAtmosPage() {
 
             <div className="lg:col-span-5 flex flex-col gap-5">
               <p className="font-body text-body-lg text-[#9AAAC2] text-pretty">
-                Niche Minds connects introverted college students and young builders through shared
+                oneUPONzero connects introverted college students and young builders through shared
                 interests, calm communities, and threaded text discussions—built for people you
                 can talk to for hours.
               </p>
@@ -260,7 +260,7 @@ export function LandingAtmosPage() {
                 <Link to={user ? '/discover' : '/signup'}>
                   <Button size="lg" className="shadow-[0_0_28px_rgba(57,139,255,0.38)]">
                     <Compass className="w-4 h-4" />
-                    <span>{user ? 'Open Discover' : 'Join Niche Minds free'}</span>
+                    <span>{user ? 'Open Discover' : 'Join oneUPONzero free'}</span>
                   </Button>
                 </Link>
                 <Link to="/communities">
@@ -286,7 +286,7 @@ export function LandingAtmosPage() {
                   <span className="w-3 h-3 rounded-full bg-[#FFBE32]" />
                   <span className="w-3 h-3 rounded-full bg-[#2FC941]" />
                   <span className="ml-3 font-mono text-[11px] text-[#9AAAC2] hidden sm:inline">
-                    Niche Minds • Workspace v1.0
+                    oneUPONzero • Workspace v1.0
                   </span>
                 </div>
                 <span className="font-mono text-[11px] text-[#7DA0FF] hidden md:inline">
@@ -567,7 +567,7 @@ export function LandingAtmosPage() {
                 Find people you actually want to talk to.
               </h2>
               <p className="font-body text-body-md text-[#9AAAC2]">
-                Select a curiosity query to preview how Niche Minds connects students and young
+                Select a curiosity query to preview how oneUPONzero connects students and young
                 professionals across Odisha and India.
               </p>
 
@@ -593,7 +593,7 @@ export function LandingAtmosPage() {
               <div className="rounded-2xl bg-[#0D111C]/90 border border-white/12 p-6 shadow-[0_24px_70px_rgba(0,0,0,0.55)] flex flex-col gap-5">
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <span className="font-mono text-[11px] text-[#7DA0FF]">
-                    NICHE MINDS INTELLIGENCE
+                    oneUPONzero • INTELLIGENCE
                   </span>
                   <span className="font-mono text-[11px] text-[#2FC941]">● Connected</span>
                 </div>
@@ -854,7 +854,7 @@ export function LandingAtmosPage() {
                 <Network className="w-4 h-4" />
               </span>
               <span className="font-display font-semibold text-title-md text-white">
-                Niche Minds
+                oneUPONzero
               </span>
             </div>
             <p className="font-body text-body-sm text-[#9AAAC2]">
@@ -915,7 +915,7 @@ export function LandingAtmosPage() {
         </div>
         <div className="border-t border-white/10 py-5 px-gutter-md lg:px-gutter-lg max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-4">
           <p className="font-mono text-[11px] text-[#9AAAC2]">
-            © 2026 Niche Minds. All rights reserved.
+            © 2026 oneUPONzero. All rights reserved.
           </p>
           <p className="font-mono text-[11px] text-[#9AAAC2]">
             Atmos-inspired interface • Supabase + React

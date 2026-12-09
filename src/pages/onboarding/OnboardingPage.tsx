@@ -436,7 +436,7 @@ export function OnboardingPage() {
                       <CheckCircle2 className="w-7 h-7" />
                     </span>
                     <h1 className="font-headline text-headline-lg text-white">
-                      Welcome to Niche Minds, {fullName.split(' ')[0] || 'friend'}.
+                      Welcome to oneUPONzero, {fullName.split(' ')[0] || 'friend'}.
                     </h1>
                     <p className="font-body text-body-md text-[#9AAAC2] max-w-xl">
                       Your preferences are saved. Join communities or connect with peers below.

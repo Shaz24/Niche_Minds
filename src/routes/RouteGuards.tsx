@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Button, Card } from '../components/ui/primitives';
 
-function FullScreenSpinner({ message = 'Loading Niche Minds...' }: { message?: string }) {
+function FullScreenSpinner({ message = 'Loading oneUPONzero...' }: { message?: string }) {
   return (
     <main className="min-h-screen flex items-center justify-center bg-surface text-on-surface">
       <div className="flex flex-col items-center gap-3">
@@ -34,7 +34,7 @@ export function ProtectedRoute({
             Supabase configuration required
           </h1>
           <p className="font-body text-body-md text-on-surface-variant">
-            To sign in and access protected Niche Minds workflows, add{' '}
+            To sign in and access protected oneUPONzero workflows, add{' '}
             <code className="font-mono text-secondary">VITE_SUPABASE_URL</code> and{' '}
             <code className="font-mono text-secondary">VITE_SUPABASE_ANON_KEY</code> to your{' '}
             <code className="font-mono text-secondary">.env</code> file and apply the SQL migrations in{' '}

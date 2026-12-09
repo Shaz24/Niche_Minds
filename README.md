@@ -1,4 +1,4 @@
-# Niche Minds — *Find your kind of curious.*
+# oneUPONzero — *Find your kind of curious.*
 
 An interest-based social platform connecting curious, introverted students and young professionals through niche communities, thoughtful text discussions, and weighted interest matching.
 
@@ -6,7 +6,7 @@ An interest-based social platform connecting curious, introverted students and y
 
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, `lucide-react`, `react-router-dom`, `@tanstack/react-query`, `react-hook-form`, `zod`
 - **Backend:** Supabase (Auth, PostgreSQL, Row Level Security, Realtime, Storage, Edge Functions)
-- **Design System:** *Niche Minds — Obsidian Glass* (`#090D16` background, `#101827` surface, `#151E30` card, `#398BFF` primary, `#65C9FF` secondary, `#9AABFF` highlight)
+- **Design System:** *oneUPONzero — Obsidian Glass* (`#090D16` background, `#101827` surface, `#151E30` card, `#398BFF` primary, `#65C9FF` secondary, `#9AABFF` highlight)
 
 ## Environment Variables
 
