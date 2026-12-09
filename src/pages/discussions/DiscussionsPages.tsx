@@ -69,13 +69,16 @@ export function DiscussionsFeedPage() {
 
   return (
     <AppShell>
-      <header className="flex flex-col gap-4 pb-4 border-b border-outline-variant/50">
+      <header className="flex flex-col gap-4 pb-4 border-b border-white/10">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface">
+            <p className="font-mono text-[11px] uppercase tracking-widest text-[#7DA0FF]">
+              REALTIME THREADS
+            </p>
+            <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-white">
               Discussion rooms
             </h1>
-            <p className="font-body text-body-md text-on-surface-variant">
+            <p className="font-body text-body-md text-[#9AAAC2]">
               Chronological and community-driven conversations.
             </p>
           </div>
@@ -87,30 +90,30 @@ export function DiscussionsFeedPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="relative flex-1 min-w-[220px] flex items-center">
-            <Search className="w-4 h-4 text-on-surface-variant absolute left-4 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#9AAAC2] absolute left-4 pointer-events-none" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search discussions..."
-              className="w-full rounded-full bg-surface-container-low border border-outline-variant pl-11 pr-4 py-2.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
+              className="w-full rounded-full bg-[#0B0F1A] border border-white/10 pl-11 pr-4 py-2.5 text-body-md text-white focus:border-[#7DA0FF] focus:outline-none"
             />
           </label>
 
           <div
             role="tablist"
             aria-label="Sort discussions"
-            className="inline-flex items-center gap-1 p-1 rounded-full bg-surface-container-low border border-outline-variant"
+            className="inline-flex items-center gap-1 p-1 rounded-full bg-[#0B0F1A] border border-white/10"
           >
             <button
               type="button"
               role="tab"
               aria-selected={sort === 'latest'}
               onClick={() => setSort('latest')}
-              className={`px-4 py-1.5 rounded-full font-label text-label-md ${
+              className={`px-4 py-1.5 rounded-full font-mono text-[12px] transition-colors ${
                 sort === 'latest'
-                  ? 'bg-primary text-on-primary'
-                  : 'text-on-surface-variant hover:text-on-surface'
+                  ? 'bg-[#0F1A38] text-[#7DA0FF] border border-[#7DA0FF]/40'
+                  : 'text-[#9AAAC2] hover:text-white'
               }`}
             >
               Latest
@@ -120,10 +123,10 @@ export function DiscussionsFeedPage() {
               role="tab"
               aria-selected={sort === 'popular'}
               onClick={() => setSort('popular')}
-              className={`px-4 py-1.5 rounded-full font-label text-label-md ${
+              className={`px-4 py-1.5 rounded-full font-mono text-[12px] transition-colors ${
                 sort === 'popular'
-                  ? 'bg-primary text-on-primary'
-                  : 'text-on-surface-variant hover:text-on-surface'
+                  ? 'bg-[#0F1A38] text-[#7DA0FF] border border-[#7DA0FF]/40'
+                  : 'text-[#9AAAC2] hover:text-white'
               }`}
             >
               Popular
@@ -133,7 +136,7 @@ export function DiscussionsFeedPage() {
       </header>
 
       {isLoading ? (
-        <Card className="p-6 text-body-md text-on-surface-variant">Loading discussions...</Card>
+        <Card className="p-6 text-body-md text-[#9AAAC2]">Loading discussions...</Card>
       ) : discussions.length === 0 ? (
         <EmptyState
           icon={<MessageSquarePlus className="w-5 h-5" />}
@@ -160,7 +163,7 @@ export function DiscussionsFeedPage() {
           <select
             value={communityId || communities[0]?.id || ''}
             onChange={(e) => setCommunityId(e.target.value)}
-            className="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 text-body-md text-on-surface"
+            className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-3 py-2.5 text-body-md text-white"
           >
             {communities.map((c) => (
               <option key={c.id} value={c.id}>
@@ -174,7 +177,7 @@ export function DiscussionsFeedPage() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Discussion title"
-            className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2.5 text-body-md text-on-surface"
+            className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2.5 text-body-md text-white"
           />
           <textarea
             rows={4}
@@ -182,7 +185,7 @@ export function DiscussionsFeedPage() {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Share your perspective..."
-            className="w-full rounded bg-surface-container-low border border-outline-variant p-3 text-body-md text-on-surface"
+            className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-3 text-body-md text-white"
           />
           <div className="flex justify-end gap-3">
             <Button variant="secondary" size="sm" onClick={() => setComposerOpen(false)}>
@@ -238,16 +241,14 @@ export function DiscussionDetailPage() {
 
   return (
     <AppShell activeDiscussionId={id}>
-      <Link to="/discussions" className="font-label text-label-md text-secondary hover:underline">
+      <Link to="/discussions" className="font-mono text-[12px] text-[#7DA0FF] hover:underline">
         ← Back to discussions
       </Link>
 
       {isLoading ? (
-        <Card className="p-6 text-body-md text-on-surface-variant">Loading thread...</Card>
+        <Card className="p-6 text-body-md text-[#9AAAC2]">Loading thread...</Card>
       ) : !discussion ? (
-        <Card className="p-6 text-body-md text-on-surface-variant">
-          Discussion not found or removed.
-        </Card>
+        <Card className="p-6 text-body-md text-[#9AAAC2]">Discussion not found or removed.</Card>
       ) : (
         <>
           <DiscussionCard
@@ -257,7 +258,7 @@ export function DiscussionDetailPage() {
           />
 
           <Card className="p-5 lg:p-6 flex flex-col gap-5">
-            <h2 className="font-headline text-title-lg text-on-surface">
+            <h2 className="font-headline text-title-lg text-white">
               Replies ({flatComments.length})
             </h2>
 
@@ -276,7 +277,7 @@ export function DiscussionDetailPage() {
                   value={replyContent}
                   onChange={(e) => setReplyContent(e.target.value)}
                   placeholder="Add a thoughtful reply... (use @username to mention someone)"
-                  className="w-full rounded bg-surface-container-low border border-outline-variant p-3 text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none"
+                  className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-3 text-body-md text-white placeholder:text-[#9AAAC2]/55 focus:border-[#7DA0FF] focus:outline-none"
                 />
                 <div className="flex justify-end">
                   <Button type="submit" size="sm" disabled={replyMutation.isPending}>
@@ -287,7 +288,7 @@ export function DiscussionDetailPage() {
             )}
 
             {commentTree.length === 0 ? (
-              <p className="font-body text-body-md text-on-surface-variant">
+              <p className="font-body text-body-md text-[#9AAAC2]">
                 No replies yet — share the first thoughtful response.
               </p>
             ) : (

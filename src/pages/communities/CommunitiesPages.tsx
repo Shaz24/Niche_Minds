@@ -67,22 +67,25 @@ export function CommunitiesExplorePage() {
     <div className="flex flex-col gap-gutter-lg">
       <header className="flex flex-col gap-gutter-md">
         <div>
-          <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-[#7DA0FF]">
+            COMMUNITIES DIRECTORY
+          </p>
+          <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-white">
             Explore communities
           </h1>
-          <p className="font-body text-body-md text-on-surface-variant">
+          <p className="font-body text-body-md text-[#9AAAC2]">
             Quiet, focused circles organized by shared curiosity.
           </p>
         </div>
 
         <label className="relative flex items-center">
-          <Search className="w-5 h-5 text-on-surface-variant absolute left-4 pointer-events-none" />
+          <Search className="w-5 h-5 text-[#9AAAC2] absolute left-4 pointer-events-none" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter communities by topic, language, or keyword..."
-            className="w-full rounded-full bg-surface-container-low border border-outline-variant pl-12 pr-4 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none"
+            className="w-full rounded-full bg-[#0B0F1A] border border-white/10 pl-12 pr-4 py-3 text-body-md text-white placeholder:text-[#9AAAC2]/55 focus:border-[#7DA0FF] focus:outline-none"
           />
         </label>
 
@@ -99,7 +102,7 @@ export function CommunitiesExplorePage() {
       </header>
 
       {isLoading ? (
-        <Card className="p-6 text-body-md text-on-surface-variant">Loading communities...</Card>
+        <Card className="p-6 text-body-md text-[#9AAAC2]">Loading communities...</Card>
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={<Users className="w-5 h-5" />}
@@ -111,7 +114,7 @@ export function CommunitiesExplorePage() {
           {filtered.map((community) => (
             <Card
               key={community.id}
-              className="h-full overflow-hidden flex flex-col justify-between hover:border-primary/60 transition-colors duration-state-change"
+              className="h-full overflow-hidden flex flex-col justify-between hover:border-[#7DA0FF]/50 transition-colors"
             >
               <Link to={`/communities/${community.id}`} className="block">
                 {community.cover_url && (
@@ -123,23 +126,21 @@ export function CommunitiesExplorePage() {
                 )}
                 <div className="p-5 flex flex-col gap-2">
                   <div className="flex items-start justify-between gap-2">
-                    <h2 className="font-title text-title-md text-on-surface hover:text-secondary">
+                    <h2 className="font-title text-title-md text-white hover:text-[#7DA0FF]">
                       {community.name}
                     </h2>
                     <Badge>{community.category}</Badge>
                   </div>
-                  <p className="font-body text-body-sm text-on-surface-variant tabular-nums">
+                  <p className="font-mono text-[11px] text-[#9AAAC2] tabular-nums">
                     {community.member_count} members • {community.channels.length} channels
                   </p>
-                  <p className="font-body text-body-md text-on-surface-variant text-pretty">
+                  <p className="font-body text-body-md text-[#9AAAC2] text-pretty">
                     {community.description}
                   </p>
                 </div>
               </Link>
-              <footer className="px-5 pb-5 pt-3 border-t border-outline-variant/50 flex items-center justify-between">
-                <span className="font-label text-label-md text-secondary">
-                  {community.languages}
-                </span>
+              <footer className="px-5 pb-5 pt-3 border-t border-white/10 flex items-center justify-between">
+                <span className="font-mono text-[11px] text-[#7DA0FF]">{community.languages}</span>
                 <Button
                   size="sm"
                   variant={community.is_member ? 'success' : 'primary'}
@@ -245,16 +246,20 @@ export function CommunityDetailsPage() {
   const sidebarExtras = community ? (
     <>
       <Card className="p-5 flex flex-col gap-3">
-        <h2 className="font-headline text-title-md text-on-surface">Community rules</h2>
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-[#7DA0FF]">Rules</p>
+          <h2 className="font-headline text-title-md text-white">Community guidelines</h2>
+        </div>
         {community.rules.length === 0 ? (
-          <p className="font-body text-body-sm text-on-surface-variant">
+          <p className="font-body text-body-sm text-[#9AAAC2]">
             Be curious, respectful, and cite sources when making factual claims.
           </p>
         ) : (
-          <ul className="flex flex-col gap-2 font-body text-body-sm text-on-surface-variant">
+          <ul className="flex flex-col gap-2 font-body text-body-sm text-[#9AAAC2]">
             {community.rules.map((r, i) => (
               <li key={r}>
-                {i + 1}. {r}
+                <span className="font-mono text-[#7DA0FF] mr-1.5">0{i + 1}.</span>
+                {r}
               </li>
             ))}
           </ul>
@@ -262,7 +267,7 @@ export function CommunityDetailsPage() {
       </Card>
 
       <Card className="p-5 flex flex-col gap-3">
-        <h2 className="font-headline text-title-md text-on-surface">
+        <h2 className="font-headline text-title-md text-white">
           Members ({community.member_count})
         </h2>
         <div className="flex flex-col gap-2.5">
@@ -270,12 +275,10 @@ export function CommunityDetailsPage() {
             <Link
               key={m.id}
               to={`/profile/${m.username}`}
-              className="flex items-center gap-2.5 hover:text-secondary"
+              className="flex items-center gap-2.5 hover:text-[#7DA0FF]"
             >
               <UserAvatar src={m.avatar_url} name={m.full_name} size="sm" />
-              <span className="font-label text-label-md text-on-surface truncate">
-                {m.full_name}
-              </span>
+              <span className="font-label text-label-md text-white truncate">{m.full_name}</span>
             </Link>
           ))}
         </div>
@@ -286,16 +289,16 @@ export function CommunityDetailsPage() {
   return (
     <AppShell rightSidebarExtras={sidebarExtras}>
       {isLoading || !community ? (
-        <Card className="p-6 text-body-md text-on-surface-variant">
+        <Card className="p-6 text-body-md text-[#9AAAC2]">
           {isLoading ? 'Loading community...' : 'Community not found.'}
         </Card>
       ) : (
         <>
-          <Link to="/communities" className="font-label text-label-md text-secondary hover:underline">
+          <Link to="/communities" className="font-mono text-[12px] text-[#7DA0FF] hover:underline">
             ← Back to communities
           </Link>
 
-          <Card className="rounded-xl overflow-hidden">
+          <Card className="overflow-hidden">
             {community.cover_url && (
               <img
                 src={community.cover_url}
@@ -306,18 +309,14 @@ export function CommunityDetailsPage() {
             <div className="p-6 flex flex-wrap items-start justify-between gap-4">
               <div className="max-w-xl flex flex-col gap-1.5">
                 <div className="flex items-center gap-2">
-                  <h1 className="font-headline text-headline-md text-on-surface">
-                    {community.name}
-                  </h1>
+                  <h1 className="font-headline text-headline-md text-white">{community.name}</h1>
                   <Badge>{community.category}</Badge>
                 </div>
-                <p className="font-body text-body-sm text-secondary tabular-nums">
+                <p className="font-mono text-[11px] text-[#7DA0FF] tabular-nums">
                   {community.member_count} members • {community.channels.length} channels •{' '}
                   {community.languages}
                 </p>
-                <p className="font-body text-body-md text-on-surface-variant mt-1">
-                  {community.description}
-                </p>
+                <p className="font-body text-body-md text-[#9AAAC2] mt-1">{community.description}</p>
               </div>
               <div className="flex items-center gap-2">
                 <Button
@@ -358,7 +357,7 @@ export function CommunityDetailsPage() {
           </section>
 
           <section className="flex flex-col gap-gutter-md">
-            <h2 className="font-headline text-title-lg text-on-surface">Discussions</h2>
+            <h2 className="font-headline text-title-lg text-white">Discussions</h2>
             {discussions.length === 0 ? (
               <EmptyState
                 icon={<MessageSquarePlus className="w-5 h-5" />}
@@ -386,7 +385,7 @@ export function CommunityDetailsPage() {
               <select
                 value={channel}
                 onChange={(e) => setChannel(e.target.value)}
-                className="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 text-body-md text-on-surface"
+                className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-3 py-2.5 text-body-md text-white"
               >
                 {community.channels.map((ch) => (
                   <option key={ch} value={ch}>
@@ -400,7 +399,7 @@ export function CommunityDetailsPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Discussion title"
-                className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2.5 text-body-md text-on-surface"
+                className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2.5 text-body-md text-white"
               />
               <textarea
                 rows={4}
@@ -408,7 +407,7 @@ export function CommunityDetailsPage() {
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder="Write your thoughts..."
-                className="w-full rounded bg-surface-container-low border border-outline-variant p-3 text-body-md text-on-surface"
+                className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-3 text-body-md text-white"
               />
               <div className="flex justify-end gap-3">
                 <Button variant="secondary" size="sm" onClick={() => setComposerOpen(false)}>

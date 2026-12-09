@@ -36,10 +36,13 @@ export function NotificationsPage() {
     <AppShell>
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-[#7DA0FF]">
+            REALTIME SIGNALS
+          </p>
+          <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-white">
             Notifications
           </h1>
-          <p className="font-body text-body-md text-on-surface-variant">
+          <p className="font-body text-body-md text-[#9AAAC2]">
             Realtime alerts for connection requests, thread replies, and community announcements.
           </p>
         </div>
@@ -55,7 +58,7 @@ export function NotificationsPage() {
       </header>
 
       {isLoading ? (
-        <Card className="p-6 text-body-md text-on-surface-variant">Loading notifications...</Card>
+        <Card className="p-6 text-body-md text-[#9AAAC2]">Loading notifications...</Card>
       ) : notifications.length === 0 ? (
         <EmptyState
           icon={<Bell className="w-5 h-5" />}
@@ -72,28 +75,28 @@ export function NotificationsPage() {
                 if (!n.is_read) await markOneMutation.mutateAsync(n.id);
                 navigate(n.link_path || '/discover');
               }}
-              className={`w-full text-left rounded-md border p-4 flex items-center justify-between gap-4 transition-colors duration-state-change ${
+              className={`w-full text-left rounded-2xl border p-4 flex items-center justify-between gap-4 transition-colors duration-state-change ${
                 !n.is_read
-                  ? 'bg-surface-container-high/70 border-primary/50'
-                  : 'bg-surface-container/80 border-outline-variant'
+                  ? 'bg-[#0F1A38]/70 border-[#7DA0FF]/50 shadow-[0_0_24px_rgba(49,86,196,0.2)]'
+                  : 'bg-[#0D111C]/80 border-white/10 hover:border-white/25'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
                 {n.actor ? (
                   <UserAvatar src={n.actor.avatar_url} name={n.actor.full_name} size="md" />
                 ) : (
-                  <span className="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                  <span className="w-10 h-10 rounded-full bg-[#0F1A38] border border-[#7DA0FF]/40 text-[#7DA0FF] flex items-center justify-center shrink-0">
                     <Bell className="w-5 h-5" />
                   </span>
                 )}
                 <div className="min-w-0">
-                  <p className="font-label text-label-lg text-on-surface">{n.title}</p>
+                  <p className="font-label text-label-lg text-white">{n.title}</p>
                   {n.body && (
-                    <p className="font-body text-body-sm text-on-surface-variant truncate">{n.body}</p>
+                    <p className="font-body text-body-sm text-[#9AAAC2] truncate">{n.body}</p>
                   )}
                 </div>
               </div>
-              <span className="font-mono text-label-sm text-on-surface-variant shrink-0">
+              <span className="font-mono text-[11px] text-[#7DA0FF] shrink-0">
                 {formatRelativeTime(n.created_at)}
               </span>
             </button>

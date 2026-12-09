@@ -93,7 +93,7 @@ export function DiscussionCard({
   };
 
   return (
-    <Card className="p-5 lg:p-6 flex flex-col gap-4">
+    <Card className="p-5 lg:p-6 flex flex-col gap-4 hover:border-white/20 transition-colors">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <Link to={`/profile/${discussion.author?.username ?? ''}`}>
@@ -106,12 +106,12 @@ export function DiscussionCard({
           <div className="min-w-0">
             <Link
               to={`/profile/${discussion.author?.username ?? ''}`}
-              className="font-label text-label-lg text-on-surface hover:text-secondary truncate block"
+              className="font-label text-label-lg text-white hover:text-[#7DA0FF] truncate block"
             >
               {discussion.author?.full_name ?? 'Curious Mind'}
             </Link>
-            <p className="font-body text-body-sm text-on-surface-variant truncate">
-              <Link to={`/communities/${discussion.community_id}`} className="hover:underline">
+            <p className="font-mono text-[11px] text-[#9AAAC2] truncate">
+              <Link to={`/communities/${discussion.community_id}`} className="text-[#7DA0FF] hover:underline">
                 {discussion.community?.name ?? 'Community'}
               </Link>{' '}
               • {discussion.channel} • {formatRelativeTime(discussion.created_at)}
@@ -141,7 +141,7 @@ export function DiscussionCard({
                 onClick={() => deleteMutation.mutate()}
                 disabled={deleteMutation.isPending}
               >
-                <Trash2 className="w-4 h-4 text-error" />
+                <Trash2 className="w-4 h-4 text-[#FF5F54]" />
               </Button>
             </>
           )}
@@ -163,17 +163,17 @@ export function DiscussionCard({
 
       <div className="flex flex-col gap-2">
         {expanded ? (
-          <h1 className="font-headline text-headline-sm text-on-surface">{discussion.title}</h1>
+          <h1 className="font-headline text-headline-sm text-white">{discussion.title}</h1>
         ) : (
           <Link to={`/discussions/${discussion.id}`} className="group">
-            <h3 className="font-title text-title-lg text-on-surface group-hover:text-secondary transition-colors">
+            <h3 className="font-title text-title-lg text-white group-hover:text-[#7DA0FF] transition-colors">
               {discussion.title}
             </h3>
           </Link>
         )}
 
         <p
-          className={`font-body text-body-md text-on-surface-variant whitespace-pre-wrap text-pretty ${
+          className={`font-body text-body-md text-[#9AAAC2] whitespace-pre-wrap text-pretty ${
             expanded ? 'max-w-prose' : 'line-clamp-3'
           }`}
         >
@@ -189,37 +189,37 @@ export function DiscussionCard({
         )}
       </div>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-outline-variant/50">
+      <footer className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             disabled={!user || reactMutation.isPending}
             onClick={() => reactMutation.mutate()}
             aria-pressed={discussion.has_reacted}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-label text-label-md transition-colors duration-state-change ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-[12px] transition-colors duration-state-change ${
               discussion.has_reacted
-                ? 'bg-primary-container text-secondary border border-primary/40'
-                : 'bg-surface-container-high text-on-surface-variant hover:text-secondary'
+                ? 'bg-[#0F1A38] text-[#7DA0FF] border border-[#7DA0FF]/50 shadow-[0_0_16px_rgba(125,160,255,0.2)]'
+                : 'bg-white/[0.04] text-[#9AAAC2] border border-white/10 hover:text-[#7DA0FF]'
             }`}
           >
-            <Lightbulb className="w-4 h-4" />
+            <Lightbulb className="w-3.5 h-3.5" />
             <span className="tabular-nums">{discussion.reaction_count}</span>
           </button>
 
           <Link
             to={`/discussions/${discussion.id}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label text-label-md"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[#9AAAC2] hover:text-white font-mono text-[12px]"
           >
-            <MessageSquare className="w-4 h-4" />
+            <MessageSquare className="w-3.5 h-3.5" />
             <span className="tabular-nums">{discussion.comment_count} replies</span>
           </Link>
 
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label text-label-md"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[#9AAAC2] hover:text-white font-mono text-[12px]"
           >
-            {copied ? <Check className="w-4 h-4 text-success" /> : <Share2 className="w-4 h-4" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-[#2FC941]" /> : <Share2 className="w-3.5 h-3.5" />}
             <span>{copied ? 'Copied' : 'Share'}</span>
           </button>
         </div>
@@ -227,7 +227,7 @@ export function DiscussionCard({
         {!expanded && (
           <Link
             to={`/discussions/${discussion.id}`}
-            className="font-label text-label-md text-secondary hover:underline"
+            className="font-mono text-[12px] text-[#7DA0FF] hover:underline"
           >
             Read thread →
           </Link>
@@ -247,14 +247,14 @@ export function DiscussionCard({
             required
             value={editTitle}
             onChange={(e) => setEditTitle(e.target.value)}
-            className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2.5 text-body-md text-on-surface"
+            className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2.5 text-body-md text-white"
           />
           <textarea
             rows={4}
             required
             value={editContent}
             onChange={(e) => setEditContent(e.target.value)}
-            className="w-full rounded bg-surface-container-low border border-outline-variant p-3 text-body-md text-on-surface"
+            className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-3 text-body-md text-white"
           />
           <div className="flex justify-end gap-3">
             <Button variant="secondary" size="sm" onClick={() => setEditOpen(false)}>
@@ -275,7 +275,7 @@ export function DiscussionCard({
       >
         {reportSent ? (
           <div className="flex flex-col gap-4">
-            <p className="text-body-md text-success">
+            <p className="text-body-md text-[#2FC941]">
               Report submitted. Moderators will review this thread shortly.
             </p>
             <div className="flex justify-end">
@@ -295,7 +295,7 @@ export function DiscussionCard({
             <select
               value={reportCat}
               onChange={(e) => setReportCat(e.target.value as ReportCategory)}
-              className="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 text-body-md text-on-surface"
+              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-3 py-2.5 text-body-md text-white"
             >
               <option value="spam">Spam</option>
               <option value="harassment">Harassment</option>
@@ -311,7 +311,7 @@ export function DiscussionCard({
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
               placeholder="Briefly describe the issue..."
-              className="w-full rounded bg-surface-container-low border border-outline-variant p-3 text-body-md text-on-surface"
+              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-3 text-body-md text-white"
             />
             <div className="flex justify-end gap-3">
               <Button variant="secondary" size="sm" onClick={() => setReportOpen(false)}>

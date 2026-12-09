@@ -94,19 +94,19 @@ function CommentNode({
           />
         </Link>
         <div
-          className={`flex-1 rounded p-4 flex flex-col gap-2 ${
+          className={`flex-1 rounded-xl p-4 flex flex-col gap-2 border ${
             comment.depth > 0
-              ? 'bg-surface-container-high/50 border-l-2 border-primary/50'
-              : 'bg-surface-container-high/80'
+              ? 'bg-[#0B0F1A]/80 border-white/10 border-l-2 border-l-[#7DA0FF]/60'
+              : 'bg-white/[0.03] border-white/10'
           }`}
         >
           <div className="flex items-center justify-between gap-2">
             <Link
               to={`/profile/${comment.author?.username ?? ''}`}
-              className="font-label text-label-md text-on-surface hover:text-secondary"
+              className="font-label text-label-md text-white hover:text-[#7DA0FF]"
             >
               {comment.author?.full_name ?? 'Curious Mind'}{' '}
-              <span className="text-on-surface-variant font-normal">
+              <span className="font-mono text-[11px] text-[#9AAAC2] font-normal">
                 • {formatRelativeTime(comment.created_at)}
               </span>
             </Link>
@@ -118,14 +118,14 @@ function CommentNode({
                   setReportSent(false);
                   setReportOpen(true);
                 }}
-                className="text-on-surface-variant hover:text-error"
+                className="text-[#9AAAC2] hover:text-[#FF5F54]"
               >
                 <Flag className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
 
-          <p className="font-body text-body-md text-on-surface-variant whitespace-pre-wrap">
+          <p className="font-body text-body-md text-[#9AAAC2] whitespace-pre-wrap">
             {comment.content}
           </p>
 
@@ -134,10 +134,10 @@ function CommentNode({
               type="button"
               disabled={!user || reactMutation.isPending}
               onClick={() => reactMutation.mutate()}
-              className={`inline-flex items-center gap-1 text-label-sm font-label ${
+              className={`inline-flex items-center gap-1 font-mono text-[11px] ${
                 comment.has_reacted
-                  ? 'text-secondary'
-                  : 'text-on-surface-variant hover:text-secondary'
+                  ? 'text-[#7DA0FF]'
+                  : 'text-[#9AAAC2] hover:text-[#7DA0FF]'
               }`}
             >
               <Lightbulb className="w-3.5 h-3.5" />
@@ -148,7 +148,7 @@ function CommentNode({
               <button
                 type="button"
                 onClick={() => setReplyOpen((v) => !v)}
-                className="inline-flex items-center gap-1 text-label-sm font-label text-on-surface-variant hover:text-on-surface"
+                className="inline-flex items-center gap-1 font-mono text-[11px] text-[#9AAAC2] hover:text-white"
               >
                 <CornerDownRight className="w-3.5 h-3.5" />
                 <span>Reply</span>
@@ -171,7 +171,7 @@ function CommentNode({
                 value={replyContent}
                 onChange={(e) => setReplyContent(e.target.value)}
                 placeholder="Write a thoughtful reply..."
-                className="w-full rounded bg-surface-container-low border border-outline-variant p-2.5 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+                className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-2.5 text-body-sm text-white focus:border-[#7DA0FF] focus:outline-none"
               />
               <div className="flex justify-end gap-2">
                 <Button size="sm" variant="secondary" onClick={() => setReplyOpen(false)}>
@@ -197,7 +197,7 @@ function CommentNode({
       <Modal open={reportOpen} onClose={() => setReportOpen(false)} title="Report comment">
         {reportSent ? (
           <div className="flex flex-col gap-3">
-            <p className="text-body-md text-success">Comment reported for moderation review.</p>
+            <p className="text-body-md text-[#2FC941]">Comment reported for moderation review.</p>
             <Button size="sm" variant="secondary" onClick={() => setReportOpen(false)}>
               Close
             </Button>
@@ -213,7 +213,7 @@ function CommentNode({
             <select
               value={reportCategory}
               onChange={(e) => setReportCategory(e.target.value as ReportCategory)}
-              className="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 text-body-md text-on-surface"
+              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-3 py-2 text-body-md text-white"
             >
               <option value="spam">Spam</option>
               <option value="harassment">Harassment</option>
@@ -229,7 +229,7 @@ function CommentNode({
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
               placeholder="Reason..."
-              className="w-full rounded bg-surface-container-low border border-outline-variant p-3 text-body-md text-on-surface"
+              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-3 text-body-md text-white"
             />
             <div className="flex justify-end gap-2">
               <Button size="sm" variant="secondary" onClick={() => setReportOpen(false)}>

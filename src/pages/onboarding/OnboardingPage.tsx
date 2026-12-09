@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, Plus, Search, Upload } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { PreferredLanguage } from '../../types/database';
@@ -13,7 +14,10 @@ import {
 } from '../../services/profile.service';
 import { joinCommunity, listCommunities } from '../../services/community.service';
 import { getPeopleRecommendations, sendConnectionRequest } from '../../services/people.service';
-import { Button, Card, FilterChip, Modal, UserAvatar } from '../../components/ui/primitives';
+import { Badge, Button, Card, FilterChip, Modal, UserAvatar } from '../../components/ui/primitives';
+
+const inputCls =
+  'w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2.5 text-body-md text-white placeholder:text-[#9AAAC2]/50 focus:border-[#7DA0FF] focus:outline-none';
 
 export function OnboardingPage() {
   const { user, profile, refreshProfile } = useAuth();
@@ -133,336 +137,375 @@ export function OnboardingPage() {
   };
 
   return (
-    <main className="min-h-screen max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-12 flex flex-col justify-between gap-gutter-lg">
-      <div className="flex flex-col gap-gutter-lg">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">
-              Step {step} of 5
-            </span>
-            <span className="font-body text-body-sm text-on-surface-variant">
-              {step === 1 && 'Personal information'}
-              {step === 2 && 'Select interests'}
-              {step === 3 && 'Personal introduction'}
-              {step === 4 && 'Language preferences'}
-              {step === 5 && 'Ready to explore'}
-            </span>
+    <main className="min-h-screen bg-[#070A12] atmos-grid-bg relative overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[820px] h-[380px] rounded-full bg-[#3156C4]/22 blur-[140px]"
+      />
+
+      <div className="relative z-10 min-h-screen max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-12 flex flex-col justify-between gap-gutter-lg">
+        <div className="flex flex-col gap-gutter-lg">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Badge>STEP 0{step} / 05</Badge>
+              <span className="font-mono text-[12px] text-[#9AAAC2]">
+                {step === 1 && 'Personal information'}
+                {step === 2 && 'Select interests'}
+                {step === 3 && 'Personal introduction'}
+                {step === 4 && 'Language preferences'}
+                {step === 5 && 'Ready to explore'}
+              </span>
+            </div>
+            {step === 2 && (
+              <span className="font-mono text-[12px] text-[#7DA0FF] tabular-nums">
+                {selectedInterestIds.length} selected
+              </span>
+            )}
           </div>
-          {step === 2 && (
-            <span className="font-label text-label-md text-secondary tabular-nums">
-              {selectedInterestIds.length} selected
-            </span>
+
+          <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">
+            <motion.div
+              className="h-full bg-gradient-to-r from-[#7DA0FF] to-[#65C9FF]"
+              initial={false}
+              animate={{ width: `${(step / 5) * 100}%` }}
+              transition={{ duration: 0.3 }}
+            />
+          </div>
+
+          {errorMsg && (
+            <div role="alert" className="rounded-xl bg-[#FF5F54]/10 border border-[#FF5F54]/40 p-3 text-body-sm text-[#FF5F54]">
+              {errorMsg}
+            </div>
           )}
-        </div>
 
-        {errorMsg && (
-          <div role="alert" className="rounded bg-error/10 border border-error/40 p-3 text-body-sm text-error">
-            {errorMsg}
-          </div>
-        )}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={step}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.22 }}
+            >
+              {step === 1 && (
+                <Card className="p-6 flex flex-col gap-5">
+                  <div>
+                    <h1 className="font-headline text-headline-md text-white">
+                      Tell us who you are
+                    </h1>
+                    <p className="font-body text-body-md text-[#9AAAC2] mt-1">
+                      Your name, handle, and city help nearby curious people connect with you.
+                    </p>
+                  </div>
 
-        {step === 1 && (
-          <Card className="p-6 flex flex-col gap-5">
-            <div>
-              <h1 className="font-headline text-headline-md text-on-surface">
-                Tell us who you are
-              </h1>
-              <p className="font-body text-body-md text-on-surface-variant mt-1">
-                Your name, handle, and city help nearby curious people connect with you.
-              </p>
-            </div>
+                  <div className="flex items-center gap-4">
+                    <UserAvatar src={avatarUrl} name={fullName || 'Niche Mind'} size="xl" />
+                    <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.05] border border-white/15 font-label text-label-md text-white hover:border-[#7DA0FF]">
+                      <Upload className="w-4 h-4 text-[#7DA0FF]" />
+                      <span>Upload profile image</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="sr-only"
+                        onChange={handleAvatarChange}
+                      />
+                    </label>
+                  </div>
 
-            <div className="flex items-center gap-4">
-              <UserAvatar src={avatarUrl} name={fullName || 'Niche Mind'} size="xl" />
-              <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant font-label text-label-md text-on-surface hover:border-primary">
-                <Upload className="w-4 h-4" />
-                <span>Upload profile image</span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="sr-only"
-                  onChange={handleAvatarChange}
-                />
-              </label>
-            </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <label className="flex flex-col gap-1.5">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+                        Full name
+                      </span>
+                      <input
+                        type="text"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        className={inputCls}
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1.5">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+                        Username
+                      </span>
+                      <input
+                        type="text"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        className={inputCls}
+                      />
+                    </label>
+                  </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <label className="flex flex-col gap-1.5">
-                <span className="font-label text-label-md text-on-surface">Full name</span>
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="font-label text-label-md text-on-surface">Username</span>
-                <input
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
-                />
-              </label>
-            </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <label className="flex flex-col gap-1.5">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+                        City
+                      </span>
+                      <input
+                        type="text"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        className={inputCls}
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1.5">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+                        State
+                      </span>
+                      <input
+                        type="text"
+                        value={stateName}
+                        onChange={(e) => setStateName(e.target.value)}
+                        className={inputCls}
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1.5">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+                        Country
+                      </span>
+                      <input
+                        type="text"
+                        value={country}
+                        onChange={(e) => setCountry(e.target.value)}
+                        className={inputCls}
+                      />
+                    </label>
+                  </div>
+                </Card>
+              )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <label className="flex flex-col gap-1.5">
-                <span className="font-label text-label-md text-on-surface">City</span>
-                <input
-                  type="text"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="font-label text-label-md text-on-surface">State</span>
-                <input
-                  type="text"
-                  value={stateName}
-                  onChange={(e) => setStateName(e.target.value)}
-                  className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="font-label text-label-md text-on-surface">Country</span>
-                <input
-                  type="text"
-                  value={country}
-                  onChange={(e) => setCountry(e.target.value)}
-                  className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
-                />
-              </label>
-            </div>
-          </Card>
-        )}
+              {step === 2 && (
+                <div className="flex flex-col gap-5">
+                  <div>
+                    <h1 className="font-headline text-headline-md text-white">
+                      What sparks your curiosity?
+                    </h1>
+                    <p className="font-body text-body-md text-[#9AAAC2] mt-1">
+                      Select multiple interests so we can recommend communities and thoughtful people.
+                    </p>
+                  </div>
 
-        {step === 2 && (
-          <div className="flex flex-col gap-5">
-            <div>
-              <h1 className="font-headline text-headline-md text-on-surface">
-                What sparks your curiosity?
-              </h1>
-              <p className="font-body text-body-md text-on-surface-variant mt-1">
-                Select multiple interests so we can recommend communities and thoughtful people.
-              </p>
-            </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="relative flex-1 min-w-[220px] flex items-center">
+                      <Search className="w-4 h-4 text-[#9AAAC2] absolute left-4 pointer-events-none" />
+                      <input
+                        type="search"
+                        value={interestSearch}
+                        onChange={(e) => setInterestSearch(e.target.value)}
+                        placeholder="Search interests..."
+                        className="w-full rounded-full bg-[#0B0F1A] border border-white/10 pl-11 pr-4 py-2.5 text-body-md text-white focus:border-[#7DA0FF] focus:outline-none"
+                      />
+                    </label>
+                    <Button variant="secondary" size="sm" onClick={() => setCustomModalOpen(true)}>
+                      <Plus className="w-4 h-4" />
+                      <span>Request custom interest</span>
+                    </Button>
+                  </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <label className="relative flex-1 min-w-[220px] flex items-center">
-                <Search className="w-4 h-4 text-on-surface-variant absolute left-4 pointer-events-none" />
-                <input
-                  type="search"
-                  value={interestSearch}
-                  onChange={(e) => setInterestSearch(e.target.value)}
-                  placeholder="Search interests..."
-                  className="w-full rounded-full bg-surface-container-low border border-outline-variant pl-11 pr-4 py-2.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
-                />
-              </label>
-              <Button variant="secondary" size="sm" onClick={() => setCustomModalOpen(true)}>
-                <Plus className="w-4 h-4" />
-                <span>Request custom interest</span>
-              </Button>
-            </div>
+                  <Card className="p-6 flex flex-col gap-6">
+                    {groupedInterests.map(([category, items]) => (
+                      <div key={category} className="flex flex-col gap-3">
+                        <h2 className="font-mono text-[11px] uppercase tracking-wider text-[#7DA0FF]">
+                          {category}
+                        </h2>
+                        <div className="flex flex-wrap gap-2">
+                          {items.map((item) => (
+                            <FilterChip
+                              key={item.id}
+                              label={item.name}
+                              selected={selectedInterestIds.includes(item.id)}
+                              onClick={() =>
+                                setSelectedInterestIds((prev) =>
+                                  prev.includes(item.id)
+                                    ? prev.filter((id) => id !== item.id)
+                                    : [...prev, item.id]
+                                )
+                              }
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </Card>
+                </div>
+              )}
 
-            <Card className="p-6 flex flex-col gap-6">
-              {groupedInterests.map(([category, items]) => (
-                <div key={category} className="flex flex-col gap-3">
-                  <h2 className="font-title text-title-md text-on-surface">{category}</h2>
-                  <div className="flex flex-wrap gap-2">
-                    {items.map((item) => (
+              {step === 3 && (
+                <Card className="p-6 flex flex-col gap-5">
+                  <div>
+                    <h1 className="font-headline text-headline-md text-white">
+                      Introduce your mind, not your resume.
+                    </h1>
+                    <p className="font-body text-body-md text-[#9AAAC2] mt-1">
+                      Share what excites you so like-minded people know how to start a conversation.
+                    </p>
+                  </div>
+
+                  <label className="flex flex-col gap-1.5">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+                      What can you talk about for hours?
+                    </span>
+                    <textarea
+                      rows={3}
+                      value={conversationTopics}
+                      onChange={(e) => setConversationTopics(e.target.value)}
+                      placeholder="e.g., Local-first AI for Odia, Samanta Chandrasekhar’s astronomy, and Stoic ethics"
+                      className={inputCls}
+                    />
+                  </label>
+
+                  <label className="flex flex-col gap-1.5">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+                      Short personal bio
+                    </span>
+                    <textarea
+                      rows={3}
+                      value={bio}
+                      onChange={(e) => setBio(e.target.value)}
+                      placeholder="Tell others a little about your background and current curiosities..."
+                      className={inputCls}
+                    />
+                  </label>
+                </Card>
+              )}
+
+              {step === 4 && (
+                <Card className="p-6 flex flex-col gap-5">
+                  <div>
+                    <h1 className="font-headline text-headline-md text-white">
+                      Preferred languages
+                    </h1>
+                    <p className="font-body text-body-md text-[#9AAAC2] mt-1">
+                      Choose the languages you feel comfortable reading and conversing in.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-3">
+                    {(['English', 'Hindi', 'Odia'] as PreferredLanguage[]).map((lang) => (
                       <FilterChip
-                        key={item.id}
-                        label={item.name}
-                        selected={selectedInterestIds.includes(item.id)}
+                        key={lang}
+                        label={lang}
+                        selected={languages.includes(lang)}
                         onClick={() =>
-                          setSelectedInterestIds((prev) =>
-                            prev.includes(item.id)
-                              ? prev.filter((id) => id !== item.id)
-                              : [...prev, item.id]
+                          setLanguages((prev) =>
+                            prev.includes(lang)
+                              ? prev.length > 1
+                                ? prev.filter((l) => l !== lang)
+                                : prev
+                              : [...prev, lang]
                           )
                         }
                       />
                     ))}
                   </div>
-                </div>
-              ))}
-            </Card>
-          </div>
-        )}
+                </Card>
+              )}
 
-        {step === 3 && (
-          <Card className="p-6 flex flex-col gap-5">
-            <div>
-              <h1 className="font-headline text-headline-md text-on-surface">
-                Introduce your mind, not your resume.
-              </h1>
-              <p className="font-body text-body-md text-on-surface-variant mt-1">
-                Share what excites you so like-minded people know how to start a conversation.
-              </p>
-            </div>
+              {step === 5 && (
+                <div className="flex flex-col gap-gutter-lg">
+                  <header className="flex flex-col items-center text-center gap-3">
+                    <span className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#0F1A38] border border-[#2FC941]/45 text-[#2FC941]">
+                      <CheckCircle2 className="w-7 h-7" />
+                    </span>
+                    <h1 className="font-headline text-headline-lg text-white">
+                      Welcome to Niche Minds, {fullName.split(' ')[0] || 'friend'}.
+                    </h1>
+                    <p className="font-body text-body-md text-[#9AAAC2] max-w-xl">
+                      Your preferences are saved. Join communities or connect with peers below.
+                    </p>
+                  </header>
 
-            <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-on-surface">
-                What can you talk about for hours?
-              </span>
-              <textarea
-                rows={3}
-                value={conversationTopics}
-                onChange={(e) => setConversationTopics(e.target.value)}
-                placeholder="e.g., Local-first AI for Odia, Samanta Chandrasekhar’s astronomy, and Stoic ethics"
-                className="w-full rounded bg-surface-container-low border border-outline-variant p-3 text-body-md text-on-surface focus:border-primary focus:outline-none"
-              />
-            </label>
-
-            <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-on-surface">Short personal bio</span>
-              <textarea
-                rows={3}
-                value={bio}
-                onChange={(e) => setBio(e.target.value)}
-                placeholder="Tell others a little about your background and current curiosities..."
-                className="w-full rounded bg-surface-container-low border border-outline-variant p-3 text-body-md text-on-surface focus:border-primary focus:outline-none"
-              />
-            </label>
-          </Card>
-        )}
-
-        {step === 4 && (
-          <Card className="p-6 flex flex-col gap-5">
-            <div>
-              <h1 className="font-headline text-headline-md text-on-surface">
-                Preferred languages
-              </h1>
-              <p className="font-body text-body-md text-on-surface-variant mt-1">
-                Choose the languages you feel comfortable reading and conversing in.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              {(['English', 'Hindi', 'Odia'] as PreferredLanguage[]).map((lang) => (
-                <FilterChip
-                  key={lang}
-                  label={lang}
-                  selected={languages.includes(lang)}
-                  onClick={() =>
-                    setLanguages((prev) =>
-                      prev.includes(lang)
-                        ? prev.length > 1
-                          ? prev.filter((l) => l !== lang)
-                          : prev
-                        : [...prev, lang]
-                    )
-                  }
-                />
-              ))}
-            </div>
-          </Card>
-        )}
-
-        {step === 5 && (
-          <div className="flex flex-col gap-gutter-lg">
-            <header className="flex flex-col items-center text-center gap-3">
-              <span className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary-container border border-primary/50 text-success">
-                <CheckCircle2 className="w-7 h-7" />
-              </span>
-              <h1 className="font-headline text-headline-lg text-on-surface">
-                Welcome to Niche Minds, {fullName.split(' ')[0] || 'friend'}.
-              </h1>
-              <p className="font-body text-body-md text-on-surface-variant max-w-xl">
-                Your preferences are saved. Join a couple of communities or send a connection
-                request to get started.
-              </p>
-            </header>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
-              <Card className="p-5 flex flex-col gap-3">
-                <h2 className="font-title text-title-md text-on-surface">Recommended communities</h2>
-                {communities.slice(0, 3).map((c) => (
-                  <div
-                    key={c.id}
-                    className="rounded bg-surface-container-low border border-outline-variant p-3 flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-label text-label-md text-on-surface truncate">{c.name}</p>
-                      <p className="font-body text-body-sm text-on-surface-variant">
-                        {c.member_count} members
-                      </p>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant={c.is_member ? 'success' : 'primary'}
-                      disabled={c.is_member || joinMutation.isPending}
-                      onClick={() => joinMutation.mutate(c.id)}
-                    >
-                      {c.is_member ? 'Joined' : 'Join'}
-                    </Button>
-                  </div>
-                ))}
-              </Card>
-
-              <Card className="p-5 flex flex-col gap-3">
-                <h2 className="font-title text-title-md text-on-surface">Recommended people</h2>
-                {recommendations.length === 0 ? (
-                  <p className="font-body text-body-sm text-on-surface-variant">
-                    More curious peers will appear here as members join.
-                  </p>
-                ) : (
-                  recommendations.map((p) => (
-                    <div
-                      key={p.id}
-                      className="rounded bg-surface-container-low border border-outline-variant p-3 flex items-center justify-between gap-3"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <UserAvatar src={p.avatar_url} name={p.full_name} size="sm" />
-                        <div className="min-w-0">
-                          <p className="font-label text-label-md text-on-surface truncate">
-                            {p.full_name}
-                          </p>
-                          <p className="font-body text-body-sm text-on-surface-variant">
-                            {p.match_percentage}% match
-                          </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+                    <Card className="p-5 flex flex-col gap-3">
+                      <h2 className="font-mono text-[11px] uppercase tracking-wider text-[#7DA0FF]">
+                        Recommended communities
+                      </h2>
+                      {communities.slice(0, 3).map((c) => (
+                        <div
+                          key={c.id}
+                          className="rounded-xl bg-[#0B0F1A] border border-white/10 p-3 flex items-center justify-between gap-3"
+                        >
+                          <div className="min-w-0">
+                            <p className="font-label text-label-md text-white truncate">{c.name}</p>
+                            <p className="font-mono text-[11px] text-[#9AAAC2]">
+                              {c.member_count} members
+                            </p>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant={c.is_member ? 'success' : 'primary'}
+                            disabled={c.is_member || joinMutation.isPending}
+                            onClick={() => joinMutation.mutate(c.id)}
+                          >
+                            {c.is_member ? 'Joined' : 'Join'}
+                          </Button>
                         </div>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => connectMutation.mutate(p.id)}
-                      >
-                        Connect
-                      </Button>
-                    </div>
-                  ))
-                )}
-              </Card>
-            </div>
-          </div>
-        )}
+                      ))}
+                    </Card>
+
+                    <Card className="p-5 flex flex-col gap-3">
+                      <h2 className="font-mono text-[11px] uppercase tracking-wider text-[#65C9FF]">
+                        Recommended people
+                      </h2>
+                      {recommendations.length === 0 ? (
+                        <p className="font-body text-body-sm text-[#9AAAC2]">
+                          More curious peers will appear here as members join.
+                        </p>
+                      ) : (
+                        recommendations.map((p) => (
+                          <div
+                            key={p.id}
+                            className="rounded-xl bg-[#0B0F1A] border border-white/10 p-3 flex items-center justify-between gap-3"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <UserAvatar src={p.avatar_url} name={p.full_name} size="sm" />
+                              <div className="min-w-0">
+                                <p className="font-label text-label-md text-white truncate">
+                                  {p.full_name}
+                                </p>
+                                <p className="font-mono text-[11px] text-[#7DA0FF]">
+                                  {p.match_percentage}% match
+                                </p>
+                              </div>
+                            </div>
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => connectMutation.mutate(p.id)}
+                            >
+                              Connect
+                            </Button>
+                          </div>
+                        ))
+                      )}
+                    </Card>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <footer className="flex items-center justify-between pt-4 border-t border-white/10">
+          {step > 1 && step < 5 ? (
+            <Button variant="secondary" onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3 | 4)}>
+              Back
+            </Button>
+          ) : (
+            <div />
+          )}
+
+          {step < 4 && (
+            <Button onClick={() => setStep((s) => (s + 1) as 2 | 3 | 4)}>Continue</Button>
+          )}
+          {step === 4 && (
+            <Button disabled={saving} onClick={handleCompleteOnboarding}>
+              {saving ? 'Saving...' : 'Save & view matches'}
+            </Button>
+          )}
+          {step === 5 && <Button onClick={() => navigate('/discover')}>Go to Discover</Button>}
+        </footer>
       </div>
-
-      <footer className="flex items-center justify-between pt-4 border-t border-outline-variant/60">
-        {step > 1 && step < 5 ? (
-          <Button variant="secondary" onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3 | 4)}>
-            Back
-          </Button>
-        ) : (
-          <div />
-        )}
-
-        {step < 4 && (
-          <Button onClick={() => setStep((s) => (s + 1) as 2 | 3 | 4)}>Continue</Button>
-        )}
-        {step === 4 && (
-          <Button disabled={saving} onClick={handleCompleteOnboarding}>
-            {saving ? 'Saving...' : 'Save & view matches'}
-          </Button>
-        )}
-        {step === 5 && (
-          <Button onClick={() => navigate('/discover')}>Go to Discover</Button>
-        )}
-      </footer>
 
       <Modal
         open={customModalOpen}
@@ -484,7 +527,7 @@ export function OnboardingPage() {
             value={customInterestName}
             onChange={(e) => setCustomInterestName(e.target.value)}
             placeholder="e.g., Odia Classical Music"
-            className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2.5 text-body-md text-on-surface focus:border-primary focus:outline-none"
+            className={inputCls}
           />
           <div className="flex justify-end gap-3">
             <Button variant="secondary" size="sm" onClick={() => setCustomModalOpen(false)}>

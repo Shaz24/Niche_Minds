@@ -107,10 +107,13 @@ export function DiscoverPage() {
       <header className="flex flex-col gap-gutter-md">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface">
+            <p className="font-mono text-[11px] uppercase tracking-widest text-[#7DA0FF]">
+              DISCOVER FEED
+            </p>
+            <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-white">
               Welcome back, {profile?.full_name.split(' ')[0] ?? 'friend'}
             </h1>
-            <p className="font-body text-body-md text-on-surface-variant">
+            <p className="font-body text-body-md text-[#9AAAC2]">
               {userInterestNames.length > 0
                 ? `Curated around ${userInterestNames.slice(0, 3).join(', ')}.`
                 : 'Explore communities and start calm, thoughtful discussions.'}
@@ -131,13 +134,13 @@ export function DiscoverPage() {
           }}
         >
           <label className="relative flex items-center">
-            <Search className="w-5 h-5 text-on-surface-variant absolute left-4 pointer-events-none" />
+            <Search className="w-5 h-5 text-[#9AAAC2] absolute left-4 pointer-events-none" />
             <input
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search people, communities, discussions, or interests..."
-              className="w-full rounded-full bg-surface-container-low border border-outline-variant pl-12 pr-4 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none"
+              className="w-full rounded-full bg-[#0B0F1A] border border-white/10 pl-12 pr-4 py-3 text-body-md text-white placeholder:text-[#9AAAC2]/55 focus:border-[#7DA0FF] focus:outline-none"
             />
           </label>
         </form>
@@ -159,38 +162,37 @@ export function DiscoverPage() {
         </div>
       </header>
 
-      {/* Recommended Communities */}
       <section className="flex flex-col gap-gutter-md">
         <div className="flex items-center justify-between">
-          <h2 className="font-headline text-title-lg text-on-surface">Recommended communities</h2>
-          <Link to="/communities" className="font-label text-label-md text-secondary hover:underline">
-            See all
+          <h2 className="font-headline text-title-lg text-white">Recommended communities</h2>
+          <Link to="/communities" className="font-mono text-[12px] text-[#7DA0FF] hover:underline">
+            See all →
           </Link>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
           {recommendedCommunities.slice(0, 2).map((c) => (
-            <Card key={c.id} className="p-5 flex flex-col justify-between gap-4">
+            <Card key={c.id} className="p-5 flex flex-col justify-between gap-4 hover:border-[#7DA0FF]/45 transition-colors">
               <div className="flex flex-col gap-2">
                 <div className="flex items-start justify-between gap-2">
                   <Link
                     to={`/communities/${c.id}`}
-                    className="font-title text-title-md text-on-surface hover:text-secondary"
+                    className="font-title text-title-md text-white hover:text-[#7DA0FF]"
                   >
                     {c.name}
                   </Link>
                   <Badge>{c.category}</Badge>
                 </div>
-                <p className="font-body text-body-sm text-on-surface-variant tabular-nums">
+                <p className="font-mono text-[11px] text-[#9AAAC2] tabular-nums">
                   {c.member_count} members • {c.languages}
                 </p>
-                <p className="font-body text-body-md text-on-surface-variant line-clamp-2">
+                <p className="font-body text-body-md text-[#9AAAC2] line-clamp-2">
                   {c.description}
                 </p>
               </div>
-              <footer className="flex items-center justify-between pt-3 border-t border-outline-variant/50">
+              <footer className="flex items-center justify-between pt-3 border-t border-white/10">
                 <Link
                   to={`/communities/${c.id}`}
-                  className="font-label text-label-md text-secondary hover:underline"
+                  className="font-mono text-[11px] text-[#7DA0FF] hover:underline"
                 >
                   Open room
                 </Link>
@@ -208,17 +210,16 @@ export function DiscoverPage() {
         </div>
       </section>
 
-      {/* Recent & Interest-Based Discussions */}
       <section className="flex flex-col gap-gutter-md">
         <div className="flex items-center justify-between">
-          <h2 className="font-headline text-title-lg text-on-surface">Recent discussions</h2>
-          <Link to="/discussions" className="font-label text-label-md text-secondary hover:underline">
-            All discussions
+          <h2 className="font-headline text-title-lg text-white">Recent discussions</h2>
+          <Link to="/discussions" className="font-mono text-[12px] text-[#7DA0FF] hover:underline">
+            All discussions →
           </Link>
         </div>
 
         {discussionsLoading ? (
-          <Card className="p-6 text-body-md text-on-surface-variant">Loading discussions...</Card>
+          <Card className="p-6 text-body-md text-[#9AAAC2]">Loading discussions...</Card>
         ) : filteredDiscussions.length === 0 ? (
           <EmptyState
             icon={<MessageSquarePlus className="w-5 h-5" />}
@@ -239,10 +240,12 @@ export function DiscoverPage() {
       >
         <form onSubmit={handleSubmit(onCreateDiscussion)} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5">
-            <span className="font-label text-label-md text-on-surface">Community</span>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+              Community
+            </span>
             <select
               {...register('community_id')}
-              className="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 text-body-md text-on-surface"
+              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-3 py-2.5 text-body-md text-white"
             >
               <option value="">Select community...</option>
               {communities.map((c) => (
@@ -252,15 +255,17 @@ export function DiscoverPage() {
               ))}
             </select>
             {errors.community_id && (
-              <span className="text-body-sm text-error">{errors.community_id.message}</span>
+              <span className="text-body-sm text-[#FF5F54]">{errors.community_id.message}</span>
             )}
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="font-label text-label-md text-on-surface">Channel</span>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+              Channel
+            </span>
             <select
               {...register('channel')}
-              className="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 text-body-md text-on-surface"
+              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-3 py-2.5 text-body-md text-white"
             >
               {(activeCommunityObj?.channels ?? ['# general']).map((ch) => (
                 <option key={ch} value={ch}>
@@ -271,26 +276,32 @@ export function DiscoverPage() {
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="font-label text-label-md text-on-surface">Title</span>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+              Title
+            </span>
             <input
               type="text"
               {...register('title')}
               placeholder="What would you like to explore?"
-              className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2.5 text-body-md text-on-surface"
+              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2.5 text-body-md text-white"
             />
-            {errors.title && <span className="text-body-sm text-error">{errors.title.message}</span>}
+            {errors.title && (
+              <span className="text-body-sm text-[#FF5F54]">{errors.title.message}</span>
+            )}
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="font-label text-label-md text-on-surface">Thoughts</span>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+              Thoughts
+            </span>
             <textarea
               rows={4}
               {...register('content')}
               placeholder="Give context so others can reply thoughtfully..."
-              className="w-full rounded bg-surface-container-low border border-outline-variant p-3 text-body-md text-on-surface"
+              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-3 text-body-md text-white"
             />
             {errors.content && (
-              <span className="text-body-sm text-error">{errors.content.message}</span>
+              <span className="text-body-sm text-[#FF5F54]">{errors.content.message}</span>
             )}
           </label>
 

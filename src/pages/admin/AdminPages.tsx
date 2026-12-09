@@ -19,9 +19,12 @@ import { Badge, Button, Card } from '../../components/ui/primitives';
 
 type AdminCommunityForm = z.infer<typeof communityAdminSchema>;
 
+const inputCls =
+  'w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2 text-body-md text-white focus:border-[#7DA0FF] focus:outline-none';
+
 function AdminNav() {
   return (
-    <div className="flex flex-wrap gap-2 pb-4 border-b border-outline-variant/50">
+    <div className="flex flex-wrap gap-2 pb-4 border-b border-white/10">
       <Link to="/admin">
         <Button size="sm" variant="secondary">
           Overview
@@ -59,7 +62,10 @@ export function AdminDashboardPage() {
   return (
     <AppShell>
       <header className="flex flex-col gap-3">
-        <h1 className="font-headline text-headline-md text-on-surface">
+        <p className="font-mono text-[11px] uppercase tracking-widest text-[#7DA0FF]">
+          ADMIN TELEMETRY
+        </p>
+        <h1 className="font-headline text-headline-md text-white">
           Admin &amp; Moderation Dashboard
         </h1>
         <AdminNav />
@@ -67,25 +73,23 @@ export function AdminDashboardPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
         <Card className="p-5 flex flex-col gap-2">
-          <Flag className="w-5 h-5 text-secondary" />
-          <p className="font-headline text-headline-md text-on-surface tabular-nums">
+          <Flag className="w-5 h-5 text-[#7DA0FF]" />
+          <p className="font-display text-headline-md text-white tabular-nums">
             {pendingReports.length}
           </p>
-          <p className="font-body text-body-sm text-on-surface-variant">Open reports</p>
+          <p className="font-mono text-[11px] text-[#9AAAC2]">Open reports</p>
         </Card>
         <Card className="p-5 flex flex-col gap-2">
-          <ShieldAlert className="w-5 h-5 text-secondary" />
-          <p className="font-headline text-headline-md text-on-surface tabular-nums">
-            {users.length}
-          </p>
-          <p className="font-body text-body-sm text-on-surface-variant">Registered profiles</p>
+          <ShieldAlert className="w-5 h-5 text-[#65C9FF]" />
+          <p className="font-display text-headline-md text-white tabular-nums">{users.length}</p>
+          <p className="font-mono text-[11px] text-[#9AAAC2]">Registered profiles</p>
         </Card>
         <Card className="p-5 flex flex-col gap-2">
-          <Users className="w-5 h-5 text-secondary" />
-          <p className="font-headline text-headline-md text-on-surface tabular-nums">
+          <Users className="w-5 h-5 text-[#2FC941]" />
+          <p className="font-display text-headline-md text-white tabular-nums">
             {communities.length}
           </p>
-          <p className="font-body text-body-sm text-on-surface-variant">Active communities</p>
+          <p className="font-mono text-[11px] text-[#9AAAC2]">Active communities</p>
         </Card>
       </div>
     </AppShell>
@@ -122,14 +126,17 @@ export function AdminReportsPage() {
   return (
     <AppShell>
       <header className="flex flex-col gap-3">
-        <h1 className="font-headline text-headline-md text-on-surface">Moderation Reports</h1>
+        <p className="font-mono text-[11px] uppercase tracking-widest text-[#7DA0FF]">
+          MODERATION QUEUE
+        </p>
+        <h1 className="font-headline text-headline-md text-white">Moderation Reports</h1>
         <AdminNav />
       </header>
 
       {isLoading ? (
-        <Card className="p-6 text-body-md text-on-surface-variant">Loading reports...</Card>
+        <Card className="p-6 text-body-md text-[#9AAAC2]">Loading reports...</Card>
       ) : reports.length === 0 ? (
-        <Card className="p-6 text-body-md text-on-surface-variant">No reports submitted.</Card>
+        <Card className="p-6 text-body-md text-[#9AAAC2]">No reports submitted.</Card>
       ) : (
         <div className="flex flex-col gap-3">
           {reports.map((rep) => (
@@ -143,8 +150,8 @@ export function AdminReportsPage() {
                   {rep.status}
                 </Badge>
               </div>
-              <p className="font-body text-body-md text-on-surface">{rep.reason}</p>
-              <p className="font-body text-body-sm text-on-surface-variant">
+              <p className="font-body text-body-md text-white">{rep.reason}</p>
+              <p className="font-mono text-[11px] text-[#9AAAC2]">
                 Reported by @{rep.reporter?.username ?? 'member'}
               </p>
               <div className="flex flex-wrap gap-2 pt-2">
@@ -204,19 +211,22 @@ export function AdminUsersPage() {
   return (
     <AppShell>
       <header className="flex flex-col gap-3">
-        <h1 className="font-headline text-headline-md text-on-surface">User Moderation</h1>
+        <p className="font-mono text-[11px] uppercase tracking-widest text-[#7DA0FF]">
+          USER REGISTRY
+        </p>
+        <h1 className="font-headline text-headline-md text-white">User Moderation</h1>
         <AdminNav />
       </header>
 
       {isLoading ? (
-        <Card className="p-6 text-body-md text-on-surface-variant">Loading users...</Card>
+        <Card className="p-6 text-body-md text-[#9AAAC2]">Loading users...</Card>
       ) : (
         <div className="flex flex-col gap-3">
           {users.map((u) => (
             <Card key={u.id} className="p-4 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="font-label text-label-lg text-on-surface">
-                  {u.full_name} <span className="text-on-surface-variant">@{u.username}</span>
+                <p className="font-label text-label-lg text-white">
+                  {u.full_name} <span className="font-mono text-[12px] text-[#9AAAC2]">@{u.username}</span>
                 </p>
                 <div className="flex gap-2 mt-1">
                   <Badge variant="muted">{u.role}</Badge>
@@ -301,31 +311,24 @@ export function AdminCommunitiesPage() {
   return (
     <AppShell>
       <header className="flex flex-col gap-3">
-        <h1 className="font-headline text-headline-md text-on-surface">Manage Communities</h1>
+        <p className="font-mono text-[11px] uppercase tracking-widest text-[#7DA0FF]">
+          COMMUNITY REGISTRY
+        </p>
+        <h1 className="font-headline text-headline-md text-white">Manage Communities</h1>
         <AdminNav />
       </header>
 
       <Card className="p-6 flex flex-col gap-4">
-        <h2 className="font-title text-title-md text-on-surface">Create community (Admin only)</h2>
+        <h2 className="font-title text-title-md text-white">Create community (Admin only)</h2>
         <form onSubmit={handleSubmit(onCreate)} className="flex flex-col gap-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <input
-                type="text"
-                {...register('name')}
-                placeholder="Community name"
-                className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2 text-body-md text-on-surface"
-              />
-              {errors.name && <span className="text-body-sm text-error">{errors.name.message}</span>}
+              <input type="text" {...register('name')} placeholder="Community name" className={inputCls} />
+              {errors.name && <span className="text-body-sm text-[#FF5F54]">{errors.name.message}</span>}
             </div>
             <div>
-              <input
-                type="text"
-                {...register('slug')}
-                placeholder="slug-name"
-                className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2 text-body-md text-on-surface"
-              />
-              {errors.slug && <span className="text-body-sm text-error">{errors.slug.message}</span>}
+              <input type="text" {...register('slug')} placeholder="slug-name" className={inputCls} />
+              {errors.slug && <span className="text-body-sm text-[#FF5F54]">{errors.slug.message}</span>}
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -333,32 +336,32 @@ export function AdminCommunitiesPage() {
               type="text"
               {...register('category')}
               placeholder="Category (e.g., Space, AI)"
-              className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2 text-body-md text-on-surface"
+              className={inputCls}
             />
             <input
               type="text"
               {...register('languages')}
               placeholder="Languages"
-              className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2 text-body-md text-on-surface"
+              className={inputCls}
             />
           </div>
           <input
             type="text"
             {...register('channelsText')}
             placeholder="Channels (comma separated)"
-            className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2 text-body-md text-on-surface"
+            className={inputCls}
           />
           <textarea
             rows={2}
             {...register('description')}
             placeholder="Description"
-            className="w-full rounded bg-surface-container-low border border-outline-variant p-3 text-body-md text-on-surface"
+            className={inputCls}
           />
           <textarea
             rows={2}
             {...register('rulesText')}
             placeholder="Community rules (one per line)"
-            className="w-full rounded bg-surface-container-low border border-outline-variant p-3 text-body-md text-on-surface"
+            className={inputCls}
           />
           <div className="flex justify-end">
             <Button type="submit" size="sm" disabled={isSubmitting}>
@@ -372,8 +375,8 @@ export function AdminCommunitiesPage() {
         {communities.map((c) => (
           <Card key={c.id} className="p-4 flex items-center justify-between gap-3">
             <div>
-              <p className="font-title text-title-md text-on-surface">{c.name}</p>
-              <p className="font-body text-body-sm text-on-surface-variant">
+              <p className="font-title text-title-md text-white">{c.name}</p>
+              <p className="font-mono text-[11px] text-[#9AAAC2]">
                 {c.category} • {c.member_count} members
               </p>
             </div>

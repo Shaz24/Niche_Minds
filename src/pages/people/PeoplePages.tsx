@@ -79,7 +79,10 @@ export function PeoplePage() {
 
   const sidebarExtras = (
     <Card className="p-5 flex flex-col gap-3">
-      <h2 className="font-headline text-title-md text-on-surface">Filter by language</h2>
+      <div>
+        <p className="font-mono text-[10px] uppercase tracking-widest text-[#7DA0FF]">Language</p>
+        <h2 className="font-headline text-title-md text-white">Filter by language</h2>
+      </div>
       <div className="flex flex-wrap gap-2">
         {(['All', 'English', 'Odia', 'Hindi'] as const).map((lang) => (
           <FilterChip
@@ -97,10 +100,13 @@ export function PeoplePage() {
     <AppShell rightSidebarExtras={sidebarExtras}>
       <header className="flex flex-col gap-4">
         <div>
-          <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-[#7DA0FF]">
+            WEIGHTED COMPATIBILITY
+          </p>
+          <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-white">
             Discover people
           </h1>
-          <p className="font-body text-body-md text-on-surface-variant">
+          <p className="font-body text-body-md text-[#9AAAC2]">
             Ranked by shared interests (60%), conversation topics (25%), language (10%), and
             location (5%).
           </p>
@@ -128,7 +134,7 @@ export function PeoplePage() {
       {tab === 'discover' && (
         <>
           {isLoading ? (
-            <Card className="p-6 text-body-md text-on-surface-variant">Finding curious peers...</Card>
+            <Card className="p-6 text-body-md text-[#9AAAC2]">Finding curious peers...</Card>
           ) : filteredRecs.length === 0 ? (
             <EmptyState
               icon={<UserSearch className="w-5 h-5" />}
@@ -140,16 +146,31 @@ export function PeoplePage() {
               {filteredRecs.map((person) => {
                 const existing = connectionByUserId.get(person.id);
                 return (
-                  <Card key={person.id} className="p-5 flex flex-col justify-between gap-4">
+                  <Card
+                    key={person.id}
+                    className="p-5 flex flex-col justify-between gap-4 hover:border-[#7DA0FF]/45 transition-colors"
+                  >
                     <div className="flex flex-col gap-3">
+                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+                        <span className="font-mono text-[10px] uppercase tracking-widest text-[#9AAAC2]">
+                          Member Profile
+                        </span>
+                        <Link
+                          to={`/profile/${person.username}`}
+                          className="font-mono text-[11px] text-[#7DA0FF] hover:underline"
+                        >
+                          Open profile →
+                        </Link>
+                      </div>
+
                       <div className="flex items-start justify-between gap-3">
                         <Link to={`/profile/${person.username}`} className="flex items-center gap-3 min-w-0">
                           <UserAvatar src={person.avatar_url} name={person.full_name} size="lg" />
                           <div className="min-w-0">
-                            <h2 className="font-title text-title-md text-on-surface truncate">
+                            <h2 className="font-title text-title-md text-white truncate">
                               {person.full_name}
                             </h2>
-                            <p className="font-body text-body-sm text-on-surface-variant truncate">
+                            <p className="font-mono text-[11px] text-[#9AAAC2] truncate">
                               @{person.username} • {person.city || 'India'}
                             </p>
                           </div>
@@ -166,19 +187,19 @@ export function PeoplePage() {
                       </div>
 
                       {person.conversation_topics && (
-                        <div className="rounded bg-surface-container-low p-3">
-                          <p className="font-label text-label-sm text-secondary mb-1">
+                        <div className="rounded-xl bg-[#0B0F1A] border border-white/10 p-3">
+                          <p className="font-mono text-[10px] uppercase tracking-wider text-[#65C9FF] mb-1">
                             Can talk about for hours
                           </p>
-                          <p className="font-body text-body-sm text-on-surface-variant line-clamp-2">
+                          <p className="font-body text-body-sm text-[#9AAAC2] line-clamp-2">
                             {person.conversation_topics}
                           </p>
                         </div>
                       )}
                     </div>
 
-                    <footer className="flex items-center justify-between gap-2 pt-3 border-t border-outline-variant/50">
-                      <span className="font-body text-body-sm text-on-surface-variant">
+                    <footer className="flex items-center justify-between gap-2 pt-3 border-t border-white/10">
+                      <span className="font-mono text-[11px] text-[#9AAAC2]">
                         {person.shared_communities_count} shared communities
                       </span>
 
@@ -197,9 +218,7 @@ export function PeoplePage() {
                           Pending
                         </Button>
                       )}
-                      {existing?.status === 'accepted' && (
-                        <Badge variant="success">Connected</Badge>
-                      )}
+                      {existing?.status === 'accepted' && <Badge variant="success">Connected</Badge>}
                     </footer>
                   </Card>
                 );
@@ -229,10 +248,10 @@ export function PeoplePage() {
                     name={req.requester?.full_name ?? 'Member'}
                   />
                   <div className="min-w-0">
-                    <p className="font-label text-label-lg text-on-surface truncate">
+                    <p className="font-label text-label-lg text-white truncate">
                       {req.requester?.full_name}
                     </p>
-                    <p className="font-body text-body-sm text-on-surface-variant">
+                    <p className="font-mono text-[11px] text-[#9AAAC2]">
                       @{req.requester?.username} • {req.requester?.city}
                     </p>
                   </div>
@@ -275,8 +294,8 @@ export function PeoplePage() {
                   <Link to={`/profile/${other.username}`} className="flex items-center gap-3">
                     <UserAvatar src={other.avatar_url} name={other.full_name} />
                     <div>
-                      <p className="font-label text-label-lg text-on-surface">{other.full_name}</p>
-                      <p className="font-body text-body-sm text-on-surface-variant">
+                      <p className="font-label text-label-lg text-white">{other.full_name}</p>
+                      <p className="font-mono text-[11px] text-[#9AAAC2]">
                         @{other.username} • {other.city}
                       </p>
                     </div>
@@ -355,23 +374,33 @@ export function ProfilePage() {
   return (
     <AppShell>
       {isLoading ? (
-        <Card className="p-6 text-body-md text-on-surface-variant">Loading profile...</Card>
+        <Card className="p-6 text-body-md text-[#9AAAC2]">Loading profile...</Card>
       ) : !viewedProfile ? (
-        <Card className="p-6 text-body-md text-on-surface-variant">Profile not found.</Card>
+        <Card className="p-6 text-body-md text-[#9AAAC2]">Profile not found.</Card>
       ) : (
-        <Card className="rounded-xl p-6 flex flex-col gap-5">
+        <Card className="p-6 flex flex-col gap-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-4">
               <UserAvatar src={viewedProfile.avatar_url} name={viewedProfile.full_name} size="xl" />
               <div>
-                <h1 className="font-headline text-headline-md text-on-surface">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-[#7DA0FF]">
+                  CURIOUS MIND PROFILE
+                </p>
+                <h1 className="font-headline text-headline-md text-white">
                   {viewedProfile.full_name}
                 </h1>
-                <p className="font-body text-body-md text-on-surface-variant">
-                  @{viewedProfile.username} • {[viewedProfile.city, viewedProfile.state, viewedProfile.country].filter(Boolean).join(', ')}
+                <p className="font-mono text-[12px] text-[#9AAAC2]">
+                  @{viewedProfile.username} •{' '}
+                  {[viewedProfile.city, viewedProfile.state, viewedProfile.country]
+                    .filter(Boolean)
+                    .join(', ')}
                 </p>
-                <p className="font-body text-body-sm text-on-surface-variant mt-1">
-                  Joined {new Date(viewedProfile.created_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
+                <p className="font-mono text-[11px] text-[#9AAAC2]/80 mt-1">
+                  Joined{' '}
+                  {new Date(viewedProfile.created_at).toLocaleDateString('en-IN', {
+                    month: 'short',
+                    year: 'numeric',
+                  })}
                 </p>
               </div>
             </div>
@@ -418,17 +447,17 @@ export function ProfilePage() {
           </div>
 
           {viewedProfile.bio && (
-            <p className="font-body text-body-md text-on-surface-variant max-w-prose">
+            <p className="font-body text-body-md text-[#9AAAC2] max-w-prose">
               {viewedProfile.bio}
             </p>
           )}
 
           {viewedProfile.conversation_topics && (
-            <div className="rounded-md bg-surface-container-low border border-outline-variant/60 p-4">
-              <p className="font-label text-label-md text-secondary mb-1">
+            <div className="rounded-xl bg-[#0B0F1A] border border-white/10 p-4">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-[#65C9FF] mb-1">
                 What I can talk about for hours
               </p>
-              <p className="font-body text-body-md text-on-surface">
+              <p className="font-body text-body-md text-white">
                 {viewedProfile.conversation_topics}
               </p>
             </div>
@@ -436,7 +465,7 @@ export function ProfilePage() {
 
           {!isSelf && sharedInterestNames.length > 0 && (
             <div className="flex flex-col gap-2">
-              <p className="font-label text-label-md text-secondary">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#7DA0FF]">
                 Shared interests ({sharedInterestNames.length})
               </p>
               <div className="flex flex-wrap gap-2">
@@ -450,7 +479,9 @@ export function ProfilePage() {
           )}
 
           <div className="flex flex-col gap-2">
-            <p className="font-label text-label-md text-on-surface">Interests &amp; languages</p>
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+              Interests &amp; languages
+            </p>
             <div className="flex flex-wrap gap-2">
               {(viewedProfile.interests ?? []).map((i) => (
                 <Badge key={i.id}>{i.name}</Badge>
@@ -468,7 +499,7 @@ export function ProfilePage() {
       <Modal open={reportOpen} onClose={() => setReportOpen(false)} title="Report user">
         {reportSent ? (
           <div className="flex flex-col gap-3">
-            <p className="text-body-md text-success">User report submitted for moderator review.</p>
+            <p className="text-body-md text-[#2FC941]">User report submitted for moderator review.</p>
             <Button size="sm" variant="secondary" onClick={() => setReportOpen(false)}>
               Close
             </Button>
@@ -484,7 +515,7 @@ export function ProfilePage() {
             <select
               value={reportCat}
               onChange={(e) => setReportCat(e.target.value as ReportCategory)}
-              className="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 text-body-md text-on-surface"
+              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-3 py-2 text-body-md text-white"
             >
               <option value="harassment">Harassment</option>
               <option value="hate_speech">Hate speech</option>
@@ -498,7 +529,7 @@ export function ProfilePage() {
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
               placeholder="Describe the issue..."
-              className="w-full rounded bg-surface-container-low border border-outline-variant p-3 text-body-md text-on-surface"
+              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-3 text-body-md text-white"
             />
             <div className="flex justify-end gap-2">
               <Button size="sm" variant="secondary" onClick={() => setReportOpen(false)}>

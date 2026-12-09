@@ -26,6 +26,9 @@ import {
   UserAvatar,
 } from '../../components/ui/primitives';
 
+const inputCls =
+  'w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2.5 text-body-md text-white focus:border-[#7DA0FF] focus:outline-none';
+
 export function GlobalSearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [queryText, setQueryText] = useState(searchParams.get('q') ?? '');
@@ -53,17 +56,22 @@ export function GlobalSearchPage() {
   return (
     <AppShell>
       <header className="flex flex-col gap-4">
-        <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface">
-          Search Niche Minds
-        </h1>
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-widest text-[#7DA0FF]">
+            POSTGRESQL FULL-TEXT SEARCH
+          </p>
+          <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-white">
+            Search Niche Minds
+          </h1>
+        </div>
         <label className="relative flex items-center">
-          <Search className="w-5 h-5 text-on-surface-variant absolute left-4 pointer-events-none" />
+          <Search className="w-5 h-5 text-[#9AAAC2] absolute left-4 pointer-events-none" />
           <input
             type="search"
             value={queryText}
             onChange={(e) => handleQueryChange(e.target.value)}
             placeholder="Search people, communities, discussions, or interests..."
-            className="w-full rounded-full bg-surface-container-low border border-outline-variant pl-12 pr-4 py-3 text-body-md text-on-surface focus:border-primary focus:outline-none"
+            className="w-full rounded-full bg-[#0B0F1A] border border-white/10 pl-12 pr-4 py-3 text-body-md text-white focus:border-[#7DA0FF] focus:outline-none"
           />
         </label>
 
@@ -86,7 +94,7 @@ export function GlobalSearchPage() {
           description="Type an interest, city, community name, or discussion keyword."
         />
       ) : isFetching ? (
-        <Card className="p-6 text-body-md text-on-surface-variant">Searching...</Card>
+        <Card className="p-6 text-body-md text-[#9AAAC2]">Searching...</Card>
       ) : !hasResults ? (
         <EmptyState
           icon={<Search className="w-5 h-5" />}
@@ -97,13 +105,15 @@ export function GlobalSearchPage() {
         <div className="flex flex-col gap-5">
           {(scope === 'all' || scope === 'communities') && (data?.communities.length ?? 0) > 0 && (
             <section className="flex flex-col gap-3">
-              <h2 className="font-title text-title-md text-on-surface">Communities</h2>
+              <h2 className="font-mono text-[11px] uppercase tracking-wider text-[#7DA0FF]">
+                Communities
+              </h2>
               {data!.communities.map((c) => (
                 <Link key={c.id} to={`/communities/${c.id}`}>
-                  <Card className="p-4 flex items-center justify-between gap-4 hover:border-primary/60">
+                  <Card className="p-4 flex items-center justify-between gap-4 hover:border-[#7DA0FF]/50">
                     <div>
-                      <p className="font-title text-title-md text-on-surface">{c.name}</p>
-                      <p className="font-body text-body-sm text-on-surface-variant">
+                      <p className="font-title text-title-md text-white">{c.name}</p>
+                      <p className="font-mono text-[11px] text-[#9AAAC2]">
                         {c.member_count} members • {c.languages}
                       </p>
                     </div>
@@ -116,14 +126,16 @@ export function GlobalSearchPage() {
 
           {(scope === 'all' || scope === 'people') && (data?.people.length ?? 0) > 0 && (
             <section className="flex flex-col gap-3">
-              <h2 className="font-title text-title-md text-on-surface">People</h2>
+              <h2 className="font-mono text-[11px] uppercase tracking-wider text-[#7DA0FF]">
+                People
+              </h2>
               {data!.people.map((p) => (
                 <Link key={p.id} to={`/profile/${p.username}`}>
-                  <Card className="p-4 flex items-center gap-3 hover:border-primary/60">
+                  <Card className="p-4 flex items-center gap-3 hover:border-[#7DA0FF]/50">
                     <UserAvatar src={p.avatar_url} name={p.full_name} />
                     <div>
-                      <p className="font-label text-label-lg text-on-surface">{p.full_name}</p>
-                      <p className="font-body text-body-sm text-on-surface-variant">
+                      <p className="font-label text-label-lg text-white">{p.full_name}</p>
+                      <p className="font-mono text-[11px] text-[#9AAAC2]">
                         @{p.username} • {p.city}
                       </p>
                     </div>
@@ -135,7 +147,9 @@ export function GlobalSearchPage() {
 
           {(scope === 'all' || scope === 'discussions') && (data?.discussions.length ?? 0) > 0 && (
             <section className="flex flex-col gap-3">
-              <h2 className="font-title text-title-md text-on-surface">Discussions</h2>
+              <h2 className="font-mono text-[11px] uppercase tracking-wider text-[#7DA0FF]">
+                Discussions
+              </h2>
               {data!.discussions.map((d) => (
                 <DiscussionCard key={d.id} discussion={d} />
               ))}
@@ -144,14 +158,16 @@ export function GlobalSearchPage() {
 
           {(scope === 'all' || scope === 'interests') && (data?.interests.length ?? 0) > 0 && (
             <section className="flex flex-col gap-3">
-              <h2 className="font-title text-title-md text-on-surface">Interests</h2>
+              <h2 className="font-mono text-[11px] uppercase tracking-wider text-[#7DA0FF]">
+                Interests
+              </h2>
               <div className="flex flex-wrap gap-2">
                 {data!.interests.map((i) => (
                   <button
                     key={i.id}
                     type="button"
                     onClick={() => handleQueryChange(i.name)}
-                    className="px-3.5 py-1.5 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-md"
+                    className="px-3.5 py-1.5 rounded-full bg-[#0F1A38] border border-[#7DA0FF]/35 text-[#7DA0FF] font-label text-label-md"
                   >
                     {i.name}
                   </button>
@@ -265,10 +281,13 @@ export function SettingsPage() {
     <AppShell>
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-on-surface">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-[#7DA0FF]">
+            ACCOUNT &amp; PREFERENCES
+          </p>
+          <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-white">
             Settings &amp; Edit Profile
           </h1>
-          <p className="font-body text-body-md text-on-surface-variant">
+          <p className="font-body text-body-md text-[#9AAAC2]">
             Manage your profile, interests, privacy, blocked users, and account security.
           </p>
         </div>
@@ -285,19 +304,19 @@ export function SettingsPage() {
       </header>
 
       {statusMessage && (
-        <div className="rounded bg-surface-container-high border border-success/50 p-3 text-body-sm text-success">
+        <div className="rounded-xl bg-[#2FC941]/10 border border-[#2FC941]/40 p-3 text-body-sm text-[#2FC941]">
           {statusMessage}
         </div>
       )}
       {errorMessage && (
-        <div role="alert" className="rounded bg-error/10 border border-error/40 p-3 text-body-sm text-error">
+        <div role="alert" className="rounded-xl bg-[#FF5F54]/10 border border-[#FF5F54]/40 p-3 text-body-sm text-[#FF5F54]">
           {errorMessage}
         </div>
       )}
 
       <form onSubmit={handleSaveProfile} className="flex flex-col gap-5">
         <Card className="p-6 flex flex-col gap-4">
-          <h2 className="font-title text-title-md text-on-surface">Profile details</h2>
+          <h2 className="font-title text-title-md text-white">Profile details</h2>
 
           <div className="flex items-center gap-4">
             <UserAvatar
@@ -305,8 +324,8 @@ export function SettingsPage() {
               name={fullName || profile?.full_name || 'User'}
               size="xl"
             />
-            <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant font-label text-label-md text-on-surface hover:border-primary">
-              <Upload className="w-4 h-4" />
+            <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.05] border border-white/15 font-label text-label-md text-white hover:border-[#7DA0FF]">
+              <Upload className="w-4 h-4 text-[#7DA0FF]" />
               <span>Upload new image</span>
               <input
                 type="file"
@@ -319,79 +338,78 @@ export function SettingsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-on-surface">Full name</span>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+                Full name
+              </span>
               <input
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2.5 text-body-md text-on-surface"
+                className={inputCls}
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-on-surface">Username</span>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+                Username
+              </span>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2.5 text-body-md text-on-surface"
+                className={inputCls}
               />
             </label>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-on-surface">City</span>
-              <input
-                type="text"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2.5 text-body-md text-on-surface"
-              />
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+                City
+              </span>
+              <input type="text" value={city} onChange={(e) => setCity(e.target.value)} className={inputCls} />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-on-surface">State</span>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+                State
+              </span>
               <input
                 type="text"
                 value={stateName}
                 onChange={(e) => setStateName(e.target.value)}
-                className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2.5 text-body-md text-on-surface"
+                className={inputCls}
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-md text-on-surface">Country</span>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+                Country
+              </span>
               <input
                 type="text"
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2.5 text-body-md text-on-surface"
+                className={inputCls}
               />
             </label>
           </div>
 
           <label className="flex flex-col gap-1.5">
-            <span className="font-label text-label-md text-on-surface">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
               What can you talk about for hours?
             </span>
-            <input
-              type="text"
-              value={topics}
-              onChange={(e) => setTopics(e.target.value)}
-              className="w-full rounded bg-surface-container-low border border-outline-variant px-4 py-2.5 text-body-md text-on-surface"
-            />
+            <input type="text" value={topics} onChange={(e) => setTopics(e.target.value)} className={inputCls} />
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="font-label text-label-md text-on-surface">Bio</span>
-            <textarea
-              rows={3}
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              className="w-full rounded bg-surface-container-low border border-outline-variant p-3 text-body-md text-on-surface"
-            />
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+              Bio
+            </span>
+            <textarea rows={3} value={bio} onChange={(e) => setBio(e.target.value)} className={inputCls} />
           </label>
 
           <div className="flex flex-col gap-2">
-            <span className="font-label text-label-md text-on-surface">Languages</span>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+              Languages
+            </span>
             <div className="flex flex-wrap gap-2">
               {(['English', 'Hindi', 'Odia'] as PreferredLanguage[]).map((lang) => (
                 <FilterChip
@@ -413,7 +431,9 @@ export function SettingsPage() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="font-label text-label-md text-on-surface">Interests</span>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+              Interests
+            </span>
             <div className="flex flex-wrap gap-2">
               {allInterests.map((item) => (
                 <FilterChip
@@ -434,13 +454,11 @@ export function SettingsPage() {
         </Card>
 
         <Card className="p-6 flex flex-col gap-4">
-          <h2 className="font-title text-title-md text-on-surface">Privacy &amp; notifications</h2>
+          <h2 className="font-title text-title-md text-white">Privacy &amp; notifications</h2>
           <label className="flex items-center justify-between gap-4 cursor-pointer">
             <div>
-              <p className="font-label text-label-lg text-on-surface">
-                Discoverable by shared interests
-              </p>
-              <p className="font-body text-body-sm text-on-surface-variant">
+              <p className="font-label text-label-lg text-white">Discoverable by shared interests</p>
+              <p className="font-body text-body-sm text-[#9AAAC2]">
                 Allow matched peers to see your profile in Discover People.
               </p>
             </div>
@@ -448,13 +466,13 @@ export function SettingsPage() {
               type="checkbox"
               checked={isDiscoverable}
               onChange={(e) => setIsDiscoverable(e.target.checked)}
-              className="rounded bg-surface-container-low border-outline-variant text-primary"
+              className="rounded bg-[#0B0F1A] border-white/20 text-[#7DA0FF]"
             />
           </label>
           <label className="flex items-center justify-between gap-4 cursor-pointer">
             <div>
-              <p className="font-label text-label-lg text-on-surface">Email digest</p>
-              <p className="font-body text-body-sm text-on-surface-variant">
+              <p className="font-label text-label-lg text-white">Email digest</p>
+              <p className="font-body text-body-sm text-[#9AAAC2]">
                 Receive a calm daily summary of replies.
               </p>
             </div>
@@ -462,7 +480,7 @@ export function SettingsPage() {
               type="checkbox"
               checked={emailDigest}
               onChange={(e) => setEmailDigest(e.target.checked)}
-              className="rounded bg-surface-container-low border-outline-variant text-primary"
+              className="rounded bg-[#0B0F1A] border-white/20 text-[#7DA0FF]"
             />
           </label>
           <div className="flex justify-end pt-2">
@@ -472,7 +490,7 @@ export function SettingsPage() {
       </form>
 
       <Card className="p-6 flex flex-col gap-4">
-        <h2 className="font-title text-title-md text-on-surface">Change password</h2>
+        <h2 className="font-title text-title-md text-white">Change password</h2>
         <form onSubmit={handlePasswordChange} className="flex flex-wrap gap-3">
           <input
             type="password"
@@ -481,7 +499,7 @@ export function SettingsPage() {
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             placeholder="New password (min 8 chars)"
-            className="flex-1 min-w-[220px] rounded bg-surface-container-low border border-outline-variant px-4 py-2 text-body-md text-on-surface"
+            className="flex-1 min-w-[220px] rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2 text-body-md text-white"
           />
           <Button type="submit" variant="secondary" size="sm">
             Update password
@@ -490,14 +508,14 @@ export function SettingsPage() {
       </Card>
 
       <Card className="p-6 flex flex-col gap-4">
-        <h2 className="font-title text-title-md text-on-surface">Blocked users</h2>
+        <h2 className="font-title text-title-md text-white">Blocked users</h2>
         {blockedList.length === 0 ? (
-          <p className="font-body text-body-md text-on-surface-variant">No blocked users.</p>
+          <p className="font-body text-body-md text-[#9AAAC2]">No blocked users.</p>
         ) : (
           blockedList.map((entry) => (
             <div
               key={entry.blocked_id}
-              className="rounded bg-surface-container-low border border-outline-variant p-3 flex items-center justify-between gap-3"
+              className="rounded-xl bg-[#0B0F1A] border border-white/10 p-3 flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-3">
                 <UserAvatar
@@ -505,7 +523,7 @@ export function SettingsPage() {
                   name={entry.blocked_profile?.full_name ?? 'Member'}
                   size="sm"
                 />
-                <span className="font-label text-label-md text-on-surface">
+                <span className="font-label text-label-md text-white">
                   {entry.blocked_profile?.full_name ?? entry.blocked_id}
                 </span>
               </div>
@@ -521,10 +539,10 @@ export function SettingsPage() {
         )}
       </Card>
 
-      <Card className="p-6 border-error/40 flex flex-wrap items-center justify-between gap-4">
+      <Card className="p-6 border-[#FF5F54]/35 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-title text-title-md text-error">Account deletion request</h2>
-          <p className="font-body text-body-sm text-on-surface-variant">
+          <h2 className="font-title text-title-md text-[#FF5F54]">Account deletion request</h2>
+          <p className="font-body text-body-sm text-[#9AAAC2]">
             Request account deactivation and deletion review.
           </p>
         </div>

@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   Bell,
   Compass,
@@ -20,7 +21,7 @@ import { useRealtimeSubscriptions } from '../../hooks/useRealtime';
 import { listNotifications } from '../../services/notification.service';
 import { getPeopleRecommendations, sendConnectionRequest } from '../../services/people.service';
 import { listCommunities } from '../../services/community.service';
-import { Button, UserAvatar } from '../ui/primitives';
+import { Button, Card, UserAvatar } from '../ui/primitives';
 
 interface AppShellProps {
   rightSidebarExtras?: React.ReactNode;
@@ -36,7 +37,18 @@ export function AppShell({
   const { profile, user, isConfigured } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const prefersReduced = useReducedMotion();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [clock, setClock] = useState(() =>
+    new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+  );
+
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      setClock(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }));
+    }, 30_000);
+    return () => window.clearInterval(t);
+  }, []);
 
   useRealtimeSubscriptions(user?.id, activeDiscussionId);
 
@@ -89,94 +101,113 @@ export function AppShell({
   ];
 
   const navContent = (
-    <div className="flex flex-col gap-gutter-lg h-full justify-between">
-      <div className="flex flex-col gap-gutter-lg">
-        <Link
-          to="/discover"
-          onClick={() => setDrawerOpen(false)}
-          className="flex items-center gap-gutter-sm px-3 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary-container border border-primary/50 text-secondary">
-            <Network className="w-5 h-5" />
-          </span>
-          <span className="font-headline text-title-lg text-on-surface">Niche Minds</span>
-        </Link>
-
-        <nav aria-label="Main navigation" className="flex flex-col gap-1">
-          {primaryNav.map((item) => {
-            const IconComp = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                onClick={() => setDrawerOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center justify-between px-3.5 py-2.5 rounded-full font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                    isActive
-                      ? 'bg-primary-container text-on-primary-container border border-primary/40'
-                      : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high border border-transparent'
-                  }`
-                }
-              >
-                <span className="flex items-center gap-3">
-                  <IconComp className="w-5 h-5" />
-                  <span>{item.label}</span>
-                </span>
-                {typeof item.badge === 'number' && item.badge > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums">
-                    {item.badge}
-                  </span>
-                )}
-              </NavLink>
-            );
-          })}
-
-          <NavLink
-            to="/search"
+    <div className="flex flex-col gap-5 h-full justify-between">
+      <div className="flex flex-col gap-5">
+        {/* Atmos Window Chrome Header */}
+        <div className="flex items-center justify-between px-2">
+          <Link
+            to="/discover"
             onClick={() => setDrawerOpen(false)}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3.5 py-2.5 rounded-full font-label text-label-lg transition-colors duration-state-change ${
-                isActive
-                  ? 'bg-primary-container text-on-primary-container border border-primary/40'
-                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high border border-transparent'
-              }`
-            }
+            className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full"
           >
-            <Search className="w-5 h-5" />
-            <span>Search</span>
-          </NavLink>
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#0F1A38] border border-[#7DA0FF]/40 text-[#7DA0FF]">
+              <Network className="w-4 h-4" />
+            </span>
+            <span className="font-display font-semibold text-title-md text-white">Niche Minds</span>
+          </Link>
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F54]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#FFBE32]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#2FC941]" />
+          </div>
+        </div>
 
-          {isStaff && (
+        <div className="mx-2 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/10 flex items-center justify-between font-mono text-[11px] text-[#9AAAC2]">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#2FC941] animate-pulse" />
+            <span>Active</span>
+          </span>
+          <span className="tabular-nums text-[#7DA0FF]">{clock}</span>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <p className="px-3 pb-1 font-mono text-[10px] uppercase tracking-widest text-[#9AAAC2]/70">
+            Workspace
+          </p>
+          <nav aria-label="Main navigation" className="flex flex-col gap-1">
+            {primaryNav.map((item) => {
+              const IconComp = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setDrawerOpen(false)}
+                  className={({ isActive }) =>
+                    `flex items-center justify-between px-3.5 py-2.5 rounded-xl font-label text-label-md transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      isActive
+                        ? 'bg-[#0F1A38] text-white border border-[#7DA0FF]/50 shadow-[0_0_20px_rgba(49,86,196,0.25)]'
+                        : 'text-[#9AAAC2] hover:text-white hover:bg-white/[0.04] border border-transparent'
+                    }`
+                  }
+                >
+                  <span className="flex items-center gap-3">
+                    <IconComp className="w-4 h-4 text-[#7DA0FF]" />
+                    <span>{item.label}</span>
+                  </span>
+                  {typeof item.badge === 'number' && item.badge > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-[#7DA0FF] text-[#070A12] font-mono text-[11px] font-semibold tabular-nums">
+                      {item.badge}
+                    </span>
+                  )}
+                </NavLink>
+              );
+            })}
+
             <NavLink
-              to="/admin"
+              to="/search"
               onClick={() => setDrawerOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3.5 py-2.5 rounded-full font-label text-label-lg transition-colors duration-state-change ${
+                `flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label text-label-md transition-all duration-state-change ${
                   isActive
-                    ? 'bg-primary-container text-on-primary-container border border-primary/40'
-                    : 'text-secondary hover:bg-surface-container-high border border-transparent'
+                    ? 'bg-[#0F1A38] text-white border border-[#7DA0FF]/50 shadow-[0_0_20px_rgba(49,86,196,0.25)]'
+                    : 'text-[#9AAAC2] hover:text-white hover:bg-white/[0.04] border border-transparent'
                 }`
               }
             >
-              <ShieldAlert className="w-5 h-5" />
-              <span>Admin Moderation</span>
+              <Search className="w-4 h-4 text-[#7DA0FF]" />
+              <span>Global search</span>
             </NavLink>
-          )}
-        </nav>
+
+            {isStaff && (
+              <NavLink
+                to="/admin"
+                onClick={() => setDrawerOpen(false)}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-label text-label-md transition-all duration-state-change ${
+                    isActive
+                      ? 'bg-[#0F1A38] text-white border border-[#7DA0FF]/50'
+                      : 'text-[#65C9FF] hover:bg-white/[0.04] border border-transparent'
+                  }`
+                }
+              >
+                <ShieldAlert className="w-4 h-4" />
+                <span>Admin console</span>
+              </NavLink>
+            )}
+          </nav>
+        </div>
       </div>
 
       {profile && (
         <Link
           to={profileUrl}
           onClick={() => setDrawerOpen(false)}
-          className="pt-4 border-t border-outline-variant/50 flex items-center gap-3 px-2 hover:opacity-90 transition-opacity"
+          className="p-3 rounded-xl bg-white/[0.03] border border-white/10 hover:border-[#7DA0FF]/40 flex items-center gap-3 transition-colors"
         >
           <UserAvatar src={profile.avatar_url} name={profile.full_name} size="md" />
           <div className="min-w-0">
-            <p className="font-label text-label-lg text-on-surface truncate">{profile.full_name}</p>
-            <p className="font-body text-body-sm text-on-surface-variant truncate">
-              @{profile.username}
-            </p>
+            <p className="font-label text-label-md text-white truncate">{profile.full_name}</p>
+            <p className="font-mono text-[11px] text-[#9AAAC2] truncate">@{profile.username}</p>
           </div>
         </Link>
       )}
@@ -184,28 +215,28 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-screen flex flex-col lg:block pb-20 md:pb-0 relative overflow-x-hidden">
+    <div className="min-h-screen flex flex-col lg:block pb-20 md:pb-0 bg-[#070A12] text-white relative overflow-x-hidden atmos-grid-bg">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/4 w-[520px] h-[520px] rounded-full bg-primary/10 blur-[120px]" />
-        <div className="absolute top-1/3 right-1/6 w-[420px] h-[420px] rounded-full bg-tertiary/10 blur-[120px]" />
+        <div className="absolute -top-40 left-1/3 w-[680px] h-[420px] rounded-full bg-[#3156C4]/18 blur-[140px]" />
+        <div className="absolute top-1/2 -right-24 w-[420px] h-[420px] rounded-full bg-[#65C9FF]/10 blur-[140px]" />
       </div>
 
       {/* Tablet & Mobile Top Bar (< lg) */}
-      <header className="lg:hidden sticky top-0 z-30 bg-surface/85 backdrop-blur-xl border-b border-outline-variant/60 px-gutter-md h-14 flex items-center justify-between">
+      <header className="lg:hidden sticky top-0 z-30 bg-[#070A12]/85 backdrop-blur-xl border-b border-white/10 px-gutter-md h-14 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <button
             type="button"
             aria-label="Open navigation menu"
             onClick={() => setDrawerOpen(true)}
-            className="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface"
+            className="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/[0.04] border border-white/15 text-white"
           >
             <Menu className="w-5 h-5" />
           </button>
           <Link to="/discover" className="flex items-center gap-2">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary-container border border-primary/50 text-secondary">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#0F1A38] border border-[#7DA0FF]/40 text-[#7DA0FF]">
               <Network className="w-4 h-4" />
             </span>
-            <span className="font-headline text-title-md text-on-surface">Niche Minds</span>
+            <span className="font-display font-semibold text-title-md text-white">Niche Minds</span>
           </Link>
         </div>
 
@@ -214,7 +245,7 @@ export function AppShell({
             type="button"
             aria-label="Global search"
             onClick={() => navigate('/search')}
-            className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/[0.04] border border-white/10 text-[#9AAAC2] hover:text-white"
           >
             <Search className="w-4 h-4" />
           </button>
@@ -222,11 +253,11 @@ export function AppShell({
             type="button"
             aria-label="Notifications"
             onClick={() => navigate('/notifications')}
-            className="relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface"
+            className="relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/[0.04] border border-white/10 text-[#9AAAC2] hover:text-white"
           >
             <Bell className="w-4 h-4" />
             {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 px-1.5 min-w-[18px] h-[18px] rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center tabular-nums">
+              <span className="absolute -top-1 -right-1 px-1.5 min-w-[18px] h-[18px] rounded-full bg-[#7DA0FF] text-[#070A12] font-mono text-[10px] font-semibold flex items-center justify-center tabular-nums">
                 {unreadCount}
               </span>
             )}
@@ -243,15 +274,15 @@ export function AppShell({
       {drawerOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-surface/80 backdrop-blur-sm"
+            className="fixed inset-0 bg-[#070A12]/80 backdrop-blur-sm"
             onClick={() => setDrawerOpen(false)}
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] bg-surface-container-low border-r border-outline-variant p-6 h-full overflow-y-auto">
+          <aside className="relative z-10 w-72 max-w-[85vw] bg-[#0B0F1A] border-r border-white/10 p-5 h-full overflow-y-auto">
             <button
               type="button"
               aria-label="Close navigation menu"
               onClick={() => setDrawerOpen(false)}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant"
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/[0.06] flex items-center justify-center text-[#9AAAC2]"
             >
               <X className="w-4 h-4" />
             </button>
@@ -260,39 +291,60 @@ export function AppShell({
         </div>
       )}
 
-      {/* 3-Column Desktop / 2-Column Tablet Shell */}
-      <div className="relative z-10 min-h-screen max-w-[1360px] mx-auto grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_280px] lg:grid-cols-[240px_minmax(0,1fr)_300px] gap-gutter-lg px-gutter-md lg:px-gutter-lg">
-        <aside className="hidden lg:flex min-h-screen sticky top-0 max-h-screen py-6 flex-col border-r border-outline-variant/50 pr-gutter-md">
+      {/* 3-Column Atmos Workspace */}
+      <div className="relative z-10 min-h-screen max-w-[1380px] mx-auto grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_285px] lg:grid-cols-[248px_minmax(0,1fr)_305px] gap-gutter-lg px-gutter-md lg:px-gutter-lg">
+        <aside className="hidden lg:flex min-h-screen sticky top-0 max-h-screen py-6 flex-col border-r border-white/10 pr-gutter-md">
           {navContent}
         </aside>
 
-        <main className="py-5 lg:py-6 flex flex-col gap-gutter-lg min-w-0">{children}</main>
+        <main className="py-5 lg:py-6 flex flex-col gap-gutter-lg min-w-0">
+          {prefersReduced ? (
+            children
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col gap-gutter-lg"
+            >
+              {children}
+            </motion.div>
+          )}
+        </main>
 
-        <aside className="hidden md:flex min-h-screen py-6 flex-col gap-gutter-lg border-l border-outline-variant/50 pl-gutter-md">
+        <aside className="hidden md:flex min-h-screen py-6 flex-col gap-gutter-lg border-l border-white/10 pl-gutter-md">
           {rightSidebarExtras}
 
-          <section className="rounded-md bg-surface-container/80 backdrop-blur-xl border border-outline-variant p-5 flex flex-col gap-4">
+          <Card className="p-5 flex flex-col gap-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-headline text-title-md text-on-surface">Suggested connections</h2>
-              <Link to="/people" className="font-label text-label-md text-secondary hover:underline">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-widest text-[#7DA0FF]">
+                  Discovery
+                </p>
+                <h2 className="font-headline text-title-md text-white">Suggested connections</h2>
+              </div>
+              <Link to="/people" className="font-mono text-[11px] text-[#7DA0FF] hover:underline">
                 See all
               </Link>
             </div>
             {recommendedPeople.length === 0 ? (
-              <p className="font-body text-body-sm text-on-surface-variant">
-                Add interests to discover peers matched by curiosity.
+              <p className="font-body text-body-sm text-[#9AAAC2]">
+                Add interests in Settings to unlock peer recommendations.
               </p>
             ) : (
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-3.5">
                 {recommendedPeople.slice(0, 3).map((person) => (
-                  <div key={person.id} className="flex items-start justify-between gap-3">
-                    <Link to={`/profile/${person.username}`} className="flex items-start gap-3 min-w-0">
+                  <div key={person.id} className="flex items-start justify-between gap-2.5">
+                    <Link
+                      to={`/profile/${person.username}`}
+                      className="flex items-start gap-2.5 min-w-0"
+                    >
                       <UserAvatar src={person.avatar_url} name={person.full_name} size="sm" />
                       <div className="min-w-0">
-                        <p className="font-label text-label-lg text-on-surface truncate">
+                        <p className="font-label text-label-md text-white truncate">
                           {person.full_name}
                         </p>
-                        <p className="font-body text-body-sm text-on-surface-variant">
+                        <p className="font-mono text-[11px] text-[#7DA0FF]">
                           {person.match_percentage}% match • {person.shared_interests_count} shared
                         </p>
                       </div>
@@ -302,7 +354,7 @@ export function AppShell({
                       variant="secondary"
                       disabled={connectMutation.isPending}
                       onClick={() => connectMutation.mutate(person.id)}
-                      className="px-3 py-1 text-label-sm shrink-0"
+                      className="px-3 py-1 text-[11px] shrink-0"
                     >
                       Connect
                     </Button>
@@ -310,32 +362,37 @@ export function AppShell({
                 ))}
               </div>
             )}
-          </section>
+          </Card>
 
-          <section className="rounded-md bg-surface-container/80 backdrop-blur-xl border border-outline-variant p-5 flex flex-col gap-3">
-            <h2 className="font-headline text-title-md text-on-surface">Active communities</h2>
-            <div className="flex flex-col gap-3">
+          <Card className="p-5 flex flex-col gap-3">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-[#65C9FF]">
+                Live Channels
+              </p>
+              <h2 className="font-headline text-title-md text-white">Active communities</h2>
+            </div>
+            <div className="flex flex-col gap-2.5">
               {communities.slice(0, 4).map((c) => (
                 <Link
                   key={c.id}
                   to={`/communities/${c.id}`}
-                  className="flex items-center justify-between gap-2 hover:text-secondary transition-colors"
+                  className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg hover:bg-white/[0.04] transition-colors"
                 >
-                  <span className="font-body text-body-md text-on-surface truncate">{c.name}</span>
-                  <span className="font-label text-label-sm text-secondary tabular-nums shrink-0">
-                    {c.member_count} members
+                  <span className="font-body text-body-sm text-white truncate">{c.name}</span>
+                  <span className="font-mono text-[11px] text-[#7DA0FF] tabular-nums shrink-0">
+                    {c.member_count}
                   </span>
                 </Link>
               ))}
             </div>
-          </section>
+          </Card>
         </aside>
       </div>
 
       {/* Mobile Bottom Navigation (< md) */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-surface-container-low/90 backdrop-blur-xl border-t border-outline-variant px-2 grid grid-cols-5 items-center"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-[#0B0F1A]/90 backdrop-blur-xl border-t border-white/10 px-2 grid grid-cols-5 items-center"
       >
         {mobileNav.map((item) => {
           const IconComp = item.icon;
@@ -345,12 +402,12 @@ export function AppShell({
               to={item.to}
               className={({ isActive }) =>
                 `flex flex-col items-center justify-center gap-0.5 transition-colors duration-state-change ${
-                  isActive ? 'text-secondary' : 'text-on-surface-variant hover:text-on-surface'
+                  isActive ? 'text-[#7DA0FF]' : 'text-[#9AAAC2] hover:text-white'
                 }`
               }
             >
               <IconComp className="w-5 h-5" />
-              <span className="font-label text-label-sm">{item.label}</span>
+              <span className="font-mono text-[10px]">{item.label}</span>
             </NavLink>
           );
         })}

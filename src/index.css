@@ -8,22 +8,32 @@
   }
 
   body {
-    background-color: #090d16;
-    color: #f4f7ff;
+    background-color: #070a12;
+    color: #ffffff;
     font-family: 'Inter', sans-serif;
+  }
+
+  input,
+  textarea,
+  select {
+    background-color: #0b0f1a;
+    color: #ffffff;
   }
 }
 
-.material-symbols-outlined {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  line-height: 1 !important;
-  box-sizing: content-box;
-  overflow: hidden;
-  white-space: nowrap;
-  direction: ltr;
-  vertical-align: middle;
+.atmos-grid-bg {
+  background-image:
+    radial-gradient(rgba(125, 160, 255, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.atmos-glass {
+  background: rgba(13, 17, 28, 0.84);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 20px 50px rgba(0, 0, 0, 0.45);
 }
 
 @media (prefers-reduced-motion: reduce) {

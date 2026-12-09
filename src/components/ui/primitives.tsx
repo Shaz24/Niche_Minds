@@ -4,18 +4,18 @@ import { Check, X } from 'lucide-react';
 import { cn, getInitials } from '../../lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-full font-label transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 disabled:opacity-50 disabled:cursor-not-allowed',
+  'inline-flex items-center justify-center gap-2 rounded-full font-label transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 disabled:opacity-50 disabled:cursor-not-allowed',
   {
     variants: {
       variant: {
         primary:
-          'bg-primary text-on-primary shadow-[0_0_20px_rgba(57,139,255,0.28)] hover:bg-secondary focus-visible:ring-secondary',
+          'bg-gradient-to-r from-[#7DA0FF] to-[#65C9FF] text-[#070A12] font-semibold shadow-[0_0_24px_rgba(125,160,255,0.32)] hover:brightness-110 focus-visible:ring-secondary',
         secondary:
-          'bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary hover:bg-surface-container-highest focus-visible:ring-primary',
-        tertiary: 'text-secondary hover:bg-surface-container-high focus-visible:ring-secondary',
-        danger: 'bg-error text-on-error hover:opacity-90 focus-visible:ring-error',
+          'bg-white/[0.05] text-white border border-white/15 hover:border-[#7DA0FF]/60 hover:bg-white/[0.08] focus-visible:ring-primary',
+        tertiary: 'text-[#7DA0FF] hover:bg-white/[0.06] focus-visible:ring-secondary',
+        danger: 'bg-[#FF5F54] text-[#1A0503] font-semibold hover:opacity-90 focus-visible:ring-error',
         success:
-          'bg-surface-container-high border border-success/50 text-success hover:border-success focus-visible:ring-success',
+          'bg-[#2FC941]/15 border border-[#2FC941]/45 text-[#2FC941] hover:border-[#2FC941] focus-visible:ring-success',
       },
       size: {
         sm: 'px-4 py-1.5 text-label-md',
@@ -64,7 +64,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-md bg-surface-container/90 backdrop-blur-xl border border-outline-variant',
+        'rounded-2xl bg-[#0D111C]/88 backdrop-blur-xl border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_16px_40px_rgba(0,0,0,0.38)]',
         className
       )}
     >
@@ -83,15 +83,21 @@ export function Badge({
   children: React.ReactNode;
 }) {
   const styles = {
-    tertiary: 'bg-tertiary-container text-on-tertiary-container',
-    primary: 'bg-primary-container text-on-primary-container',
-    success: 'bg-success/15 text-success border border-success/40',
-    error: 'bg-error/15 text-error border border-error/40',
-    muted: 'bg-surface-container-high text-on-surface-variant border border-outline-variant',
+    tertiary: 'bg-[#0F1A38] text-[#7DA0FF] border border-[#7DA0FF]/30',
+    primary: 'bg-[#3156C4]/35 text-[#DCE6FF] border border-[#7DA0FF]/40',
+    success: 'bg-[#2FC941]/15 text-[#2FC941] border border-[#2FC941]/35',
+    error: 'bg-[#FF5F54]/15 text-[#FF5F54] border border-[#FF5F54]/35',
+    muted: 'bg-white/[0.04] text-[#9AAAC2] border border-white/10',
   }[variant];
 
   return (
-    <span className={cn('px-2.5 py-0.5 rounded-full font-label text-label-sm', styles, className)}>
+    <span
+      className={cn(
+        'px-2.5 py-0.5 rounded-full font-mono text-[11px] tracking-tight',
+        styles,
+        className
+      )}
+    >
       {children}
     </span>
   );
@@ -114,13 +120,13 @@ export function FilterChip({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+        'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border font-label text-label-md transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         selected
-          ? 'bg-primary-container border-primary text-on-primary-container shadow-[0_0_16px_rgba(57,139,255,0.2)]'
-          : 'bg-surface-container border-outline-variant text-on-surface-variant hover:border-primary hover:text-on-surface'
+          ? 'bg-[#0F1A38] border-[#7DA0FF]/70 text-white shadow-[0_0_20px_rgba(125,160,255,0.22)]'
+          : 'bg-white/[0.03] border-white/10 text-[#9AAAC2] hover:border-[#7DA0FF]/40 hover:text-white'
       )}
     >
-      {selected ? <Check className="w-3.5 h-3.5" /> : icon}
+      {selected ? <Check className="w-3.5 h-3.5 text-[#7DA0FF]" /> : icon}
       <span>{label}</span>
     </button>
   );
@@ -149,7 +155,11 @@ export function UserAvatar({
       <img
         src={src}
         alt={name}
-        className={cn('rounded-full object-cover border border-outline-variant shrink-0', sizeClass, className)}
+        className={cn(
+          'rounded-full object-cover border border-white/15 shrink-0',
+          sizeClass,
+          className
+        )}
       />
     );
   }
@@ -158,7 +168,7 @@ export function UserAvatar({
     <span
       aria-label={name}
       className={cn(
-        'inline-flex items-center justify-center rounded-full bg-primary-container text-on-primary-container border border-primary/40 font-headline shrink-0',
+        'inline-flex items-center justify-center rounded-full bg-[#0F1A38] text-[#7DA0FF] border border-[#7DA0FF]/40 font-display shrink-0',
         sizeClass,
         className
       )}
@@ -200,18 +210,23 @@ export function Modal({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="rounded-xl bg-surface-container border border-outline-variant text-on-surface p-6 max-w-md w-[calc(100%-2rem)] shadow-[0_24px_64px_rgba(0,0,0,0.65)] backdrop:bg-surface/80 backdrop:backdrop-blur-md"
+      className="rounded-2xl bg-[#0D111C] border border-white/15 text-white p-6 max-w-md w-[calc(100%-2rem)] shadow-[0_32px_80px_rgba(0,0,0,0.75),0_0_40px_rgba(49,86,196,0.2)] backdrop:bg-[#070A12]/80 backdrop:backdrop-blur-md"
     >
-      <header className="flex items-start justify-between gap-4 mb-4">
+      <header className="flex items-start justify-between gap-4 mb-4 pb-3 border-b border-white/10">
         <div className="flex flex-col gap-1">
-          <h2 className="font-title text-title-lg text-on-surface">{title}</h2>
-          {subtitle && <p className="font-body text-body-sm text-on-surface-variant">{subtitle}</p>}
+          <div className="flex items-center gap-1.5 mb-1">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F54]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#FFBE32]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#2FC941]" />
+          </div>
+          <h2 className="font-headline text-title-lg text-white">{title}</h2>
+          {subtitle && <p className="font-body text-body-sm text-[#9AAAC2]">{subtitle}</p>}
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close dialog"
-          className="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change"
+          className="inline-flex items-center justify-center w-8 h-8 rounded-full text-[#9AAAC2] hover:text-white hover:bg-white/[0.06] transition-colors duration-state-change"
         >
           <X className="w-4 h-4" />
         </button>
@@ -234,11 +249,11 @@ export function EmptyState({
 }) {
   return (
     <Card className="p-8 text-center flex flex-col items-center gap-3">
-      <span className="w-12 h-12 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center text-secondary">
+      <span className="w-12 h-12 rounded-full bg-[#0F1A38] border border-[#7DA0FF]/35 flex items-center justify-center text-[#7DA0FF]">
         {icon}
       </span>
-      <h3 className="font-title text-title-md text-on-surface">{title}</h3>
-      <p className="font-body text-body-md text-on-surface-variant max-w-md">{description}</p>
+      <h3 className="font-headline text-title-md text-white">{title}</h3>
+      <p className="font-body text-body-md text-[#9AAAC2] max-w-md">{description}</p>
       {action}
     </Card>
   );
