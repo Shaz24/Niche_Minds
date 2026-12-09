@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Bell, CheckCircle2, Info, Sparkles, X } from 'lucide-react';
 
@@ -18,24 +18,58 @@ interface NotificationToastCardProps {
   item: PopupNotification;
   onDismiss: (id: string) => void;
   onOpen: (item: PopupNotification) => void;
+  prefersReduced: boolean;
 }
 
-function NotificationToastCard({ item, onDismiss, onOpen }: NotificationToastCardProps) {
+const POPUP_DURATION_MS = 7000;
+
+function NotificationToastCard({
+  item,
+  onDismiss,
+  onOpen,
+  prefersReduced,
+}: NotificationToastCardProps) {
   const [paused, setPaused] = useState(false);
+  const [progress, setProgress] = useState(1);
+  const remainingRef = useRef(POPUP_DURATION_MS);
 
   useEffect(() => {
     if (paused) return;
-    const timer = window.setTimeout(() => onDismiss(item.id), 7000);
-    return () => window.clearTimeout(timer);
+
+    let frameId = 0;
+    let lastTick = performance.now();
+
+    const step = (now: number) => {
+      const elapsed = now - lastTick;
+      lastTick = now;
+      remainingRef.current = Math.max(0, remainingRef.current - elapsed);
+      setProgress(remainingRef.current / POPUP_DURATION_MS);
+
+      if (remainingRef.current <= 0) {
+        onDismiss(item.id);
+        return;
+      }
+      frameId = window.requestAnimationFrame(step);
+    };
+
+    frameId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(frameId);
   }, [item.id, paused, onDismiss]);
 
   const tone = item.tone ?? 'info';
   const accentBorder =
     tone === 'success'
-      ? 'border-[#2FC941]/45 shadow-[0_18px_45px_rgba(0,0,0,0.6),0_0_28px_rgba(47,201,65,0.16)]'
+      ? 'border-[#2FC941]/45 shadow-[0_22px_50px_rgba(0,0,0,0.68),0_0_34px_rgba(47,201,65,0.2)]'
       : tone === 'error'
-        ? 'border-[#FF5F54]/45 shadow-[0_18px_45px_rgba(0,0,0,0.6),0_0_28px_rgba(255,95,84,0.16)]'
-        : 'border-[#7DA0FF]/50 shadow-[0_18px_45px_rgba(0,0,0,0.6),0_0_30px_rgba(49,86,196,0.28)]';
+        ? 'border-[#FF5F54]/45 shadow-[0_22px_50px_rgba(0,0,0,0.68),0_0_34px_rgba(255,95,84,0.2)]'
+        : 'border-[#7DA0FF]/50 shadow-[0_22px_50px_rgba(0,0,0,0.68),0_0_36px_rgba(49,86,196,0.32)]';
+
+  const progressBarColor =
+    tone === 'success'
+      ? 'from-[#2FC941] via-[#65C9FF] to-[#2FC941]'
+      : tone === 'error'
+        ? 'from-[#FF5F54] via-[#FFBE32] to-[#FF5F54]'
+        : 'from-[#398BFF] via-[#65C9FF] to-[#9AABFF]';
 
   const iconStyle =
     tone === 'success'
@@ -52,13 +86,33 @@ function NotificationToastCard({ item, onDismiss, onOpen }: NotificationToastCar
       role="status"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className={`pointer-events-auto rounded-2xl bg-[#0D111C]/95 backdrop-blur-2xl border p-3.5 flex items-start gap-3 transition-colors ${accentBorder}`}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+      className={`pointer-events-auto relative overflow-hidden rounded-2xl bg-[#0D111C]/95 backdrop-blur-2xl border p-3.5 flex items-start gap-3 transition-colors ${accentBorder}`}
     >
-      <span
-        className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 mt-0.5 ${iconStyle}`}
+      {/* Subtle top-edge ambient sheen */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"
+      />
+
+      <motion.span
+        initial={prefersReduced ? false : { scale: 0.6, rotate: -12, opacity: 0 }}
+        animate={{ scale: 1, rotate: 0, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 460, damping: 24, delay: 0.05 }}
+        className={`relative w-9 h-9 rounded-full border flex items-center justify-center shrink-0 mt-0.5 ${iconStyle}`}
       >
-        <Icon className="w-4 h-4" />
-      </span>
+        {!prefersReduced && (
+          <motion.span
+            aria-hidden="true"
+            initial={{ scale: 0.9, opacity: 0.7 }}
+            animate={{ scale: 1.55, opacity: 0 }}
+            transition={{ duration: 0.75, ease: 'easeOut' }}
+            className="absolute inset-0 rounded-full border border-current"
+          />
+        )}
+        <Icon className="w-4 h-4 relative z-10" />
+      </motion.span>
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
@@ -91,7 +145,7 @@ function NotificationToastCard({ item, onDismiss, onOpen }: NotificationToastCar
             )}
             <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#65C9FF] mt-1.5 group-hover:underline">
               <span>View details</span>
-              <ArrowUpRight className="w-3 h-3" />
+              <ArrowUpRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
           </button>
         ) : (
@@ -104,6 +158,17 @@ function NotificationToastCard({ item, onDismiss, onOpen }: NotificationToastCar
             )}
           </div>
         )}
+      </div>
+
+      {/* Synchronized progress bar that pauses on hover/focus */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 inset-x-0 h-[2px] bg-white/[0.06]"
+      >
+        <div
+          className={`h-full origin-left bg-gradient-to-r ${progressBarColor}`}
+          style={{ transform: `scaleX(${progress})` }}
+        />
       </div>
     </div>
   );
@@ -118,9 +183,7 @@ export function NotificationToastViewport({
   onDismiss: (id: string) => void;
   onOpen: (item: PopupNotification) => void;
 }) {
-  const prefersReduced = useReducedMotion();
-
-  if (items.length === 0) return null;
+  const prefersReduced = Boolean(useReducedMotion());
 
   return (
     <div
@@ -128,22 +191,63 @@ export function NotificationToastViewport({
       aria-label="Live notifications"
       className="pointer-events-none fixed top-16 inset-x-3 sm:inset-x-auto sm:top-5 sm:right-5 sm:w-full sm:max-w-sm z-50 flex flex-col gap-2.5"
     >
-      <AnimatePresence initial={false}>
+      <AnimatePresence mode="popLayout" initial={false}>
         {items.map((item) =>
           prefersReduced ? (
             <div key={item.id}>
-              <NotificationToastCard item={item} onDismiss={onDismiss} onOpen={onOpen} />
+              <NotificationToastCard
+                item={item}
+                onDismiss={onDismiss}
+                onOpen={onOpen}
+                prefersReduced
+              />
             </div>
           ) : (
             <motion.div
               key={item.id}
               layout
-              initial={{ opacity: 0, y: -12, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.96 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              drag="x"
+              dragConstraints={{ left: 0, right: 160 }}
+              dragElastic={{ left: 0.08, right: 0.5 }}
+              onDragEnd={(_e, info) => {
+                if (info.offset.x > 75 || info.velocity.x > 400) {
+                  onDismiss(item.id);
+                }
+              }}
+              initial={{ opacity: 0, x: 42, y: -8, scale: 0.92, filter: 'blur(6px)' }}
+              animate={{
+                opacity: 1,
+                x: 0,
+                y: 0,
+                scale: 1,
+                filter: 'blur(0px)',
+                transition: {
+                  type: 'spring',
+                  stiffness: 380,
+                  damping: 28,
+                  mass: 0.85,
+                },
+              }}
+              exit={{
+                opacity: 0,
+                x: 56,
+                scale: 0.92,
+                filter: 'blur(4px)',
+                transition: {
+                  duration: 0.22,
+                  ease: [0.32, 0.72, 0, 1],
+                },
+              }}
+              whileHover={{ y: -2, scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+              className="touch-pan-y"
             >
-              <NotificationToastCard item={item} onDismiss={onDismiss} onOpen={onOpen} />
+              <NotificationToastCard
+                item={item}
+                onDismiss={onDismiss}
+                onOpen={onOpen}
+                prefersReduced={false}
+              />
             </motion.div>
           )
         )}
