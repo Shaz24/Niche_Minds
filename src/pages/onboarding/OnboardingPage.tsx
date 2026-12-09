@@ -13,7 +13,13 @@ import {
   uploadAvatar,
 } from '../../services/profile.service';
 import { joinCommunity, listCommunities } from '../../services/community.service';
-import { getPeopleRecommendations, sendConnectionRequest } from '../../services/people.service';
+import {
+  formatConnectionError,
+  getConnectionRelation,
+  getPeopleRecommendations,
+  listConnections,
+  sendConnectionRequest,
+} from '../../services/people.service';
 import { Badge, Button, Card, FilterChip, Modal, UserAvatar } from '../../components/ui/primitives';
 
 const inputCls =
@@ -65,6 +71,15 @@ export function OnboardingPage() {
     enabled: step === 5 && Boolean(user?.id),
   });
 
+  const { data: connections = [] } = useQuery({
+    queryKey: ['connections', user?.id],
+    queryFn: () => listConnections(user!.id),
+    enabled: step === 5 && Boolean(user?.id),
+  });
+
+  const [pendingConnectId, setPendingConnectId] = useState<string | null>(null);
+  const [connectError, setConnectError] = useState<string | null>(null);
+
   const customInterestMutation = useMutation({
     mutationFn: (name: string) => createCustomInterest(name, user!.id),
     onSuccess: (created) => {
@@ -82,6 +97,19 @@ export function OnboardingPage() {
 
   const connectMutation = useMutation({
     mutationFn: (targetId: string) => sendConnectionRequest(user!.id, targetId),
+    onMutate: (targetId) => {
+      setPendingConnectId(targetId);
+      setConnectError(null);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['connections', user?.id] });
+    },
+    onError: (err) => {
+      setConnectError(formatConnectionError(err));
+    },
+    onSettled: () => {
+      setPendingConnectId(null);
+    },
   });
 
   const groupedInterests = useMemo(() => {
@@ -447,36 +475,52 @@ export function OnboardingPage() {
                       <h2 className="font-mono text-[11px] uppercase tracking-wider text-[#65C9FF]">
                         Recommended people
                       </h2>
+                      {connectError && (
+                        <p className="font-body text-[12px] text-[#FF5F54]">{connectError}</p>
+                      )}
                       {recommendations.length === 0 ? (
                         <p className="font-body text-body-sm text-[#9AAAC2]">
                           More curious peers will appear here as members join.
                         </p>
                       ) : (
-                        recommendations.map((p) => (
-                          <div
-                            key={p.id}
-                            className="rounded-xl bg-[#0B0F1A] border border-white/10 p-3 flex items-center justify-between gap-3"
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <UserAvatar src={p.avatar_url} name={p.full_name} size="sm" />
-                              <div className="min-w-0">
-                                <p className="font-label text-label-md text-white truncate">
-                                  {p.full_name}
-                                </p>
-                                <p className="font-mono text-[11px] text-[#7DA0FF]">
-                                  {p.match_percentage}% match
-                                </p>
-                              </div>
-                            </div>
-                            <Button
-                              size="sm"
-                              variant="secondary"
-                              onClick={() => connectMutation.mutate(p.id)}
+                        recommendations.map((p) => {
+                          const relation = getConnectionRelation(connections, user?.id, p.id);
+                          const isBusy = pendingConnectId === p.id;
+                          return (
+                            <div
+                              key={p.id}
+                              className="rounded-xl bg-[#0B0F1A] border border-white/10 p-3 flex items-center justify-between gap-3"
                             >
-                              Connect
-                            </Button>
-                          </div>
-                        ))
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <UserAvatar src={p.avatar_url} name={p.full_name} size="sm" />
+                                <div className="min-w-0">
+                                  <p className="font-label text-label-md text-white truncate">
+                                    {p.full_name}
+                                  </p>
+                                  <p className="font-mono text-[11px] text-[#7DA0FF]">
+                                    {p.match_percentage}% match
+                                  </p>
+                                </div>
+                              </div>
+                              {relation.state === 'accepted' ? (
+                                <Badge variant="success">Connected</Badge>
+                              ) : relation.state === 'outgoing_pending' ? (
+                                <Button size="sm" variant="secondary" disabled>
+                                  Pending
+                                </Button>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  disabled={isBusy}
+                                  onClick={() => connectMutation.mutate(p.id)}
+                                >
+                                  {isBusy ? 'Sending...' : 'Connect'}
+                                </Button>
+                              )}
+                            </div>
+                          );
+                        })
                       )}
                     </Card>
                   </div>

@@ -73,7 +73,11 @@ export function NotificationsPage() {
               type="button"
               onClick={async () => {
                 if (!n.is_read) await markOneMutation.mutateAsync(n.id);
-                navigate(n.link_path || '/discover');
+                const destination =
+                  n.type === 'connection_request' && (!n.link_path || n.link_path === '/notifications')
+                    ? '/people?tab=requests'
+                    : n.link_path || '/discover';
+                navigate(destination);
               }}
               className={`w-full text-left rounded-2xl border p-4 flex items-center justify-between gap-4 transition-colors duration-state-change ${
                 !n.is_read

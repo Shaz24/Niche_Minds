@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ban, Flag, UserCheck, UserMinus, UserPlus, UserSearch } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { ReportCategory } from '../../types/database';
 import { AppShell } from '../../components/layout/AppShell';
 import {
+  formatConnectionError,
+  getConnectionRelation,
   getPeopleRecommendations,
   listConnections,
   removeConnection,
@@ -27,9 +29,32 @@ import {
 export function PeoplePage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [tab, setTab] = useState<'discover' | 'requests' | 'connected'>('discover');
+  const initialTab = searchParams.get('tab');
+  const [tab, setTab] = useState<'discover' | 'requests' | 'connected'>(
+    initialTab === 'requests' || initialTab === 'connected' ? initialTab : 'discover'
+  );
   const [langFilter, setLangFilter] = useState<'All' | 'English' | 'Hindi' | 'Odia'>('All');
+  const [busyTargetId, setBusyTargetId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const paramTab = searchParams.get('tab');
+    if (paramTab === 'requests' || paramTab === 'connected' || paramTab === 'discover') {
+      setTab(paramTab);
+    }
+  }, [searchParams]);
+
+  const selectTab = (nextTab: 'discover' | 'requests' | 'connected') => {
+    setTab(nextTab);
+    setActionError(null);
+    if (nextTab === 'discover') {
+      setSearchParams({}, { replace: true });
+    } else {
+      setSearchParams({ tab: nextTab }, { replace: true });
+    }
+  };
 
   const { data: recommendations = [], isLoading } = useQuery({
     queryKey: ['people-recommendations', user?.id],
@@ -45,31 +70,63 @@ export function PeoplePage() {
 
   const connectMutation = useMutation({
     mutationFn: (addresseeId: string) => sendConnectionRequest(user!.id, addresseeId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['connections', user?.id] }),
+    onMutate: (addresseeId) => {
+      setBusyTargetId(addresseeId);
+      setActionError(null);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['connections', user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['notifications', user?.id] });
+    },
+    onError: (err) => {
+      setActionError(formatConnectionError(err));
+    },
+    onSettled: () => {
+      setBusyTargetId(null);
+    },
   });
 
   const respondMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: 'accepted' | 'rejected' }) =>
       respondConnectionRequest(id, status),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['connections', user?.id] }),
+    onMutate: ({ id }) => {
+      setBusyTargetId(id);
+      setActionError(null);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['connections', user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['notifications', user?.id] });
+    },
+    onError: (err) => {
+      setActionError(formatConnectionError(err));
+    },
+    onSettled: () => {
+      setBusyTargetId(null);
+    },
   });
 
   const removeMutation = useMutation({
     mutationFn: (id: string) => removeConnection(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['connections', user?.id] }),
+    onMutate: (id) => {
+      setBusyTargetId(id);
+      setActionError(null);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['connections', user?.id] });
+    },
+    onError: (err) => {
+      setActionError(formatConnectionError(err));
+    },
+    onSettled: () => {
+      setBusyTargetId(null);
+    },
   });
-
-  const connectionByUserId = useMemo(() => {
-    const map = new Map<string, (typeof connections)[number]>();
-    for (const c of connections) {
-      const otherId = c.requester_id === user?.id ? c.addressee_id : c.requester_id;
-      map.set(otherId, c);
-    }
-    return map;
-  }, [connections, user?.id]);
 
   const incomingRequests = connections.filter(
     (c) => c.addressee_id === user?.id && c.status === 'pending'
+  );
+  const outgoingRequests = connections.filter(
+    (c) => c.requester_id === user?.id && c.status === 'pending'
   );
   const acceptedConnections = connections.filter((c) => c.status === 'accepted');
 
@@ -116,19 +173,24 @@ export function PeoplePage() {
           <FilterChip
             label="Recommended"
             selected={tab === 'discover'}
-            onClick={() => setTab('discover')}
+            onClick={() => selectTab('discover')}
           />
           <FilterChip
             label={`Requests (${incomingRequests.length})`}
             selected={tab === 'requests'}
-            onClick={() => setTab('requests')}
+            onClick={() => selectTab('requests')}
           />
           <FilterChip
             label={`Connections (${acceptedConnections.length})`}
             selected={tab === 'connected'}
-            onClick={() => setTab('connected')}
+            onClick={() => selectTab('connected')}
           />
         </div>
+        {actionError && (
+          <div className="rounded-xl bg-[#FF5F54]/10 border border-[#FF5F54]/30 px-4 py-2.5 text-body-sm text-[#FF5F54]">
+            {actionError}
+          </div>
+        )}
       </header>
 
       {tab === 'discover' && (
@@ -144,7 +206,10 @@ export function PeoplePage() {
           ) : (
             <section className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
               {filteredRecs.map((person) => {
-                const existing = connectionByUserId.get(person.id);
+                const relation = getConnectionRelation(connections, user?.id, person.id);
+                const isCardBusy =
+                  busyTargetId === person.id ||
+                  (relation.row ? busyTargetId === relation.row.id : false);
                 return (
                   <Card
                     key={person.id}
@@ -203,22 +268,55 @@ export function PeoplePage() {
                         {person.shared_communities_count} shared communities
                       </span>
 
-                      {!existing && (
+                      {(relation.state === 'none' || relation.state === 'rejected') && (
                         <Button
                           size="sm"
-                          disabled={connectMutation.isPending}
+                          disabled={isCardBusy}
                           onClick={() => connectMutation.mutate(person.id)}
                         >
                           <UserPlus className="w-4 h-4" />
-                          <span>Connect</span>
+                          <span>{isCardBusy ? 'Sending...' : 'Connect'}</span>
                         </Button>
                       )}
-                      {existing?.status === 'pending' && (
-                        <Button size="sm" variant="secondary" disabled>
-                          Pending
-                        </Button>
+                      {relation.state === 'outgoing_pending' && relation.row && (
+                        <div className="flex items-center gap-2">
+                          <Button size="sm" variant="secondary" disabled>
+                            Pending
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="tertiary"
+                            disabled={isCardBusy}
+                            onClick={() => removeMutation.mutate(relation.row!.id)}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
                       )}
-                      {existing?.status === 'accepted' && <Badge variant="success">Connected</Badge>}
+                      {relation.state === 'incoming_pending' && relation.row && (
+                        <div className="flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            disabled={isCardBusy}
+                            onClick={() =>
+                              respondMutation.mutate({ id: relation.row!.id, status: 'accepted' })
+                            }
+                          >
+                            Accept
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled={isCardBusy}
+                            onClick={() =>
+                              respondMutation.mutate({ id: relation.row!.id, status: 'rejected' })
+                            }
+                          >
+                            Decline
+                          </Button>
+                        </div>
+                      )}
+                      {relation.state === 'accepted' && <Badge variant="success">Connected</Badge>}
                     </footer>
                   </Card>
                 );
@@ -229,50 +327,94 @@ export function PeoplePage() {
       )}
 
       {tab === 'requests' && (
-        <section className="flex flex-col gap-3">
-          {incomingRequests.length === 0 ? (
-            <EmptyState
-              icon={<UserPlus className="w-5 h-5" />}
-              title="No pending requests"
-              description="Incoming connection requests from fellow curious minds will appear here."
-            />
-          ) : (
-            incomingRequests.map((req) => (
-              <Card key={req.id} className="p-4 flex flex-wrap items-center justify-between gap-4">
-                <Link
-                  to={`/profile/${req.requester?.username ?? ''}`}
-                  className="flex items-center gap-3 min-w-0"
-                >
-                  <UserAvatar
-                    src={req.requester?.avatar_url}
-                    name={req.requester?.full_name ?? 'Member'}
-                  />
-                  <div className="min-w-0">
-                    <p className="font-label text-label-lg text-white truncate">
-                      {req.requester?.full_name}
-                    </p>
-                    <p className="font-mono text-[11px] text-[#9AAAC2]">
-                      @{req.requester?.username} • {req.requester?.city}
-                    </p>
-                  </div>
-                </Link>
-                <div className="flex items-center gap-2">
-                  <Button
-                    size="sm"
-                    onClick={() => respondMutation.mutate({ id: req.id, status: 'accepted' })}
+        <section className="flex flex-col gap-5">
+          <div className="flex flex-col gap-3">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[#7DA0FF]">
+              Incoming requests ({incomingRequests.length})
+            </p>
+            {incomingRequests.length === 0 ? (
+              <EmptyState
+                icon={<UserPlus className="w-5 h-5" />}
+                title="No incoming requests"
+                description="Incoming connection requests from fellow curious minds will appear here."
+              />
+            ) : (
+              incomingRequests.map((req) => (
+                <Card key={req.id} className="p-4 flex flex-wrap items-center justify-between gap-4">
+                  <Link
+                    to={`/profile/${req.requester?.username ?? ''}`}
+                    className="flex items-center gap-3 min-w-0"
                   >
-                    Accept
-                  </Button>
+                    <UserAvatar
+                      src={req.requester?.avatar_url}
+                      name={req.requester?.full_name ?? 'Member'}
+                    />
+                    <div className="min-w-0">
+                      <p className="font-label text-label-lg text-white truncate">
+                        {req.requester?.full_name}
+                      </p>
+                      <p className="font-mono text-[11px] text-[#9AAAC2]">
+                        @{req.requester?.username} • {req.requester?.city || 'India'}
+                      </p>
+                    </div>
+                  </Link>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      disabled={busyTargetId === req.id}
+                      onClick={() => respondMutation.mutate({ id: req.id, status: 'accepted' })}
+                    >
+                      {busyTargetId === req.id ? 'Saving...' : 'Accept'}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={busyTargetId === req.id}
+                      onClick={() => respondMutation.mutate({ id: req.id, status: 'rejected' })}
+                    >
+                      Decline
+                    </Button>
+                  </div>
+                </Card>
+              ))
+            )}
+          </div>
+
+          {outgoingRequests.length > 0 && (
+            <div className="flex flex-col gap-3">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+                Sent requests ({outgoingRequests.length})
+              </p>
+              {outgoingRequests.map((req) => (
+                <Card key={req.id} className="p-4 flex flex-wrap items-center justify-between gap-4">
+                  <Link
+                    to={`/profile/${req.addressee?.username ?? ''}`}
+                    className="flex items-center gap-3 min-w-0"
+                  >
+                    <UserAvatar
+                      src={req.addressee?.avatar_url}
+                      name={req.addressee?.full_name ?? 'Member'}
+                    />
+                    <div className="min-w-0">
+                      <p className="font-label text-label-lg text-white truncate">
+                        {req.addressee?.full_name}
+                      </p>
+                      <p className="font-mono text-[11px] text-[#9AAAC2]">
+                        @{req.addressee?.username} • Pending response
+                      </p>
+                    </div>
+                  </Link>
                   <Button
                     size="sm"
                     variant="secondary"
-                    onClick={() => respondMutation.mutate({ id: req.id, status: 'rejected' })}
+                    disabled={busyTargetId === req.id}
+                    onClick={() => removeMutation.mutate(req.id)}
                   >
-                    Decline
+                    {busyTargetId === req.id ? 'Canceling...' : 'Cancel request'}
                   </Button>
-                </div>
-              </Card>
-            ))
+                </Card>
+              ))}
+            </div>
           )}
         </section>
       )}
@@ -328,6 +470,7 @@ export function ProfilePage() {
   const [reportCat, setReportCat] = useState<ReportCategory>('harassment');
   const [reportReason, setReportReason] = useState('');
   const [reportSent, setReportSent] = useState(false);
+  const [profileConnectError, setProfileConnectError] = useState<string | null>(null);
 
   const { data: viewedProfile, isLoading } = useQuery({
     queryKey: ['profile', username],
@@ -335,7 +478,16 @@ export function ProfilePage() {
     enabled: Boolean(username),
   });
 
+  const { data: connections = [] } = useQuery({
+    queryKey: ['connections', user?.id],
+    queryFn: () => listConnections(user!.id),
+    enabled: Boolean(user?.id),
+  });
+
   const isSelf = viewedProfile?.id === user?.id;
+  const relation = viewedProfile
+    ? getConnectionRelation(connections, user?.id, viewedProfile.id)
+    : { row: undefined, state: 'none' as const };
 
   const sharedInterestNames = useMemo(() => {
     if (!viewedProfile || !myProfile || isSelf) return [];
@@ -345,7 +497,30 @@ export function ProfilePage() {
 
   const connectMutation = useMutation({
     mutationFn: () => sendConnectionRequest(user!.id, viewedProfile!.id),
+    onMutate: () => setProfileConnectError(null),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['connections', user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['notifications', user?.id] });
+    },
+    onError: (err) => setProfileConnectError(formatConnectionError(err)),
+  });
+
+  const respondMutation = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: 'accepted' | 'rejected' }) =>
+      respondConnectionRequest(id, status),
+    onMutate: () => setProfileConnectError(null),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['connections', user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['notifications', user?.id] });
+    },
+    onError: (err) => setProfileConnectError(formatConnectionError(err)),
+  });
+
+  const removeMutation = useMutation({
+    mutationFn: (id: string) => removeConnection(id),
+    onMutate: () => setProfileConnectError(null),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['connections', user?.id] }),
+    onError: (err) => setProfileConnectError(formatConnectionError(err)),
   });
 
   const blockMutation = useMutation({
@@ -414,14 +589,69 @@ export function ProfilePage() {
                 </Link>
               ) : (
                 <>
-                  <Button
-                    size="sm"
-                    disabled={connectMutation.isPending}
-                    onClick={() => connectMutation.mutate()}
-                  >
-                    <UserPlus className="w-4 h-4" />
-                    <span>Connect</span>
-                  </Button>
+                  {(relation.state === 'none' || relation.state === 'rejected') && (
+                    <Button
+                      size="sm"
+                      disabled={connectMutation.isPending}
+                      onClick={() => connectMutation.mutate()}
+                    >
+                      <UserPlus className="w-4 h-4" />
+                      <span>{connectMutation.isPending ? 'Sending...' : 'Connect'}</span>
+                    </Button>
+                  )}
+                  {relation.state === 'outgoing_pending' && relation.row && (
+                    <>
+                      <Button size="sm" variant="secondary" disabled>
+                        Request sent
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="tertiary"
+                        disabled={removeMutation.isPending}
+                        onClick={() => removeMutation.mutate(relation.row!.id)}
+                      >
+                        Cancel
+                      </Button>
+                    </>
+                  )}
+                  {relation.state === 'incoming_pending' && relation.row && (
+                    <>
+                      <Button
+                        size="sm"
+                        disabled={respondMutation.isPending}
+                        onClick={() =>
+                          respondMutation.mutate({ id: relation.row!.id, status: 'accepted' })
+                        }
+                      >
+                        <UserCheck className="w-4 h-4" />
+                        <span>Accept</span>
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={respondMutation.isPending}
+                        onClick={() =>
+                          respondMutation.mutate({ id: relation.row!.id, status: 'rejected' })
+                        }
+                      >
+                        Decline
+                      </Button>
+                    </>
+                  )}
+                  {relation.state === 'accepted' && relation.row && (
+                    <>
+                      <Badge variant="success">Connected</Badge>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={removeMutation.isPending}
+                        onClick={() => removeMutation.mutate(relation.row!.id)}
+                      >
+                        <UserMinus className="w-4 h-4" />
+                        <span>Remove</span>
+                      </Button>
+                    </>
+                  )}
                   <Button
                     size="sm"
                     variant="secondary"
@@ -445,6 +675,12 @@ export function ProfilePage() {
               )}
             </div>
           </div>
+
+          {profileConnectError && (
+            <div className="rounded-xl bg-[#FF5F54]/10 border border-[#FF5F54]/30 px-4 py-2.5 text-body-sm text-[#FF5F54]">
+              {profileConnectError}
+            </div>
+          )}
 
           {viewedProfile.bio && (
             <p className="font-body text-body-md text-[#9AAAC2] max-w-prose">

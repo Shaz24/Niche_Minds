@@ -19,7 +19,14 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useRealtimeSubscriptions } from '../../hooks/useRealtime';
 import { listNotifications } from '../../services/notification.service';
-import { getPeopleRecommendations, sendConnectionRequest } from '../../services/people.service';
+import {
+  formatConnectionError,
+  getConnectionRelation,
+  getPeopleRecommendations,
+  listConnections,
+  respondConnectionRequest,
+  sendConnectionRequest,
+} from '../../services/people.service';
 import { listCommunities } from '../../services/community.service';
 import { Button, Card, UserAvatar } from '../ui/primitives';
 
@@ -60,7 +67,13 @@ export function AppShell({
 
   const { data: recommendedPeople = [] } = useQuery({
     queryKey: ['people-recommendations', user?.id],
-    queryFn: () => getPeopleRecommendations(user!.id, 4),
+    queryFn: () => getPeopleRecommendations(user!.id, 8),
+    enabled: Boolean(user?.id && isConfigured),
+  });
+
+  const { data: connections = [] } = useQuery({
+    queryKey: ['connections', user?.id],
+    queryFn: () => listConnections(user!.id),
     enabled: Boolean(user?.id && isConfigured),
   });
 
@@ -70,13 +83,49 @@ export function AppShell({
     enabled: Boolean(isConfigured),
   });
 
+  const [pendingPeerId, setPendingPeerId] = useState<string | null>(null);
+  const [sidebarConnectError, setSidebarConnectError] = useState<string | null>(null);
+
   const connectMutation = useMutation({
     mutationFn: (targetId: string) => sendConnectionRequest(user!.id, targetId),
+    onMutate: (targetId) => {
+      setPendingPeerId(targetId);
+      setSidebarConnectError(null);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['connections', user?.id] });
       queryClient.invalidateQueries({ queryKey: ['people-recommendations', user?.id] });
     },
+    onError: (err) => {
+      setSidebarConnectError(formatConnectionError(err));
+    },
+    onSettled: () => {
+      setPendingPeerId(null);
+    },
   });
+
+  const acceptSidebarMutation = useMutation({
+    mutationFn: ({ connectionId }: { connectionId: string; peerId: string }) =>
+      respondConnectionRequest(connectionId, 'accepted'),
+    onMutate: ({ peerId }) => {
+      setPendingPeerId(peerId);
+      setSidebarConnectError(null);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['connections', user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['notifications', user?.id] });
+    },
+    onError: (err) => {
+      setSidebarConnectError(formatConnectionError(err));
+    },
+    onSettled: () => {
+      setPendingPeerId(null);
+    },
+  });
+
+  const suggestedPeers = recommendedPeople
+    .filter((person) => getConnectionRelation(connections, user?.id, person.id).state !== 'accepted')
+    .slice(0, 3);
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
   const isStaff = profile?.role === 'admin' || profile?.role === 'moderator';
@@ -327,39 +376,75 @@ export function AppShell({
                 See all
               </Link>
             </div>
-            {recommendedPeople.length === 0 ? (
+            {sidebarConnectError && (
+              <p className="font-body text-[12px] text-[#FF5F54] bg-[#FF5F54]/10 border border-[#FF5F54]/30 rounded-lg px-3 py-2">
+                {sidebarConnectError}
+              </p>
+            )}
+            {suggestedPeers.length === 0 ? (
               <p className="font-body text-body-sm text-[#9AAAC2]">
-                Add interests in Settings to unlock peer recommendations.
+                {recommendedPeople.length === 0
+                  ? 'Add interests in Settings to unlock peer recommendations.'
+                  : 'You are connected with your top matches. Explore more on People.'}
               </p>
             ) : (
               <div className="flex flex-col gap-3.5">
-                {recommendedPeople.slice(0, 3).map((person) => (
-                  <div key={person.id} className="flex items-start justify-between gap-2.5">
-                    <Link
-                      to={`/profile/${person.username}`}
-                      className="flex items-start gap-2.5 min-w-0"
-                    >
-                      <UserAvatar src={person.avatar_url} name={person.full_name} size="sm" />
-                      <div className="min-w-0">
-                        <p className="font-label text-label-md text-white truncate">
-                          {person.full_name}
-                        </p>
-                        <p className="font-mono text-[11px] text-[#7DA0FF]">
-                          {person.match_percentage}% match • {person.shared_interests_count} shared
-                        </p>
-                      </div>
-                    </Link>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      disabled={connectMutation.isPending}
-                      onClick={() => connectMutation.mutate(person.id)}
-                      className="px-3 py-1 text-[11px] shrink-0"
-                    >
-                      Connect
-                    </Button>
-                  </div>
-                ))}
+                {suggestedPeers.map((person) => {
+                  const relation = getConnectionRelation(connections, user?.id, person.id);
+                  const isBusy = pendingPeerId === person.id;
+                  return (
+                    <div key={person.id} className="flex items-start justify-between gap-2.5">
+                      <Link
+                        to={`/profile/${person.username}`}
+                        className="flex items-start gap-2.5 min-w-0"
+                      >
+                        <UserAvatar src={person.avatar_url} name={person.full_name} size="sm" />
+                        <div className="min-w-0">
+                          <p className="font-label text-label-md text-white truncate">
+                            {person.full_name}
+                          </p>
+                          <p className="font-mono text-[11px] text-[#7DA0FF]">
+                            {person.match_percentage}% match • {person.shared_interests_count} shared
+                          </p>
+                        </div>
+                      </Link>
+                      {relation.state === 'incoming_pending' && relation.row ? (
+                        <Button
+                          size="sm"
+                          disabled={isBusy}
+                          onClick={() =>
+                            acceptSidebarMutation.mutate({
+                              connectionId: relation.row!.id,
+                              peerId: person.id,
+                            })
+                          }
+                          className="px-3 py-1 text-[11px] shrink-0"
+                        >
+                          {isBusy ? 'Saving...' : 'Accept'}
+                        </Button>
+                      ) : relation.state === 'outgoing_pending' ? (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          disabled
+                          className="px-3 py-1 text-[11px] shrink-0"
+                        >
+                          Pending
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          disabled={isBusy}
+                          onClick={() => connectMutation.mutate(person.id)}
+                          className="px-3 py-1 text-[11px] shrink-0"
+                        >
+                          {isBusy ? 'Sending...' : 'Connect'}
+                        </Button>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </Card>

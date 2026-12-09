@@ -43,6 +43,18 @@ export function useRealtimeSubscriptions(userId?: string, activeDiscussionId?: s
         },
         () => {
           queryClient.invalidateQueries({ queryKey: ['notifications', userId] });
+          queryClient.invalidateQueries({ queryKey: ['connections', userId] });
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'connections',
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['connections', userId] });
         }
       )
       .subscribe();
