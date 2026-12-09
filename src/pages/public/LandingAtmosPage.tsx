@@ -19,6 +19,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { isSupabaseConfigured } from '../../integrations/supabase/client';
 import { listCommunities } from '../../services/community.service';
 import { Badge, Button } from '../../components/ui/primitives';
+import { ThemeToggle } from '../../components/ui/ThemeToggle';
 
 type PreviewTab = 'overview' | 'communities' | 'matching' | 'discussions';
 
@@ -210,6 +211,7 @@ export function LandingAtmosPage() {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle compact />
             {user ? (
               <Link to="/discover">
                 <Button size="sm">Open Discover</Button>
@@ -242,7 +244,7 @@ export function LandingAtmosPage() {
               </div>
               <h1 className="font-display text-[40px] leading-[46px] sm:text-[56px] sm:leading-[62px] lg:text-[64px] lg:leading-[70px] tracking-[-0.03em] font-semibold text-white text-balance">
                 Find your kind of{' '}
-                <span className="bg-gradient-to-r from-[#7DA0FF] via-[#65C9FF] to-white bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-[#2F58CC] via-[#0284C7] to-[#1E293B] dark:from-[#7DA0FF] dark:via-[#65C9FF] dark:to-white bg-clip-text text-transparent">
                   curious.
                 </span>
               </h1>
@@ -276,7 +278,7 @@ export function LandingAtmosPage() {
 
           {/* Atmos-style Interactive macOS Window Preview */}
           <Reveal>
-            <div className="rounded-2xl bg-[#0D111C]/90 backdrop-blur-2xl border border-white/12 shadow-[0_32px_90px_rgba(0,0,0,0.65),0_0_60px_rgba(49,86,196,0.22)] overflow-hidden">
+            <div className="rounded-2xl bg-[#0D111C]/90 backdrop-blur-2xl border border-white/12 shadow-[0_24px_60px_rgba(15,23,42,0.12)] dark:shadow-[0_32px_90px_rgba(0,0,0,0.65),0_0_60px_rgba(49,86,196,0.22)] overflow-hidden">
               {/* Window Chrome */}
               <div className="h-11 px-4 border-b border-white/10 bg-white/[0.02] flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2">
@@ -372,7 +374,7 @@ export function LandingAtmosPage() {
                           </div>
                         </div>
 
-                        <div className="rounded-xl bg-gradient-to-r from-[#0F1A38]/80 to-white/[0.03] border border-[#7DA0FF]/25 p-4 flex flex-wrap items-center justify-between gap-4">
+                        <div className="rounded-xl bg-gradient-to-r from-[#E8EEFC] to-[#F8FAFC] dark:from-[#0F1A38]/80 dark:to-white/[0.03] border border-[#7DA0FF]/25 p-4 flex flex-wrap items-center justify-between gap-4">
                           <div>
                             <p className="font-label text-label-md text-white">
                               Built for depth, not clicks
@@ -812,7 +814,7 @@ export function LandingAtmosPage() {
         {/* Final CTA Banner */}
         <section className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-lg pb-24">
           <Reveal>
-            <div className="rounded-2xl bg-gradient-to-br from-[#0F1A38] via-[#0D111C] to-[#090D16] border border-[#7DA0FF]/35 p-8 md:p-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-[0_0_50px_rgba(49,86,196,0.22)]">
+            <div className="rounded-2xl bg-gradient-to-br from-[#E8EEFC] via-[#FFFFFF] to-[#EEF2FA] dark:from-[#0F1A38] dark:via-[#0D111C] dark:to-[#090D16] border border-[#7DA0FF]/35 p-8 md:p-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-[0_18px_50px_rgba(15,23,42,0.08)] dark:shadow-[0_0_50px_rgba(49,86,196,0.22)]">
               <div className="max-w-xl">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-[#65C9FF] mb-2">
                   Get started

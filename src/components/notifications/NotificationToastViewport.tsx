@@ -59,10 +59,10 @@ function NotificationToastCard({
   const tone = item.tone ?? 'info';
   const accentBorder =
     tone === 'success'
-      ? 'border-[#2FC941]/45 shadow-[0_22px_50px_rgba(0,0,0,0.68),0_0_34px_rgba(47,201,65,0.2)]'
+      ? 'border-[#2FC941]/45 shadow-[0_14px_34px_rgba(15,23,42,0.1)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.68),0_0_34px_rgba(47,201,65,0.2)]'
       : tone === 'error'
-        ? 'border-[#FF5F54]/45 shadow-[0_22px_50px_rgba(0,0,0,0.68),0_0_34px_rgba(255,95,84,0.2)]'
-        : 'border-[#7DA0FF]/50 shadow-[0_22px_50px_rgba(0,0,0,0.68),0_0_36px_rgba(49,86,196,0.32)]';
+        ? 'border-[#FF5F54]/45 shadow-[0_14px_34px_rgba(15,23,42,0.1)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.68),0_0_34px_rgba(255,95,84,0.2)]'
+        : 'border-[#7DA0FF]/50 shadow-[0_14px_34px_rgba(15,23,42,0.1)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.68),0_0_36px_rgba(49,86,196,0.32)]';
 
   const progressBarColor =
     tone === 'success'

@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { Network } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../ui/primitives';
+import { ThemeToggle } from '../ui/ThemeToggle';
 
 export function PublicLayout({ children }: { children: React.ReactNode }) {
   const { user, isConfigured } = useAuth();
@@ -88,6 +89,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle compact />
             {user ? (
               <Link to="/discover">
                 <Button size="sm">Open Discover</Button>

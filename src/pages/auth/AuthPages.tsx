@@ -19,6 +19,7 @@ import {
 } from '../../services/auth.service';
 import { useAuth } from '../../contexts/AuthContext';
 import { Button, Card } from '../../components/ui/primitives';
+import { ThemeToggle } from '../../components/ui/ThemeToggle';
 
 type LoginForm = z.infer<typeof loginSchema>;
 type SignupForm = z.infer<typeof signupSchema>;
@@ -44,10 +45,11 @@ function AuthShell({
       />
 
       <Card className="relative z-10 w-full max-w-md overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.65),0_0_50px_rgba(49,86,196,0.2)]">
-        <div className="h-10 px-4 border-b border-white/10 bg-white/[0.02] flex items-center justify-end">
+        <div className="h-10 px-4 border-b border-white/10 bg-white/[0.02] flex items-center justify-between gap-3">
           <span className="font-mono text-[10px] tracking-widest text-[#7DA0FF]">
             {label}
           </span>
+          <ThemeToggle compact className="w-7 h-7" />
         </div>
 
         <div className="p-7 sm:p-8 flex flex-col gap-6">

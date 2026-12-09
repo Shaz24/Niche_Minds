@@ -30,6 +30,7 @@ import {
 } from '../../services/people.service';
 import { listCommunities } from '../../services/community.service';
 import { Button, Card, UserAvatar } from '../ui/primitives';
+import { ThemeToggle } from '../ui/ThemeToggle';
 
 interface AppShellProps {
   rightSidebarExtras?: React.ReactNode;
@@ -181,6 +182,7 @@ export function AppShell({
             </span>
             <span className="font-display font-semibold text-title-md text-white">oneUPONzero</span>
           </Link>
+          <ThemeToggle compact />
         </div>
 
         <div className="mx-2 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/10 flex items-center justify-between font-mono text-[11px] text-[#9AAAC2]">
@@ -216,7 +218,7 @@ export function AppShell({
                     <span>{item.label}</span>
                   </span>
                   {typeof item.badge === 'number' && item.badge > 0 && (
-                    <span className="px-2 py-0.5 rounded-full bg-[#7DA0FF] text-[#070A12] font-mono text-[11px] font-semibold tabular-nums">
+                    <span className="px-2 py-0.5 rounded-full bg-[#3F66DB] text-white dark:bg-[#7DA0FF] dark:text-[#070A12] keep-white font-mono text-[11px] font-semibold tabular-nums">
                       {item.badge}
                     </span>
                   )}
@@ -302,6 +304,7 @@ export function AppShell({
         </div>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle compact />
           <button
             type="button"
             aria-label="Global search"

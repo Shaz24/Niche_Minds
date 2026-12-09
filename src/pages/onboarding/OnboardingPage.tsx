@@ -21,6 +21,7 @@ import {
   sendConnectionRequest,
 } from '../../services/people.service';
 import { Badge, Button, Card, FilterChip, Modal, UserAvatar } from '../../components/ui/primitives';
+import { ThemeToggle } from '../../components/ui/ThemeToggle';
 
 const inputCls =
   'w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2.5 text-body-md text-white placeholder:text-[#9AAAC2]/50 focus:border-[#7DA0FF] focus:outline-none';
@@ -184,11 +185,14 @@ export function OnboardingPage() {
                 {step === 5 && 'Ready to explore'}
               </span>
             </div>
-            {step === 2 && (
-              <span className="font-mono text-[12px] text-[#7DA0FF] tabular-nums">
-                {selectedInterestIds.length} selected
-              </span>
-            )}
+            <div className="flex items-center gap-3">
+              {step === 2 && (
+                <span className="font-mono text-[12px] text-[#7DA0FF] tabular-nums">
+                  {selectedInterestIds.length} selected
+                </span>
+              )}
+              <ThemeToggle compact />
+            </div>
           </div>
 
           <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">

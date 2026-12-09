@@ -16,6 +16,7 @@ import {
 import { updatePassword } from '../../services/auth.service';
 import { listBlockedUsers, unblockUser } from '../../services/moderation.service';
 import { DiscussionCard } from '../../components/discussions/DiscussionCard';
+import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import {
   Badge,
   Button,
@@ -313,6 +314,16 @@ export function SettingsPage() {
           {errorMessage}
         </div>
       )}
+
+      <Card className="p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="font-title text-title-md text-white">Appearance</h2>
+          <p className="font-body text-body-sm text-[#9AAAC2]">
+            Switch between Dark Mode and Light Mode across oneUPONzero.
+          </p>
+        </div>
+        <ThemeToggle />
+      </Card>
 
       <form onSubmit={handleSaveProfile} className="flex flex-col gap-5">
         <Card className="p-6 flex flex-col gap-4">

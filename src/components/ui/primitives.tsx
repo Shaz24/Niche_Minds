@@ -9,12 +9,12 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          'bg-gradient-to-b from-[#7F9CF5] to-[#5E7CE2] text-[#070A12] font-semibold border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_8px_rgba(4,7,15,0.45)] hover:from-[#8CA7F8] hover:to-[#6B88EA] focus-visible:ring-secondary',
+          'bg-gradient-to-b from-[#3F66DB] to-[#2D52C4] text-white keep-white border border-[#2445A8]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(36,69,168,0.22)] hover:from-[#4A71E6] hover:to-[#355CD1] dark:from-[#7F9CF5] dark:to-[#5E7CE2] dark:text-[#070A12] dark:border-white/20 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_8px_rgba(4,7,15,0.45)] dark:hover:from-[#8CA7F8] dark:hover:to-[#6B88EA] font-semibold focus-visible:ring-secondary',
         secondary:
           'bg-white/[0.045] text-[#F4F7FF] border border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_1px_4px_rgba(4,7,15,0.28)] hover:border-white/25 hover:bg-white/[0.08] focus-visible:ring-primary',
         tertiary: 'text-[#9AABFF] hover:text-white hover:bg-white/[0.05] focus-visible:ring-secondary',
         danger:
-          'bg-[#D94E45] text-white font-semibold border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(4,7,15,0.4)] hover:bg-[#E55B52] focus-visible:ring-error',
+          'bg-[#D94E45] text-white keep-white font-semibold border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(4,7,15,0.4)] hover:bg-[#E55B52] focus-visible:ring-error',
         success:
           'bg-[#2FC941]/10 border border-[#2FC941]/30 text-[#6FE386] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:bg-[#2FC941]/15 hover:border-[#2FC941]/45 focus-visible:ring-success',
       },
@@ -65,7 +65,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-2xl bg-[#0D111C]/88 backdrop-blur-xl border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_16px_40px_rgba(0,0,0,0.38)]',
+        'rounded-2xl bg-[#0D111C]/88 backdrop-blur-xl border border-white/10 shadow-[0_8px_28px_rgba(15,23,42,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_16px_40px_rgba(0,0,0,0.38)]',
         className
       )}
     >
@@ -211,7 +211,7 @@ export function Modal({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="rounded-2xl bg-[#0D111C] border border-white/15 text-white p-6 max-w-md w-[calc(100%-2rem)] shadow-[0_32px_80px_rgba(0,0,0,0.75),0_0_40px_rgba(49,86,196,0.2)] backdrop:bg-[#070A12]/80 backdrop:backdrop-blur-md"
+      className="rounded-2xl bg-[#0D111C] border border-white/15 text-white p-6 max-w-md w-[calc(100%-2rem)] shadow-[0_24px_60px_rgba(15,23,42,0.16)] dark:shadow-[0_32px_80px_rgba(0,0,0,0.75),0_0_40px_rgba(49,86,196,0.2)] backdrop:bg-[#070A12]/80 backdrop:backdrop-blur-md"
     >
       <header className="flex items-start justify-between gap-4 mb-4 pb-3 border-b border-white/10">
         <div className="flex flex-col gap-1">
