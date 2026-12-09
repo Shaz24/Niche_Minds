@@ -8,6 +8,7 @@ import { formatRelativeTime } from '../../lib/utils';
 import { createComment, toggleCommentReaction } from '../../services/discussion.service';
 import { submitReport } from '../../services/moderation.service';
 import { Button, Modal, UserAvatar } from '../ui/primitives';
+import { LinkedText } from '../ui/LinkedText';
 
 export function CommentTree({
   comments,
@@ -125,8 +126,8 @@ function CommentNode({
             )}
           </div>
 
-          <p className="font-body text-body-md text-[#9AAAC2] whitespace-pre-wrap">
-            {comment.content}
+          <p className="font-body text-body-md text-[#9AAAC2] whitespace-pre-wrap break-words">
+            <LinkedText text={comment.content} />
           </p>
 
           <div className="flex items-center gap-3 pt-1">

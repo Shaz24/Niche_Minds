@@ -20,6 +20,7 @@ import {
 } from '../../services/discussion.service';
 import { submitReport } from '../../services/moderation.service';
 import { Badge, Button, Card, Modal, UserAvatar } from '../ui/primitives';
+import { LinkedText } from '../ui/LinkedText';
 
 export function DiscussionCard({
   discussion,
@@ -173,11 +174,11 @@ export function DiscussionCard({
         )}
 
         <p
-          className={`font-body text-body-md text-[#9AAAC2] whitespace-pre-wrap text-pretty ${
+          className={`font-body text-body-md text-[#9AAAC2] whitespace-pre-wrap break-words text-pretty ${
             expanded ? 'max-w-prose' : 'line-clamp-3'
           }`}
         >
-          {discussion.content}
+          <LinkedText text={discussion.content} />
         </p>
 
         {discussion.tags.length > 0 && (
