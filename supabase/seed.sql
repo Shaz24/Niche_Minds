@@ -1,22 +1,111 @@
--- Niche Minds: Initial Seed Data (15 Interest Categories & 8 Seed Communities)
+-- oneUPONzero: Initial Seed Data (85+ Interest Topics across 9 Realms & 13 Seed Communities)
 
 insert into public.interests (name, category, is_custom) values
-  ('Technology', 'Technology & Science', false),
-  ('Artificial Intelligence', 'Technology & Science', false),
-  ('Programming', 'Technology & Science', false),
-  ('Science', 'Technology & Science', false),
-  ('Space', 'Technology & Science', false),
-  ('Psychology', 'Technology & Science', false),
-  ('Philosophy', 'Humanities & Culture', false),
-  ('History', 'Humanities & Culture', false),
-  ('Politics', 'Humanities & Culture', false),
-  ('Literature', 'Humanities & Culture', false),
-  ('Economics', 'Humanities & Culture', false),
-  ('Fitness', 'Arts & Lifestyle', false),
-  ('Gaming', 'Arts & Lifestyle', false),
-  ('Music', 'Arts & Lifestyle', false),
-  ('Movies', 'Arts & Lifestyle', false)
-on conflict (name) do nothing;
+  -- Mythology & Traditions
+  ('Mythology', 'Mythology & Traditions', false),
+  ('Indian Mythology', 'Mythology & Traditions', false),
+  ('Greek Mythology', 'Mythology & Traditions', false),
+  ('Norse Mythology', 'Mythology & Traditions', false),
+  ('Egyptian Mythology', 'Mythology & Traditions', false),
+  ('Folklore & Legends', 'Mythology & Traditions', false),
+  ('Ancient Epics', 'Mythology & Traditions', false),
+  ('Comparative Religion', 'Mythology & Traditions', false),
+
+  -- Sciences & Cosmos
+  ('Science', 'Sciences & Cosmos', false),
+  ('Space', 'Sciences & Cosmos', false),
+  ('Astronomy', 'Sciences & Cosmos', false),
+  ('Astrophysics', 'Sciences & Cosmos', false),
+  ('Physics', 'Sciences & Cosmos', false),
+  ('Quantum Physics', 'Sciences & Cosmos', false),
+  ('Chemistry', 'Sciences & Cosmos', false),
+  ('Biology', 'Sciences & Cosmos', false),
+  ('Genetics', 'Sciences & Cosmos', false),
+  ('Neuroscience', 'Sciences & Cosmos', false),
+  ('Mathematics', 'Sciences & Cosmos', false),
+  ('Earth & Climate', 'Sciences & Cosmos', false),
+  ('Marine Biology', 'Sciences & Cosmos', false),
+
+  -- Technology & Engineering
+  ('Technology', 'Technology & Engineering', false),
+  ('Artificial Intelligence', 'Technology & Engineering', false),
+  ('Machine Learning', 'Technology & Engineering', false),
+  ('Programming', 'Technology & Engineering', false),
+  ('Cybersecurity', 'Technology & Engineering', false),
+  ('Robotics', 'Technology & Engineering', false),
+  ('Open Source', 'Technology & Engineering', false),
+  ('Systems Architecture', 'Technology & Engineering', false),
+  ('Game Development', 'Technology & Engineering', false),
+  ('Web & Cloud', 'Technology & Engineering', false),
+  ('UI/UX Design', 'Technology & Engineering', false),
+
+  -- Mind, Philosophy & Society
+  ('Psychology', 'Mind, Philosophy & Society', false),
+  ('Philosophy', 'Mind, Philosophy & Society', false),
+  ('Stoicism', 'Mind, Philosophy & Society', false),
+  ('Ethics', 'Mind, Philosophy & Society', false),
+  ('Logic & Reasoning', 'Mind, Philosophy & Society', false),
+  ('Politics', 'Mind, Philosophy & Society', false),
+  ('Economics', 'Mind, Philosophy & Society', false),
+  ('Sociology', 'Mind, Philosophy & Society', false),
+  ('Geopolitics', 'Mind, Philosophy & Society', false),
+  ('Law & Policy', 'Mind, Philosophy & Society', false),
+  ('Urbanism', 'Mind, Philosophy & Society', false),
+
+  -- History & Civilizations
+  ('History', 'History & Civilizations', false),
+  ('Ancient History', 'History & Civilizations', false),
+  ('Indian History', 'History & Civilizations', false),
+  ('Archaeology', 'History & Civilizations', false),
+  ('Anthropology', 'History & Civilizations', false),
+  ('World Civilizations', 'History & Civilizations', false),
+  ('Art History', 'History & Civilizations', false),
+  ('Linguistics', 'History & Civilizations', false),
+
+  -- Books, Film & Storytelling
+  ('Literature', 'Books, Film & Storytelling', false),
+  ('Poetry', 'Books, Film & Storytelling', false),
+  ('Creative Writing', 'Books, Film & Storytelling', false),
+  ('Science Fiction', 'Books, Film & Storytelling', false),
+  ('Fantasy', 'Books, Film & Storytelling', false),
+  ('Movies', 'Books, Film & Storytelling', false),
+  ('World Cinema', 'Books, Film & Storytelling', false),
+  ('Anime & Manga', 'Books, Film & Storytelling', false),
+  ('Theater & Drama', 'Books, Film & Storytelling', false),
+  ('Journalism', 'Books, Film & Storytelling', false),
+
+  -- Visual Arts, Music & Design
+  ('Music', 'Visual Arts, Music & Design', false),
+  ('Classical & Indie Music', 'Visual Arts, Music & Design', false),
+  ('Photography', 'Visual Arts, Music & Design', false),
+  ('Filmmaking', 'Visual Arts, Music & Design', false),
+  ('Digital Art', 'Visual Arts, Music & Design', false),
+  ('Architecture', 'Visual Arts, Music & Design', false),
+  ('Graphic Design', 'Visual Arts, Music & Design', false),
+
+  -- Games, Strategy & Curiosity
+  ('Gaming', 'Games, Strategy & Curiosity', false),
+  ('Chess', 'Games, Strategy & Curiosity', false),
+  ('Board Games', 'Games, Strategy & Curiosity', false),
+  ('Puzzles & Logic', 'Games, Strategy & Curiosity', false),
+  ('Worldbuilding', 'Games, Strategy & Curiosity', false),
+  ('Trivia & Quiz', 'Games, Strategy & Curiosity', false),
+  ('Unexplained Mysteries', 'Games, Strategy & Curiosity', false),
+
+  -- Health, Sports & World
+  ('Fitness', 'Health, Sports & World', false),
+  ('Nutrition', 'Health, Sports & World', false),
+  ('Mental Wellness', 'Health, Sports & World', false),
+  ('Meditation & Mindfulness', 'Health, Sports & World', false),
+  ('Running & Endurance', 'Health, Sports & World', false),
+  ('Cooking & Gastronomy', 'Health, Sports & World', false),
+  ('Travel & Geography', 'Health, Sports & World', false),
+  ('Entrepreneurship', 'Health, Sports & World', false),
+  ('Personal Finance', 'Health, Sports & World', false),
+  ('Sustainability', 'Health, Sports & World', false)
+on conflict (name) do update
+  set category = excluded.category,
+      is_custom = false;
 
 insert into public.communities (slug, name, category, description, cover_url, languages, channels, rules, is_private) values
   (
@@ -105,6 +194,61 @@ insert into public.communities (slug, name, category, description, cover_url, la
     'English & Hindi',
     array['# game-design', '# indie-gems', '# lore-analysis'],
     array['Mark major story spoilers clearly.', 'Keep critique focused on craft and design.'],
+    false
+  ),
+  (
+    'mythology-and-folklore',
+    'Mythology & Folklore',
+    'Mythology',
+    'Comparative myths, Puranic epics, Greek and Norse pantheons, regional Odia folk tales, and Jungian symbolism.',
+    null,
+    'English, Hindi & Odia',
+    array['# comparative-myth', '# ancient-epics', '# regional-folklore'],
+    array['Respect living cultural traditions and faiths.', 'Share sources or textual traditions when referencing epics.'],
+    false
+  ),
+  (
+    'literature-and-worldbuilding',
+    'Literature & Worldbuilding',
+    'Literature',
+    'Slow book clubs, poetry, fantasy magic systems, hard sci-fi worldbuilding, and creative writing craft.',
+    null,
+    'English & Odia',
+    array['# book-club', '# creative-writing', '# worldbuilding'],
+    array['Mark major plot spoilers clearly.', 'Give constructive, kind feedback on drafts.'],
+    false
+  ),
+  (
+    'science-and-physics-circle',
+    'Science & Physics Circle',
+    'Science',
+    'Quantum mechanics, evolutionary biology, neuroscience, pure mathematics, and climate science explained clearly.',
+    null,
+    'English & Hindi',
+    array['# physics-math', '# biology-mind', '# climate-earth'],
+    array['Distinguish established science from open hypotheses.', 'Ask foundational questions freely without judgment.'],
+    false
+  ),
+  (
+    'cinema-anime-and-music',
+    'Cinema, Anime & Music',
+    'Movies',
+    'Slow cinema, Satyajit Ray, Studio Ghibli, independent music production, and deep soundtrack analyses.',
+    null,
+    'English, Hindi & Odia',
+    array['# world-cinema', '# anime-manga', '# sound-and-score'],
+    array['Tag endings and plot twists with spoiler warnings.', 'Critique craft, not taste.'],
+    false
+  ),
+  (
+    'economics-and-builders',
+    'Economics & Builders',
+    'Economics',
+    'Macroeconomics, indie startups, sustainable business models, personal finance, and public policy.',
+    null,
+    'English & Hindi',
+    array['# macro-markets', '# indie-builders', '# policy-notes'],
+    array['No crypto shilling or get-rich-quick pitches.', 'Back arguments with data or clear reasoning.'],
     false
   )
 on conflict (slug) do nothing;

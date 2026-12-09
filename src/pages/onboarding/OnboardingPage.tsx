@@ -324,7 +324,7 @@ export function OnboardingPage() {
                         type="search"
                         value={interestSearch}
                         onChange={(e) => setInterestSearch(e.target.value)}
-                        placeholder="Search interests..."
+                        placeholder="Search topics (e.g. Mythology, Quantum Physics, Chess, Anime)..."
                         className="w-full rounded-full bg-[#0B0F1A] border border-white/10 pl-11 pr-4 py-2.5 text-body-md text-white focus:border-[#7DA0FF] focus:outline-none"
                       />
                     </label>

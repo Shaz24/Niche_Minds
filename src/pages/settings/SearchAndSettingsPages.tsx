@@ -1,13 +1,14 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Search, Upload } from 'lucide-react';
+import { Plus, Search, Upload } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDebounce } from '../../hooks/useDebounce';
 import { PreferredLanguage } from '../../types/database';
 import { AppShell } from '../../components/layout/AppShell';
 import { globalSearch } from '../../services/search.service';
 import {
+  createCustomInterest,
   listAllInterests,
   updateProfile,
   updateUserInterestsAndLanguages,
@@ -204,6 +205,9 @@ export function SettingsPage() {
   );
 
   const [newPassword, setNewPassword] = useState('');
+  const [interestSearch, setInterestSearch] = useState('');
+  const [customTopicOpen, setCustomTopicOpen] = useState(false);
+  const [customTopicName, setCustomTopicName] = useState('');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -212,6 +216,33 @@ export function SettingsPage() {
     queryKey: ['interests'],
     queryFn: listAllInterests,
   });
+
+  const customTopicMutation = useMutation({
+    mutationFn: (name: string) => createCustomInterest(name, user!.id),
+    onSuccess: (created) => {
+      queryClient.invalidateQueries({ queryKey: ['interests'] });
+      setSelectedInterestIds((prev) => (prev.includes(created.id) ? prev : [...prev, created.id]));
+      setCustomTopicName('');
+      setCustomTopicOpen(false);
+    },
+    onError: (err) => {
+      setErrorMessage(err instanceof Error ? err.message : 'Unable to add custom topic');
+    },
+  });
+
+  const groupedInterests = useMemo(() => {
+    const q = interestSearch.trim().toLowerCase();
+    const groups = new Map<string, typeof allInterests>();
+    for (const item of allInterests) {
+      if (q && !item.name.toLowerCase().includes(q) && !item.category.toLowerCase().includes(q)) {
+        continue;
+      }
+      const list = groups.get(item.category) ?? [];
+      list.push(item);
+      groups.set(item.category, list);
+    }
+    return Array.from(groups.entries());
+  }, [allInterests, interestSearch]);
 
   const { data: blockedList = [] } = useQuery({
     queryKey: ['blocked-users', user?.id],
@@ -441,26 +472,64 @@ export function SettingsPage() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-              Interests
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {allInterests.map((item) => (
-                <FilterChip
-                  key={item.id}
-                  label={item.name}
-                  selected={selectedInterestIds.includes(item.id)}
-                  onClick={() =>
-                    setSelectedInterestIds((prev) =>
-                      prev.includes(item.id)
-                        ? prev.filter((id) => id !== item.id)
-                        : [...prev, item.id]
-                    )
-                  }
-                />
-              ))}
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+                Interests &amp; topics ({selectedInterestIds.length} selected)
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => setCustomTopicOpen(true)}
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add custom topic</span>
+              </Button>
             </div>
+
+            <label className="relative flex items-center">
+              <Search className="w-4 h-4 text-[#9AAAC2] absolute left-3.5 pointer-events-none" />
+              <input
+                type="search"
+                value={interestSearch}
+                onChange={(e) => setInterestSearch(e.target.value)}
+                placeholder="Filter topics (e.g. Mythology, Quantum Physics, Chess, Anime)..."
+                className="w-full rounded-full bg-[#0B0F1A] border border-white/10 pl-10 pr-4 py-2 text-body-sm text-white focus:border-[#7DA0FF] focus:outline-none"
+              />
+            </label>
+
+            {groupedInterests.length === 0 ? (
+              <p className="font-body text-body-sm text-[#9AAAC2]">
+                No matching topics found. Try adding a custom topic!
+              </p>
+            ) : (
+              <div className="flex flex-col gap-4 max-h-[360px] overflow-y-auto pr-1">
+                {groupedInterests.map(([category, items]) => (
+                  <div key={category} className="flex flex-col gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-widest text-[#7DA0FF]">
+                      {category}
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {items.map((item) => (
+                        <FilterChip
+                          key={item.id}
+                          label={item.name}
+                          selected={selectedInterestIds.includes(item.id)}
+                          onClick={() =>
+                            setSelectedInterestIds((prev) =>
+                              prev.includes(item.id)
+                                ? prev.filter((id) => id !== item.id)
+                                : [...prev, item.id]
+                            )
+                          }
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </Card>
 
@@ -586,6 +655,40 @@ export function SettingsPage() {
             Confirm request
           </Button>
         </div>
+      </Modal>
+
+      <Modal
+        open={customTopicOpen}
+        onClose={() => setCustomTopicOpen(false)}
+        title="Add a custom topic"
+        subtitle="Add any niche interest not already listed."
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!customTopicName.trim()) return;
+            customTopicMutation.mutate(customTopicName);
+          }}
+          className="flex flex-col gap-4"
+        >
+          <input
+            type="text"
+            value={customTopicName}
+            onChange={(e) => setCustomTopicName(e.target.value)}
+            placeholder="e.g. Vedic Astronomy, Jazz Harmony, Origami"
+            maxLength={50}
+            required
+            className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2.5 text-body-md text-white focus:border-[#7DA0FF] focus:outline-none"
+          />
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setCustomTopicOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" size="sm" disabled={customTopicMutation.isPending}>
+              {customTopicMutation.isPending ? 'Adding...' : 'Add topic'}
+            </Button>
+          </div>
+        </form>
       </Modal>
     </AppShell>
   );
