@@ -32,3 +32,33 @@ export async function markAllNotificationsRead(userId: string) {
     .eq('is_read', false);
   if (error) throw error;
 }
+
+export async function deleteNotification(notificationId: string) {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from('notifications')
+    .delete()
+    .eq('id', notificationId)
+    .select('id');
+  if (error) throw error;
+  if (!data || data.length === 0) {
+    throw new Error(
+      'Unable to delete notification. Run the notification delete RLS migration in Supabase SQL Editor.'
+    );
+  }
+}
+
+export async function deleteAllNotifications(userId: string) {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from('notifications')
+    .delete()
+    .eq('user_id', userId)
+    .select('id');
+  if (error) throw error;
+  if (!data || data.length === 0) {
+    throw new Error(
+      'Unable to clear notifications. Run the notification delete RLS migration in Supabase SQL Editor.'
+    );
+  }
+}

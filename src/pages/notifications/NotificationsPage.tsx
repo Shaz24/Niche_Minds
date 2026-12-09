@@ -1,11 +1,14 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, BellRing, CheckCheck } from 'lucide-react';
+import { Bell, BellRing, CheckCheck, Trash2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotificationPopup } from '../../contexts/NotificationPopupContext';
 import { formatRelativeTime } from '../../lib/utils';
 import { AppShell } from '../../components/layout/AppShell';
 import {
+  deleteAllNotifications,
+  deleteNotification,
   listNotifications,
   markAllNotificationsRead,
   markNotificationRead,
@@ -14,9 +17,11 @@ import { Button, Card, EmptyState, UserAvatar } from '../../components/ui/primit
 
 export function NotificationsPage() {
   const { user } = useAuth();
-  const { browserPermission, requestBrowserNotifications } = useNotificationPopup();
+  const { browserPermission, requestBrowserNotifications, pushPopup } = useNotificationPopup();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const { data: notifications = [], isLoading } = useQuery({
     queryKey: ['notifications', user?.id],
@@ -32,6 +37,44 @@ export function NotificationsPage() {
   const markAllMutation = useMutation({
     mutationFn: () => markAllNotificationsRead(user!.id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications', user?.id] }),
+  });
+
+  const deleteOneMutation = useMutation({
+    mutationFn: (id: string) => deleteNotification(id),
+    onMutate: (id) => {
+      setDeletingId(id);
+      setDeleteError(null);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications', user?.id] });
+      pushPopup({
+        label: 'NOTIFICATIONS',
+        title: 'Notification deleted',
+        tone: 'info',
+      });
+    },
+    onError: (err) => {
+      setDeleteError(err instanceof Error ? err.message : 'Unable to delete notification.');
+    },
+    onSettled: () => {
+      setDeletingId(null);
+    },
+  });
+
+  const clearAllMutation = useMutation({
+    mutationFn: () => deleteAllNotifications(user!.id),
+    onMutate: () => setDeleteError(null),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications', user?.id] });
+      pushPopup({
+        label: 'NOTIFICATIONS',
+        title: 'All notifications cleared',
+        tone: 'info',
+      });
+    },
+    onError: (err) => {
+      setDeleteError(err instanceof Error ? err.message : 'Unable to clear notifications.');
+    },
   });
 
   return (
@@ -78,8 +121,28 @@ export function NotificationsPage() {
             <CheckCheck className="w-4 h-4" />
             <span>Mark all read</span>
           </Button>
+          {notifications.length > 0 && (
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={clearAllMutation.isPending}
+              onClick={() => clearAllMutation.mutate()}
+            >
+              <Trash2 className="w-4 h-4 text-[#FF5F54]" />
+              <span>{clearAllMutation.isPending ? 'Clearing...' : 'Clear all'}</span>
+            </Button>
+          )}
         </div>
       </header>
+
+      {deleteError && (
+        <div
+          role="alert"
+          className="rounded-xl bg-[#FF5F54]/10 border border-[#FF5F54]/30 px-4 py-2.5 text-body-sm text-[#FF5F54]"
+        >
+          {deleteError}
+        </div>
+      )}
 
       {isLoading ? (
         <Card className="p-6 text-body-md text-[#9AAAC2]">Loading notifications...</Card>
@@ -92,24 +155,27 @@ export function NotificationsPage() {
       ) : (
         <div className="flex flex-col gap-3">
           {notifications.map((n) => (
-            <button
+            <div
               key={n.id}
-              type="button"
-              onClick={async () => {
-                if (!n.is_read) await markOneMutation.mutateAsync(n.id);
-                const destination =
-                  n.type === 'connection_request' && (!n.link_path || n.link_path === '/notifications')
-                    ? '/people?tab=requests'
-                    : n.link_path || '/discover';
-                navigate(destination);
-              }}
-              className={`w-full text-left rounded-2xl border p-4 flex items-center justify-between gap-4 transition-colors duration-state-change ${
+              className={`w-full rounded-2xl border p-4 flex items-center justify-between gap-3 transition-colors duration-state-change ${
                 !n.is_read
-                  ? 'bg-[#0F1A38]/70 border-[#7DA0FF]/50 shadow-[0_0_24px_rgba(49,86,196,0.2)]'
+                  ? 'bg-[#0F1A38]/70 border-[#7DA0FF]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
                   : 'bg-[#0D111C]/80 border-white/10 hover:border-white/25'
               }`}
             >
-              <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!n.is_read) await markOneMutation.mutateAsync(n.id);
+                  const destination =
+                    n.type === 'connection_request' &&
+                    (!n.link_path || n.link_path === '/notifications')
+                      ? '/people?tab=requests'
+                      : n.link_path || '/discover';
+                  navigate(destination);
+                }}
+                className="flex items-center gap-3 min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
+              >
                 {n.actor ? (
                   <UserAvatar src={n.actor.avatar_url} name={n.actor.full_name} size="md" />
                 ) : (
@@ -123,11 +189,24 @@ export function NotificationsPage() {
                     <p className="font-body text-body-sm text-[#9AAAC2] truncate">{n.body}</p>
                   )}
                 </div>
+              </button>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="font-mono text-[11px] text-[#7DA0FF]">
+                  {formatRelativeTime(n.created_at)}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Delete notification"
+                  title="Delete notification"
+                  disabled={deletingId === n.id || clearAllMutation.isPending}
+                  onClick={() => deleteOneMutation.mutate(n.id)}
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-transparent text-[#9AAAC2] hover:text-[#FF5F54] hover:bg-[#FF5F54]/10 hover:border-[#FF5F54]/25 transition-colors disabled:opacity-40"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
               </div>
-              <span className="font-mono text-[11px] text-[#7DA0FF] shrink-0">
-                {formatRelativeTime(n.created_at)}
-              </span>
-            </button>
+            </div>
           ))}
         </div>
       )}
