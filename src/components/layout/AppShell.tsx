@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useNotificationPopup } from '../../contexts/NotificationPopupContext';
 import { useRealtimeSubscriptions } from '../../hooks/useRealtime';
 import { listNotifications } from '../../services/notification.service';
 import {
@@ -42,6 +43,7 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const { profile, user, isConfigured } = useAuth();
+  const { pushPopup } = useNotificationPopup();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const prefersReduced = useReducedMotion();
@@ -92,9 +94,18 @@ export function AppShell({
       setPendingPeerId(targetId);
       setSidebarConnectError(null);
     },
-    onSuccess: () => {
+    onSuccess: (connection) => {
       queryClient.invalidateQueries({ queryKey: ['connections', user?.id] });
       queryClient.invalidateQueries({ queryKey: ['people-recommendations', user?.id] });
+      pushPopup({
+        label: connection.status === 'accepted' ? 'CONNECTED' : 'CONNECTION',
+        title:
+          connection.status === 'accepted'
+            ? 'You are now connected!'
+            : 'Connection request sent',
+        linkPath: connection.status === 'accepted' ? '/people?tab=connected' : '/people?tab=requests',
+        tone: 'success',
+      });
     },
     onError: (err) => {
       setSidebarConnectError(formatConnectionError(err));
@@ -114,6 +125,12 @@ export function AppShell({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['connections', user?.id] });
       queryClient.invalidateQueries({ queryKey: ['notifications', user?.id] });
+      pushPopup({
+        label: 'CONNECTED',
+        title: 'Connection request accepted',
+        linkPath: '/people?tab=connected',
+        tone: 'success',
+      });
     },
     onError: (err) => {
       setSidebarConnectError(formatConnectionError(err));

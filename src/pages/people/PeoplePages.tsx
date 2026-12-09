@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ban, Flag, UserCheck, UserMinus, UserPlus, UserSearch } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useNotificationPopup } from '../../contexts/NotificationPopupContext';
 import { ReportCategory } from '../../types/database';
 import { AppShell } from '../../components/layout/AppShell';
 import {
@@ -28,6 +29,7 @@ import {
 
 export function PeoplePage() {
   const { user } = useAuth();
+  const { pushPopup } = useNotificationPopup();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -74,9 +76,17 @@ export function PeoplePage() {
       setBusyTargetId(addresseeId);
       setActionError(null);
     },
-    onSuccess: () => {
+    onSuccess: (connection) => {
       queryClient.invalidateQueries({ queryKey: ['connections', user?.id] });
       queryClient.invalidateQueries({ queryKey: ['notifications', user?.id] });
+      pushPopup({
+        label: connection.status === 'accepted' ? 'CONNECTED' : 'CONNECTION',
+        title:
+          connection.status === 'accepted'
+            ? 'You are now connected!'
+            : 'Connection request sent',
+        tone: 'success',
+      });
     },
     onError: (err) => {
       setActionError(formatConnectionError(err));
@@ -93,9 +103,17 @@ export function PeoplePage() {
       setBusyTargetId(id);
       setActionError(null);
     },
-    onSuccess: () => {
+    onSuccess: (connection) => {
       queryClient.invalidateQueries({ queryKey: ['connections', user?.id] });
       queryClient.invalidateQueries({ queryKey: ['notifications', user?.id] });
+      pushPopup({
+        label: connection.status === 'accepted' ? 'CONNECTED' : 'REQUEST UPDATED',
+        title:
+          connection.status === 'accepted'
+            ? 'Connection request accepted'
+            : 'Connection request declined',
+        tone: connection.status === 'accepted' ? 'success' : 'info',
+      });
     },
     onError: (err) => {
       setActionError(formatConnectionError(err));
@@ -463,6 +481,7 @@ export function PeoplePage() {
 export function ProfilePage() {
   const { username } = useParams<{ username: string }>();
   const { user, profile: myProfile } = useAuth();
+  const { pushPopup } = useNotificationPopup();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -498,9 +517,17 @@ export function ProfilePage() {
   const connectMutation = useMutation({
     mutationFn: () => sendConnectionRequest(user!.id, viewedProfile!.id),
     onMutate: () => setProfileConnectError(null),
-    onSuccess: () => {
+    onSuccess: (connection) => {
       queryClient.invalidateQueries({ queryKey: ['connections', user?.id] });
       queryClient.invalidateQueries({ queryKey: ['notifications', user?.id] });
+      pushPopup({
+        label: connection.status === 'accepted' ? 'CONNECTED' : 'CONNECTION',
+        title:
+          connection.status === 'accepted'
+            ? `Connected with ${viewedProfile?.full_name ?? 'member'}`
+            : `Connection request sent to ${viewedProfile?.full_name ?? 'member'}`,
+        tone: 'success',
+      });
     },
     onError: (err) => setProfileConnectError(formatConnectionError(err)),
   });
@@ -509,9 +536,17 @@ export function ProfilePage() {
     mutationFn: ({ id, status }: { id: string; status: 'accepted' | 'rejected' }) =>
       respondConnectionRequest(id, status),
     onMutate: () => setProfileConnectError(null),
-    onSuccess: () => {
+    onSuccess: (connection) => {
       queryClient.invalidateQueries({ queryKey: ['connections', user?.id] });
       queryClient.invalidateQueries({ queryKey: ['notifications', user?.id] });
+      pushPopup({
+        label: connection.status === 'accepted' ? 'CONNECTED' : 'REQUEST UPDATED',
+        title:
+          connection.status === 'accepted'
+            ? `Connected with ${viewedProfile?.full_name ?? 'member'}`
+            : 'Connection request declined',
+        tone: connection.status === 'accepted' ? 'success' : 'info',
+      });
     },
     onError: (err) => setProfileConnectError(formatConnectionError(err)),
   });

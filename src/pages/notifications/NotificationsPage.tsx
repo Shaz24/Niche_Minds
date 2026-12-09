@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, CheckCheck } from 'lucide-react';
+import { Bell, BellRing, CheckCheck } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useNotificationPopup } from '../../contexts/NotificationPopupContext';
 import { formatRelativeTime } from '../../lib/utils';
 import { AppShell } from '../../components/layout/AppShell';
 import {
@@ -13,6 +14,7 @@ import { Button, Card, EmptyState, UserAvatar } from '../../components/ui/primit
 
 export function NotificationsPage() {
   const { user } = useAuth();
+  const { browserPermission, requestBrowserNotifications } = useNotificationPopup();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -46,15 +48,37 @@ export function NotificationsPage() {
             Realtime alerts for connection requests, thread replies, and community announcements.
           </p>
         </div>
-        <Button
-          size="sm"
-          variant="secondary"
-          disabled={markAllMutation.isPending || notifications.every((n) => n.is_read)}
-          onClick={() => markAllMutation.mutate()}
-        >
-          <CheckCheck className="w-4 h-4" />
-          <span>Mark all read</span>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {browserPermission !== 'unsupported' && browserPermission !== 'granted' && (
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => requestBrowserNotifications()}
+            >
+              <BellRing className="w-4 h-4 text-[#7DA0FF]" />
+              <span>
+                {browserPermission === 'denied'
+                  ? 'Browser alerts blocked'
+                  : 'Enable browser popups'}
+              </span>
+            </Button>
+          )}
+          {browserPermission === 'granted' && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#2FC941]/10 border border-[#2FC941]/30 font-mono text-[11px] text-[#2FC941]">
+              <BellRing className="w-3.5 h-3.5" />
+              <span>Browser popups active</span>
+            </span>
+          )}
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={markAllMutation.isPending || notifications.every((n) => n.is_read)}
+            onClick={() => markAllMutation.mutate()}
+          >
+            <CheckCheck className="w-4 h-4" />
+            <span>Mark all read</span>
+          </Button>
+        </div>
       </header>
 
       {isLoading ? (
