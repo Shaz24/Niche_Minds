@@ -5,7 +5,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { AdminRoute, ProtectedRoute, PublicOnlyRoute } from './routes/RouteGuards';
 
 const LandingPage = React.lazy(() =>
-  import('./pages/public/PublicPages').then((m) => ({ default: m.LandingPage }))
+  import('./pages/public/LandingAtmosPage').then((m) => ({ default: m.LandingAtmosPage }))
 );
 const AboutPage = React.lazy(() =>
   import('./pages/public/PublicPages').then((m) => ({ default: m.AboutPage }))

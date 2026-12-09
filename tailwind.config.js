@@ -59,12 +59,12 @@ export default {
         'page-margin': '24px',
       },
       fontFamily: {
-        'display': ['"Manrope"', 'sans-serif'],
+        'display': ['"Trispace"', '"Manrope"', 'sans-serif'],
         'headline': ['"Manrope"', 'sans-serif'],
         'title': ['"Inter"', 'sans-serif'],
         'body': ['"Inter"', 'sans-serif'],
         'label': ['"Inter"', 'sans-serif'],
-        'mono': ['"JetBrains Mono"', 'monospace'],
+        'mono': ['"Fragment Mono"', '"JetBrains Mono"', 'monospace'],
       },
       fontSize: {
         'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '700' }],
