@@ -116,6 +116,7 @@ function Reveal({
 
 export function LandingAtmosPage() {
   const { user, isConfigured } = useAuth();
+  const prefersReduced = useReducedMotion();
   const [previewTab, setPreviewTab] = useState<PreviewTab>('overview');
   const [activePromptIdx, setActivePromptIdx] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -187,13 +188,33 @@ export function LandingAtmosPage() {
 
       <main className="relative z-10">
         {/* Editorial Hero */}
-        <section className="max-w-[1200px] mx-auto px-4 lg:px-6 pt-14 pb-16 lg:pt-20 lg:pb-24 flex flex-col gap-12">
-          <div className="max-w-3xl flex flex-col gap-6">
-            <Badge variant="primary" className="w-fit px-3 py-1">
+        <section className="max-w-[1200px] mx-auto px-4 lg:px-6 pt-10 pb-16 lg:pt-14 lg:pb-24 flex flex-col items-center gap-12">
+          <div className="max-w-3xl mx-auto flex flex-col items-center text-center gap-6">
+            <Badge variant="primary" className="w-fit px-3.5 py-1">
               Odisha &amp; India • Free Interest Network
             </Badge>
 
-            <h1 className="font-display text-[38px] leading-[1.08] sm:text-[54px] lg:text-[62px] tracking-[-0.03em] font-semibold text-[var(--ink-primary)] text-balance">
+            {/* Centered Brand Logo Showcase */}
+            <motion.div
+              initial={prefersReduced ? false : { opacity: 0, scale: 0.94, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="relative my-1 flex items-center justify-center"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-6 rounded-full bg-gradient-to-tr from-[#38BDF8]/20 via-[#2563EB]/20 to-[#A855F7]/20 blur-2xl"
+              />
+              <div className="relative rounded-[28px] bg-[#020408] p-2 sm:p-3 border border-[var(--border-hairline)] dark:border-white/15 shadow-[0_24px_65px_rgba(37,99,235,0.2)] dark:shadow-[0_28px_80px_rgba(56,189,248,0.18)]">
+                <img
+                  src="/images/hero-logo.jpg"
+                  alt="oneUPONzero — Find your kind of curious"
+                  className="w-52 h-52 sm:w-64 sm:h-64 md:w-72 md:h-72 object-contain rounded-[22px] select-none"
+                />
+              </div>
+            </motion.div>
+
+            <h1 className="font-display text-[36px] leading-[1.08] sm:text-[52px] lg:text-[60px] tracking-[-0.03em] font-semibold text-[var(--ink-primary)] text-balance">
               Find people you can talk to{' '}
               <span className="text-[var(--accent)]">for hours.</span>
             </h1>
@@ -205,7 +226,7 @@ export function LandingAtmosPage() {
               swipe decks or noisy feeds.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
               <Link to={user ? '/discover' : '/signup'}>
                 <Button size="lg">
                   <Compass className="w-4 h-4" />
@@ -221,7 +242,7 @@ export function LandingAtmosPage() {
             </div>
 
             {/* Topic Realms Strip */}
-            <div className="flex flex-wrap gap-1.5 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-1.5 pt-2">
               {TOPIC_REALMS.map((realm) => (
                 <span
                   key={realm}
@@ -234,7 +255,7 @@ export function LandingAtmosPage() {
           </div>
 
           {/* Interactive Workspace Preview Card */}
-          <Reveal>
+          <Reveal className="w-full">
             <Card className="overflow-hidden shadow-[0_24px_60px_rgba(15,23,42,0.08)] dark:shadow-[0_32px_80px_rgba(0,0,0,0.55)]">
               <div className="px-4 py-3 border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)]/70 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-[12px] font-mono text-[var(--ink-muted)]">
