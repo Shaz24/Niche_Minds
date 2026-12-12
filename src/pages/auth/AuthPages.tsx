@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { KeyRound, Lock, Network } from 'lucide-react';
+import { KeyRound, Lock } from 'lucide-react';
 import { z } from 'zod';
 import {
   forgotPasswordSchema,
@@ -19,6 +19,7 @@ import {
 } from '../../services/auth.service';
 import { useAuth } from '../../contexts/AuthContext';
 import { Button, Card } from '../../components/ui/primitives';
+import { BrandLogo } from '../../components/ui/BrandLogo';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
 
 type LoginForm = z.infer<typeof loginSchema>;
@@ -54,11 +55,8 @@ function AuthShell({
 
         <div className="p-7 sm:p-8 flex flex-col gap-6">
           <div className="flex flex-col items-center text-center gap-2">
-            <Link
-              to="/"
-              className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#0F1A38] border border-[#7DA0FF]/40 text-[#7DA0FF]"
-            >
-              <Network className="w-5 h-5" />
+            <Link to="/" className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <BrandLogo size="lg" />
             </Link>
             <h1 className="font-headline text-headline-md text-white">{title}</h1>
             <p className="font-body text-body-md text-[#9AAAC2]">{subtitle}</p>

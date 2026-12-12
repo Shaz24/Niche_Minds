@@ -10,7 +10,6 @@ import {
   Layers,
   Lock,
   MessageSquareText,
-  Network,
   ShieldCheck,
   Sparkles,
   Users,
@@ -19,6 +18,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { isSupabaseConfigured } from '../../integrations/supabase/client';
 import { listCommunities } from '../../services/community.service';
 import { Badge, Button } from '../../components/ui/primitives';
+import { BrandLogo } from '../../components/ui/BrandLogo';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
 
 type PreviewTab = 'overview' | 'communities' | 'matching' | 'discussions';
@@ -165,9 +165,7 @@ export function LandingAtmosPage() {
         <div className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-lg h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
             <Link to="/" className="flex items-center gap-2.5 shrink-0">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#0F1A38] border border-[#7DA0FF]/40 text-[#7DA0FF]">
-                <Network className="w-4 h-4" />
-              </span>
+              <BrandLogo size="sm" />
               <span className="font-display font-semibold text-title-md text-white tracking-tight">
                 oneUPONzero
               </span>
@@ -847,9 +845,7 @@ export function LandingAtmosPage() {
         <div className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-lg py-12 grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="col-span-2 md:col-span-1 flex flex-col gap-3">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#0F1A38] border border-[#7DA0FF]/40 text-[#7DA0FF]">
-                <Network className="w-4 h-4" />
-              </span>
+              <BrandLogo size="sm" />
               <span className="font-display font-semibold text-title-md text-white">
                 oneUPONzero
               </span>

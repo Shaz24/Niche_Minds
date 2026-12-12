@@ -7,7 +7,6 @@ import {
   Compass,
   Menu,
   MessageSquareText,
-  Network,
   Search,
   Settings,
   ShieldAlert,
@@ -30,6 +29,7 @@ import {
 } from '../../services/people.service';
 import { listCommunities } from '../../services/community.service';
 import { Button, Card, UserAvatar } from '../ui/primitives';
+import { BrandLogo } from '../ui/BrandLogo';
 import { ThemeToggle } from '../ui/ThemeToggle';
 
 interface AppShellProps {
@@ -177,9 +177,7 @@ export function AppShell({
             onClick={() => setDrawerOpen(false)}
             className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full"
           >
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#0F1A38] border border-[#7DA0FF]/40 text-[#7DA0FF]">
-              <Network className="w-4 h-4" />
-            </span>
+            <BrandLogo size="sm" />
             <span className="font-display font-semibold text-title-md text-white">oneUPONzero</span>
           </Link>
           <ThemeToggle compact />
@@ -296,9 +294,7 @@ export function AppShell({
             <Menu className="w-5 h-5" />
           </button>
           <Link to="/discover" className="flex items-center gap-2">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#0F1A38] border border-[#7DA0FF]/40 text-[#7DA0FF]">
-              <Network className="w-4 h-4" />
-            </span>
+            <BrandLogo size="sm" />
             <span className="font-display font-semibold text-title-md text-white">oneUPONzero</span>
           </Link>
         </div>

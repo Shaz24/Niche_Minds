@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Network } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { BrandLogo } from '../ui/BrandLogo';
 import { Button } from '../ui/primitives';
 import { ThemeToggle } from '../ui/ThemeToggle';
 
@@ -31,9 +31,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
               to="/"
               className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full"
             >
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#0F1A38] border border-[#7DA0FF]/40 text-[#7DA0FF]">
-                <Network className="w-4 h-4" />
-              </span>
+              <BrandLogo size="sm" />
               <span className="font-display font-semibold text-title-md text-white tracking-tight">
                 oneUPONzero
               </span>
