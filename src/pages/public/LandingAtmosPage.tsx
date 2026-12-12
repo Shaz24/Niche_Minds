@@ -194,24 +194,18 @@ export function LandingAtmosPage() {
               Odisha &amp; India • Free Interest Network
             </Badge>
 
-            {/* Centered Brand Logo Showcase */}
+            {/* Centered Transparent Brand Logo Showcase */}
             <motion.div
               initial={prefersReduced ? false : { opacity: 0, scale: 0.94, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               className="relative my-1 flex items-center justify-center"
             >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-6 rounded-full bg-gradient-to-tr from-[#38BDF8]/20 via-[#2563EB]/20 to-[#A855F7]/20 blur-2xl"
+              <img
+                src="/images/hero-logo.png"
+                alt="oneUPONzero — Find your kind of curious"
+                className="w-56 h-auto sm:w-64 md:w-72 object-contain select-none drop-shadow-[0_2px_12px_rgba(15,23,42,0.35)] dark:drop-shadow-[0_12px_36px_rgba(56,189,248,0.22)]"
               />
-              <div className="relative rounded-[28px] bg-[#020408] p-2 sm:p-3 border border-[var(--border-hairline)] dark:border-white/15 shadow-[0_24px_65px_rgba(37,99,235,0.2)] dark:shadow-[0_28px_80px_rgba(56,189,248,0.18)]">
-                <img
-                  src="/images/hero-logo.jpg"
-                  alt="oneUPONzero — Find your kind of curious"
-                  className="w-52 h-52 sm:w-64 sm:h-64 md:w-72 md:h-72 object-contain rounded-[22px] select-none"
-                />
-              </div>
             </motion.div>
 
             <h1 className="font-display text-[36px] leading-[1.08] sm:text-[52px] lg:text-[60px] tracking-[-0.03em] font-semibold text-[var(--ink-primary)] text-balance">
