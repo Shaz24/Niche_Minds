@@ -22,10 +22,12 @@ import {
   Users,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTheme } from '../../contexts/ThemeContext';
 import { isSupabaseConfigured } from '../../integrations/supabase/client';
 import { listCommunities } from '../../services/community.service';
 import { Badge, Button, Card } from '../../components/ui/primitives';
 import { BrandLogo } from '../../components/ui/BrandLogo';
+import FluxLines from '../../components/ui/FluxLines';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
 
 type PreviewTab = 'overview' | 'communities' | 'matching' | 'discussions';
@@ -181,6 +183,8 @@ function ResponsiveHeroLogo() {
 
 export function LandingAtmosPage() {
   const { user, isConfigured } = useAuth();
+  const { theme } = useTheme();
+  const isLight = theme === 'light';
   const [previewTab, setPreviewTab] = useState<PreviewTab>('overview');
   const [activePromptIdx, setActivePromptIdx] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -251,8 +255,27 @@ export function LandingAtmosPage() {
       </header>
 
       <main className="relative z-10">
-        {/* Editorial Hero */}
-        <section className="max-w-[1200px] mx-auto px-4 lg:px-6 pt-10 pb-16 lg:pt-14 lg:pb-24 flex flex-col items-center gap-12">
+        {/* Editorial Hero with Interactive FluxLines */}
+        <section className="relative overflow-hidden">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <FluxLines
+              colors={isLight ? ['#2563EB', '#0EA5E9', '#7C3AED'] : ['#38BDF8', '#3B82F6', '#A855F7']}
+              lightMode={isLight}
+              glow={isLight ? 1.35 : 1.75}
+              rimWidth={0.2}
+              lineWidth={1}
+              shimmer={1.6}
+              speed={0.42}
+              scale={1.7}
+              opacity={isLight ? 0.34 : 0.44}
+              flowDirection="down"
+              mouseInteraction
+              clickSwirl
+            />
+            <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[var(--bg-canvas)] to-transparent" />
+          </div>
+
+          <div className="relative z-10 max-w-[1200px] mx-auto px-4 lg:px-6 pt-10 pb-16 lg:pt-14 lg:pb-24 flex flex-col items-center gap-12">
           <div className="max-w-3xl mx-auto flex flex-col items-center text-center gap-6">
             <Badge variant="primary" className="w-fit px-3.5 py-1">
               Odisha &amp; India • Free Interest Network
@@ -469,6 +492,7 @@ export function LandingAtmosPage() {
               </div>
             </Card>
           </Reveal>
+          </div>
         </section>
 
         {/* Bento Feature Strip */}

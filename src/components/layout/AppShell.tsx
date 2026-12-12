@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotificationPopup } from '../../contexts/NotificationPopupContext';
+import { useTheme } from '../../contexts/ThemeContext';
 import { useRealtimeSubscriptions } from '../../hooks/useRealtime';
 import { listNotifications } from '../../services/notification.service';
 import {
@@ -32,6 +33,7 @@ import {
 import { listCommunities } from '../../services/community.service';
 import { Badge, Button, Card, UserAvatar } from '../ui/primitives';
 import { BrandLogo } from '../ui/BrandLogo';
+import FluxLines from '../ui/FluxLines';
 import { ThemeToggle } from '../ui/ThemeToggle';
 
 interface AppShellProps {
@@ -47,6 +49,8 @@ export function AppShell({
 }: AppShellProps) {
   const { profile, user, isConfigured } = useAuth();
   const { pushPopup } = useNotificationPopup();
+  const { theme } = useTheme();
+  const isLight = theme === 'light';
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const prefersReduced = useReducedMotion();
@@ -306,6 +310,23 @@ export function AppShell({
 
   return (
     <div className="min-h-screen flex flex-col pb-20 md:pb-0 observatory-backdrop text-[var(--ink-primary)] relative overflow-x-hidden">
+      {/* Subtle Reactive Ambient FluxLines Backdrop */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+        <FluxLines
+          colors={isLight ? ['#2563EB', '#0EA5E9', '#7C3AED'] : ['#38BDF8', '#3B82F6', '#A855F7']}
+          lightMode={isLight}
+          glow={isLight ? 1.15 : 1.4}
+          rimWidth={0.18}
+          lineWidth={0.85}
+          shimmer={1.7}
+          speed={0.28}
+          scale={2.2}
+          opacity={isLight ? 0.14 : 0.22}
+          flowDirection="down"
+          dpr={1.25}
+        />
+      </div>
+
       {/* Unified Top Glass Command Bar */}
       <header className="sticky top-0 z-30 h-16 border-b border-[var(--border-hairline)] bg-[var(--bg-glass)] backdrop-blur-2xl">
         <div className="max-w-[1400px] mx-auto h-full px-4 lg:px-6 flex items-center justify-between gap-3">
@@ -426,7 +447,7 @@ export function AppShell({
       )}
 
       {/* 3-Column Prismatic Observatory Workspace */}
-      <div className="flex-1 w-full max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_288px] lg:grid-cols-[228px_minmax(0,1fr)_300px] gap-6 px-4 lg:px-6">
+      <div className="relative z-10 flex-1 w-full max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_288px] lg:grid-cols-[228px_minmax(0,1fr)_300px] gap-6 px-4 lg:px-6">
         <aside className="hidden lg:flex sticky top-16 h-[calc(100vh-4rem)] py-6 flex-col overflow-y-auto">
           {railContent}
         </aside>
