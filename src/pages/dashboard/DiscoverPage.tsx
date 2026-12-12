@@ -4,14 +4,22 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { MessageSquarePlus, Search, Users } from 'lucide-react';
+import { Compass, MessageSquarePlus, Search, Sparkles, Users } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { AppShell } from '../../components/layout/AppShell';
 import { discussionSchema } from '../../lib/validators';
 import { joinCommunity, leaveCommunity, listCommunities } from '../../services/community.service';
 import { createDiscussion, listDiscussions } from '../../services/discussion.service';
 import { DiscussionCard } from '../../components/discussions/DiscussionCard';
-import { Badge, Button, Card, EmptyState, FilterChip, Modal } from '../../components/ui/primitives';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  FilterChip,
+  Modal,
+  PageHero,
+} from '../../components/ui/primitives';
 
 type NewDiscussionForm = z.infer<typeof discussionSchema>;
 
@@ -80,6 +88,11 @@ export function DiscoverPage() {
     [profile?.interests]
   );
 
+  const joinedCount = useMemo(
+    () => communities.filter((c) => c.is_member).length,
+    [communities]
+  );
+
   const recommendedCommunities = useMemo(() => {
     if (userInterestNames.length === 0) return communities.slice(0, 4);
     const interestSet = new Set(userInterestNames.map((n) => n.toLowerCase()));
@@ -104,22 +117,40 @@ export function DiscoverPage() {
 
   return (
     <AppShell>
-      <header className="flex flex-col gap-4 pb-5 border-b border-[var(--border-hairline)]">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="font-headline text-[24px] sm:text-[28px] font-semibold text-[var(--ink-primary)]">
-              Welcome back, {profile?.full_name.split(' ')[0] ?? 'friend'}
-            </h1>
-            <p className="text-[14px] text-[var(--ink-muted)] mt-0.5">
-              {userInterestNames.length > 0
-                ? `Curated around ${userInterestNames.slice(0, 3).join(', ')}.`
-                : 'Explore communities and start calm, thoughtful discussions.'}
-            </p>
-          </div>
+      <PageHero
+        eyebrow="OBSERVATORY BRIEF"
+        icon={<Compass className="w-3.5 h-3.5" />}
+        title={`Welcome back, ${profile?.full_name.split(' ')[0] ?? 'friend'}`}
+        description={
+          userInterestNames.length > 0
+            ? `Curated around ${userInterestNames.slice(0, 3).join(', ')} and your active circles.`
+            : 'Explore focused communities and start calm, thoughtful text conversations.'
+        }
+        actions={
           <Button onClick={() => setComposerOpen(true)}>
             <MessageSquarePlus className="w-4 h-4" />
             <span>Start discussion</span>
           </Button>
+        }
+      >
+        <div className="grid grid-cols-3 gap-2.5">
+          {[
+            { label: 'Joined circles', value: joinedCount },
+            { label: 'Topics followed', value: userInterestNames.length },
+            { label: 'Active threads', value: discussions.length },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-xl bg-[var(--bg-elevated)]/75 border border-[var(--border-hairline)] px-3.5 py-2.5 flex flex-col gap-0.5"
+            >
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                {stat.label}
+              </span>
+              <span className="font-display text-[18px] font-semibold text-[var(--ink-primary)] tabular-nums">
+                {stat.value}
+              </span>
+            </div>
+          ))}
         </div>
 
         <form
@@ -142,7 +173,7 @@ export function DiscoverPage() {
           </label>
         </form>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
           <FilterChip
             label="All"
             selected={selectedInterest === 'All'}
@@ -157,46 +188,53 @@ export function DiscoverPage() {
             />
           ))}
         </div>
-      </header>
+      </PageHero>
 
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">
-            Recommended circles
-          </h2>
+          <span className="inline-flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[var(--accent)]" />
+            <h2 className="font-display text-[16px] font-semibold text-[var(--ink-primary)]">
+              Recommended circles
+            </h2>
+          </span>
           <Link to="/communities" className="text-[13px] font-medium text-[var(--accent)] hover:underline">
             See all →
           </Link>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {recommendedCommunities.slice(0, 2).map((c) => (
-            <Card key={c.id} className="p-4 flex flex-col justify-between gap-3 hover:border-[var(--border-strong)] transition-colors">
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-start justify-between gap-2">
-                  <Link
-                    to={`/communities/${c.id}`}
-                    className="text-[15px] font-semibold text-[var(--ink-primary)] hover:text-[var(--accent)]"
-                  >
-                    {c.name}
-                  </Link>
-                  <Badge>{c.category}</Badge>
+            <Card key={c.id} interactive className="overflow-hidden flex flex-col justify-between">
+              <div className="h-1.5 w-full bg-gradient-to-r from-[#38BDF8]/70 via-[#3B82F6]/70 to-[#A855F7]/70" />
+              <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <Link
+                      to={`/communities/${c.id}`}
+                      className="font-display text-[16px] font-semibold text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors"
+                    >
+                      {c.name}
+                    </Link>
+                    <Badge variant="primary">{c.category}</Badge>
+                  </div>
+                  <p className="text-[13px] text-[var(--ink-muted)] line-clamp-2">{c.description}</p>
                 </div>
-                <p className="text-[13px] text-[var(--ink-muted)] line-clamp-2">{c.description}</p>
+                <footer className="flex items-center justify-between pt-2.5 border-t border-[var(--border-hairline)]">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
+                    <Users className="w-3.5 h-3.5 text-[var(--accent)]" />
+                    {c.member_count} • {c.languages}
+                  </span>
+                  <Button
+                    size="sm"
+                    variant={c.is_member ? 'success' : 'secondary'}
+                    disabled={joinMutation.isPending}
+                    onClick={() => joinMutation.mutate({ id: c.id, isMember: Boolean(c.is_member) })}
+                  >
+                    {c.is_member ? 'Joined' : 'Join'}
+                  </Button>
+                </footer>
               </div>
-              <footer className="flex items-center justify-between pt-2.5 border-t border-[var(--border-hairline)]">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
-                  <Users className="w-3.5 h-3.5" />
-                  {c.member_count} • {c.languages}
-                </span>
-                <Button
-                  size="sm"
-                  variant={c.is_member ? 'success' : 'secondary'}
-                  disabled={joinMutation.isPending}
-                  onClick={() => joinMutation.mutate({ id: c.id, isMember: Boolean(c.is_member) })}
-                >
-                  {c.is_member ? 'Joined' : 'Join'}
-                </Button>
-              </footer>
             </Card>
           ))}
         </div>
@@ -204,7 +242,7 @@ export function DiscoverPage() {
 
       <section className="flex flex-col gap-3.5">
         <div className="flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">
+          <h2 className="font-display text-[16px] font-semibold text-[var(--ink-primary)]">
             Recent discussions
           </h2>
           <Link to="/discussions" className="text-[13px] font-medium text-[var(--accent)] hover:underline">

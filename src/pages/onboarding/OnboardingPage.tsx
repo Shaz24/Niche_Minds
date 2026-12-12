@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
-import { CheckCircle2, Plus, Search, Upload } from 'lucide-react';
+import { CheckCircle2, Plus, Search, Sparkles, Upload } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { PreferredLanguage } from '../../types/database';
 import {
@@ -20,12 +20,13 @@ import {
   sendConnectionRequest,
 } from '../../services/people.service';
 import { Badge, Button, Card, FilterChip, UserAvatar } from '../../components/ui/primitives';
+import { BrandLogo } from '../../components/ui/BrandLogo';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { OpenAlexTopicModal } from '../../components/interests/OpenAlexTopicModal';
 
 const inputCls = 'editorial-input px-3.5 py-2.5 text-[14px]';
 
-const STEP_LABELS = ['Profile', 'Interests', 'Introduction', 'Languages', 'Ready'];
+const STEP_LABELS = ['Profile', 'Interests', 'Spark', 'Languages', 'Ready'];
 
 export function OnboardingPage() {
   const { user, profile, refreshProfile } = useAuth();
@@ -156,38 +157,62 @@ export function OnboardingPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] atmos-grid-bg">
-      <div className="min-h-screen max-w-3xl mx-auto px-4 lg:px-6 py-10 flex flex-col justify-between gap-6">
-        <div className="flex flex-col gap-6">
-          {/* Progress Header */}
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <Badge variant="primary">Step {step} of 5</Badge>
-                <span className="text-[13px] font-medium text-[var(--ink-muted)]">
-                  {STEP_LABELS[step - 1]}
-                </span>
-              </div>
-              <div className="flex items-center gap-3">
-                {step === 2 && (
-                  <span className="font-mono text-[12px] text-[var(--accent)] tabular-nums">
-                    {selectedInterestIds.length} selected
-                  </span>
-                )}
-                <ThemeToggle compact />
-              </div>
-            </div>
+    <main className="min-h-screen observatory-backdrop text-[var(--ink-primary)] flex flex-col">
+      {/* Onboarding Glass Header */}
+      <header className="sticky top-0 z-30 h-16 border-b border-[var(--border-hairline)] bg-[var(--bg-glass)] backdrop-blur-2xl">
+        <div className="max-w-4xl mx-auto h-full px-4 lg:px-6 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <BrandLogo size="sm" />
+            <span className="font-display font-semibold text-[16px]">oneUPONzero</span>
+          </div>
 
-            <div className="grid grid-cols-5 gap-1.5" aria-hidden="true">
-              {[1, 2, 3, 4, 5].map((s) => (
-                <div
-                  key={s}
-                  className={`h-1.5 rounded-full transition-colors duration-300 ${
-                    s <= step ? 'bg-[var(--accent)]' : 'bg-[var(--border-hairline)]'
+          <div className="hidden sm:flex items-center gap-1.5">
+            {STEP_LABELS.map((label, idx) => {
+              const s = idx + 1;
+              const active = s === step;
+              const done = s < step;
+              return (
+                <span
+                  key={label}
+                  className={`px-2.5 py-1 rounded-full font-mono text-[10.5px] transition-colors ${
+                    active
+                      ? 'bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] font-semibold'
+                      : done
+                        ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10'
+                        : 'text-[var(--ink-muted)]'
                   }`}
-                />
-              ))}
-            </div>
+                >
+                  0{s} {label}
+                </span>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            {step === 2 && (
+              <Badge variant="primary" className="tabular-nums">
+                {selectedInterestIds.length} topics
+              </Badge>
+            )}
+            <ThemeToggle compact />
+          </div>
+        </div>
+      </header>
+
+      <div className="flex-1 max-w-3xl w-full mx-auto px-4 lg:px-6 py-8 flex flex-col justify-between gap-6">
+        <div className="flex flex-col gap-5">
+          {/* Gradient Step Progress Bar */}
+          <div className="grid grid-cols-5 gap-1.5" aria-hidden="true">
+            {[1, 2, 3, 4, 5].map((s) => (
+              <div
+                key={s}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  s <= step
+                    ? 'bg-gradient-to-r from-[#38BDF8] via-[#3B82F6] to-[#A855F7]'
+                    : 'bg-[var(--border-hairline)]'
+                }`}
+              />
+            ))}
           </div>
 
           {errorMsg && (
@@ -199,224 +224,257 @@ export function OnboardingPage() {
           <AnimatePresence mode="wait">
             <motion.div
               key={step}
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.22 }}
             >
               {step === 1 && (
-                <Card className="p-6 flex flex-col gap-5">
-                  <div>
-                    <h1 className="font-headline text-[22px] font-semibold text-[var(--ink-primary)]">
-                      Tell us who you are
-                    </h1>
-                    <p className="text-[14px] text-[var(--ink-muted)] mt-1">
-                      Your name, handle, and city help nearby curious people connect with you.
-                    </p>
-                  </div>
+                <Card className="overflow-hidden">
+                  <div className="h-[2px] bg-gradient-to-r from-[#38BDF8] via-[#3B82F6] to-[#A855F7]" />
+                  <div className="p-6 sm:p-7 flex flex-col gap-5">
+                    <div>
+                      <span className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--accent)]">
+                        Step 01 • Identity
+                      </span>
+                      <h1 className="font-display text-[24px] font-semibold text-[var(--ink-primary)] mt-1">
+                        Tell us who you are
+                      </h1>
+                      <p className="text-[14px] text-[var(--ink-muted)] mt-1">
+                        Your name, handle, and city help nearby curious people connect with you.
+                      </p>
+                    </div>
 
-                  <div className="flex items-center gap-4">
-                    <UserAvatar src={avatarUrl} name={fullName || 'oneUPONzero'} size="xl" />
-                    <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[13px] font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors">
-                      <Upload className="w-4 h-4 text-[var(--accent)]" />
-                      <span>Upload profile image</span>
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        className="sr-only"
-                        onChange={handleAvatarChange}
-                      />
-                    </label>
-                  </div>
+                    <div className="flex flex-wrap items-center gap-4 p-4 rounded-2xl bg-[var(--bg-elevated)]/70 border border-[var(--border-hairline)]">
+                      <UserAvatar src={avatarUrl} name={fullName || 'oneUPONzero'} size="xl" />
+                      <div className="flex flex-col gap-1.5">
+                        <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[13px] font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors w-fit">
+                          <Upload className="w-4 h-4 text-[var(--accent)]" />
+                          <span>Upload profile image</span>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            className="sr-only"
+                            onChange={handleAvatarChange}
+                          />
+                        </label>
+                        <p className="font-mono text-[11px] text-[var(--ink-muted)]">
+                          Optional • JPG, PNG or WebP
+                        </p>
+                      </div>
+                    </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <label className="flex flex-col gap-1.5">
-                      <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Full name</span>
-                      <input
-                        type="text"
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        className={inputCls}
-                      />
-                    </label>
-                    <label className="flex flex-col gap-1.5">
-                      <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Username</span>
-                      <input
-                        type="text"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        className={inputCls}
-                      />
-                    </label>
-                  </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <label className="flex flex-col gap-1.5">
+                        <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Full name</span>
+                        <input
+                          type="text"
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
+                          className={inputCls}
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1.5">
+                        <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Username</span>
+                        <input
+                          type="text"
+                          value={username}
+                          onChange={(e) => setUsername(e.target.value)}
+                          className={inputCls}
+                        />
+                      </label>
+                    </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <label className="flex flex-col gap-1.5">
-                      <span className="text-[12px] font-medium text-[var(--ink-secondary)]">City</span>
-                      <input type="text" value={city} onChange={(e) => setCity(e.target.value)} className={inputCls} />
-                    </label>
-                    <label className="flex flex-col gap-1.5">
-                      <span className="text-[12px] font-medium text-[var(--ink-secondary)]">State</span>
-                      <input
-                        type="text"
-                        value={stateName}
-                        onChange={(e) => setStateName(e.target.value)}
-                        className={inputCls}
-                      />
-                    </label>
-                    <label className="flex flex-col gap-1.5">
-                      <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Country</span>
-                      <input
-                        type="text"
-                        value={country}
-                        onChange={(e) => setCountry(e.target.value)}
-                        className={inputCls}
-                      />
-                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <label className="flex flex-col gap-1.5">
+                        <span className="text-[12px] font-medium text-[var(--ink-secondary)]">City</span>
+                        <input type="text" value={city} onChange={(e) => setCity(e.target.value)} className={inputCls} />
+                      </label>
+                      <label className="flex flex-col gap-1.5">
+                        <span className="text-[12px] font-medium text-[var(--ink-secondary)]">State</span>
+                        <input
+                          type="text"
+                          value={stateName}
+                          onChange={(e) => setStateName(e.target.value)}
+                          className={inputCls}
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1.5">
+                        <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Country</span>
+                        <input
+                          type="text"
+                          value={country}
+                          onChange={(e) => setCountry(e.target.value)}
+                          className={inputCls}
+                        />
+                      </label>
+                    </div>
                   </div>
                 </Card>
               )}
 
               {step === 2 && (
-                <div className="flex flex-col gap-5">
-                  <div>
-                    <h1 className="font-headline text-[22px] font-semibold text-[var(--ink-primary)]">
-                      What sparks your curiosity?
-                    </h1>
-                    <p className="text-[14px] text-[var(--ink-muted)] mt-1">
-                      Select multiple topics so we can recommend circles and thoughtful peers.
-                    </p>
-                  </div>
+                <Card className="overflow-hidden">
+                  <div className="h-[2px] bg-gradient-to-r from-[#38BDF8] via-[#3B82F6] to-[#A855F7]" />
+                  <div className="p-6 sm:p-7 flex flex-col gap-5">
+                    <div>
+                      <span className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--accent)]">
+                        Step 02 • Curiosities
+                      </span>
+                      <h1 className="font-display text-[24px] font-semibold text-[var(--ink-primary)] mt-1">
+                        What sparks your curiosity?
+                      </h1>
+                      <p className="text-[14px] text-[var(--ink-muted)] mt-1">
+                        Select multiple topics so we can recommend circles and thoughtful peers.
+                      </p>
+                    </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
-                    <label className="relative flex-1 min-w-[220px] flex items-center">
-                      <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3.5 pointer-events-none" />
-                      <input
-                        type="search"
-                        value={interestSearch}
-                        onChange={(e) => setInterestSearch(e.target.value)}
-                        placeholder="Search topics (e.g. Mythology, Quantum Physics, Chess, Anime)..."
-                        className="editorial-input pl-10 pr-4 py-2 text-[14px]"
-                      />
-                    </label>
-                    <Button variant="secondary" size="sm" onClick={() => setCustomModalOpen(true)}>
-                      <Plus className="w-4 h-4" />
-                      <span>OpenAlex / Custom topic</span>
-                    </Button>
-                  </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label className="relative flex-1 min-w-[220px] flex items-center">
+                        <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3.5 pointer-events-none" />
+                        <input
+                          type="search"
+                          value={interestSearch}
+                          onChange={(e) => setInterestSearch(e.target.value)}
+                          placeholder="Search topics (e.g. Mythology, Quantum Physics, Chess, Anime)..."
+                          className="editorial-input pl-10 pr-4 py-2 text-[14px]"
+                        />
+                      </label>
+                      <Button variant="secondary" size="sm" onClick={() => setCustomModalOpen(true)}>
+                        <Plus className="w-4 h-4 text-[var(--accent)]" />
+                        <span>OpenAlex / Custom topic</span>
+                      </Button>
+                    </div>
 
-                  <Card className="p-5 flex flex-col gap-5 max-h-[420px] overflow-y-auto">
-                    {groupedInterests.map(([category, items]) => (
-                      <div key={category} className="flex flex-col gap-2.5">
-                        <h2 className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
-                          {category}
-                        </h2>
-                        <div className="flex flex-wrap gap-2">
-                          {items.map((item) => (
-                            <FilterChip
-                              key={item.id}
-                              label={item.name}
-                              selected={selectedInterestIds.includes(item.id)}
-                              onClick={() =>
-                                setSelectedInterestIds((prev) =>
-                                  prev.includes(item.id)
-                                    ? prev.filter((id) => id !== item.id)
-                                    : [...prev, item.id]
-                                )
-                              }
-                            />
-                          ))}
+                    <div className="rounded-2xl bg-[var(--bg-elevated)]/55 border border-[var(--border-hairline)] p-4 sm:p-5 flex flex-col gap-5 max-h-[400px] overflow-y-auto">
+                      {groupedInterests.map(([category, items]) => (
+                        <div key={category} className="flex flex-col gap-2.5">
+                          <h2 className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--accent)]">
+                            {category}
+                          </h2>
+                          <div className="flex flex-wrap gap-2">
+                            {items.map((item) => (
+                              <FilterChip
+                                key={item.id}
+                                label={item.name}
+                                selected={selectedInterestIds.includes(item.id)}
+                                onClick={() =>
+                                  setSelectedInterestIds((prev) =>
+                                    prev.includes(item.id)
+                                      ? prev.filter((id) => id !== item.id)
+                                      : [...prev, item.id]
+                                  )
+                                }
+                              />
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                  </Card>
-                </div>
+                      ))}
+                    </div>
+                  </div>
+                </Card>
               )}
 
               {step === 3 && (
-                <Card className="p-6 flex flex-col gap-5">
-                  <div>
-                    <h1 className="font-headline text-[22px] font-semibold text-[var(--ink-primary)]">
-                      Introduce your mind, not your resume.
-                    </h1>
-                    <p className="text-[14px] text-[var(--ink-muted)] mt-1">
-                      Share what excites you so like-minded people know how to start a conversation.
-                    </p>
+                <Card className="overflow-hidden">
+                  <div className="h-[2px] bg-gradient-to-r from-[#38BDF8] via-[#3B82F6] to-[#A855F7]" />
+                  <div className="p-6 sm:p-7 flex flex-col gap-5">
+                    <div>
+                      <span className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--accent)]">
+                        Step 03 • Deep Spark
+                      </span>
+                      <h1 className="font-display text-[24px] font-semibold text-[var(--ink-primary)] mt-1">
+                        Introduce your mind, not your resume.
+                      </h1>
+                      <p className="text-[14px] text-[var(--ink-muted)] mt-1">
+                        Share what excites you so like-minded people know how to start a conversation.
+                      </p>
+                    </div>
+
+                    <label className="flex flex-col gap-1.5">
+                      <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--accent)]">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>What can you talk about for hours?</span>
+                      </span>
+                      <textarea
+                        rows={4}
+                        value={conversationTopics}
+                        onChange={(e) => setConversationTopics(e.target.value)}
+                        placeholder="e.g., Orbital mechanics, regional Odia poetry, cognitive bias, and indie game design..."
+                        className={inputCls}
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
+                        Short personal bio
+                      </span>
+                      <textarea
+                        rows={3}
+                        value={bio}
+                        onChange={(e) => setBio(e.target.value)}
+                        placeholder="Tell others a little about your background and current curiosities..."
+                        className={inputCls}
+                      />
+                    </label>
                   </div>
-
-                  <label className="flex flex-col gap-1.5">
-                    <span className="text-[13px] font-medium text-[var(--accent)]">
-                      What can you talk about for hours?
-                    </span>
-                    <textarea
-                      rows={4}
-                      value={conversationTopics}
-                      onChange={(e) => setConversationTopics(e.target.value)}
-                      placeholder="e.g., Orbital mechanics, regional Odia poetry, cognitive bias, and indie game design..."
-                      className={inputCls}
-                    />
-                  </label>
-
-                  <label className="flex flex-col gap-1.5">
-                    <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
-                      Short personal bio
-                    </span>
-                    <textarea
-                      rows={3}
-                      value={bio}
-                      onChange={(e) => setBio(e.target.value)}
-                      placeholder="Tell others a little about your background and current curiosities..."
-                      className={inputCls}
-                    />
-                  </label>
                 </Card>
               )}
 
               {step === 4 && (
-                <Card className="p-6 flex flex-col gap-5">
-                  <div>
-                    <h1 className="font-headline text-[22px] font-semibold text-[var(--ink-primary)]">
-                      Preferred languages
-                    </h1>
-                    <p className="text-[14px] text-[var(--ink-muted)] mt-1">
-                      Choose the languages you feel comfortable reading and conversing in.
-                    </p>
-                  </div>
+                <Card className="overflow-hidden">
+                  <div className="h-[2px] bg-gradient-to-r from-[#38BDF8] via-[#3B82F6] to-[#A855F7]" />
+                  <div className="p-6 sm:p-7 flex flex-col gap-5">
+                    <div>
+                      <span className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--accent)]">
+                        Step 04 • Languages
+                      </span>
+                      <h1 className="font-display text-[24px] font-semibold text-[var(--ink-primary)] mt-1">
+                        Preferred languages
+                      </h1>
+                      <p className="text-[14px] text-[var(--ink-muted)] mt-1">
+                        Choose the languages you feel comfortable reading and conversing in.
+                      </p>
+                    </div>
 
-                  <div className="flex flex-wrap gap-2.5">
-                    {(['English', 'Hindi', 'Odia'] as PreferredLanguage[]).map((lang) => (
-                      <FilterChip
-                        key={lang}
-                        label={lang}
-                        selected={languages.includes(lang)}
-                        onClick={() =>
-                          setLanguages((prev) =>
-                            prev.includes(lang)
-                              ? prev.length > 1
-                                ? prev.filter((l) => l !== lang)
-                                : prev
-                              : [...prev, lang]
-                          )
-                        }
-                      />
-                    ))}
+                    <div className="flex flex-wrap gap-2.5">
+                      {(['English', 'Hindi', 'Odia'] as PreferredLanguage[]).map((lang) => (
+                        <FilterChip
+                          key={lang}
+                          label={lang}
+                          selected={languages.includes(lang)}
+                          onClick={() =>
+                            setLanguages((prev) =>
+                              prev.includes(lang)
+                                ? prev.length > 1
+                                  ? prev.filter((l) => l !== lang)
+                                  : prev
+                                : [...prev, lang]
+                            )
+                          }
+                        />
+                      ))}
+                    </div>
                   </div>
                 </Card>
               )}
 
               {step === 5 && (
                 <div className="flex flex-col gap-6">
-                  <header className="flex flex-col items-center text-center gap-3">
-                    <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-500/12 border border-emerald-500/30 text-emerald-500">
-                      <CheckCircle2 className="w-6 h-6" />
-                    </span>
-                    <h1 className="font-headline text-[28px] font-semibold text-[var(--ink-primary)]">
-                      Welcome to oneUPONzero, {fullName.split(' ')[0] || 'friend'}.
-                    </h1>
-                    <p className="text-[14.5px] text-[var(--ink-muted)] max-w-xl">
-                      Your preferences are saved. Join circles or connect with peers below.
-                    </p>
-                  </header>
+                  <Card className="overflow-hidden">
+                    <div className="h-[2px] bg-gradient-to-r from-[#38BDF8] via-[#3B82F6] to-[#A855F7]" />
+                    <header className="p-6 sm:p-8 flex flex-col items-center text-center gap-3">
+                      <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-500/12 border border-emerald-500/30 text-emerald-500">
+                        <CheckCircle2 className="w-6 h-6" />
+                      </span>
+                      <h1 className="font-display text-[28px] font-semibold text-[var(--ink-primary)]">
+                        Welcome to oneUPONzero, {fullName.split(' ')[0] || 'friend'}.
+                      </h1>
+                      <p className="text-[14.5px] text-[var(--ink-muted)] max-w-xl">
+                        Your preferences are saved. Join circles or connect with peers below.
+                      </p>
+                    </header>
+                  </Card>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Card className="p-5 flex flex-col gap-3">

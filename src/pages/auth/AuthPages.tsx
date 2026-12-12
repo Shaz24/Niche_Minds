@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { KeyRound, Lock, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, Lock, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { z } from 'zod';
 import {
   forgotPasswordSchema,
@@ -39,10 +39,15 @@ function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] grid grid-cols-1 lg:grid-cols-2 atmos-grid-bg">
-      {/* Left Brand Manifesto Panel (Desktop) */}
-      <aside className="hidden lg:flex flex-col justify-between p-12 border-r border-[var(--border-hairline)] bg-[var(--bg-card)]/60 backdrop-blur-sm">
-        <div className="flex items-center justify-between">
+    <main className="min-h-screen observatory-backdrop text-[var(--ink-primary)] grid grid-cols-1 lg:grid-cols-[1.05fr_1fr]">
+      {/* Left Brand Observatory Panel (Desktop) */}
+      <aside className="hidden lg:flex flex-col justify-between p-12 border-r border-[var(--border-hairline)] bg-[var(--bg-card)]/60 backdrop-blur-xl relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-gradient-to-br from-[#38BDF8]/12 to-[#A855F7]/12 blur-3xl"
+        />
+
+        <div className="relative flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
             <BrandLogo size="md" />
             <span className="font-display font-semibold text-[18px] text-[var(--ink-primary)]">
@@ -52,19 +57,30 @@ function AuthShell({
           <ThemeToggle compact />
         </div>
 
-        <div className="max-w-md flex flex-col gap-6">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">
-            {label}
-          </p>
-          <h2 className="font-display text-[36px] leading-[1.12] font-semibold text-[var(--ink-primary)]">
-            Find your kind of curious.
-          </h2>
-          <p className="text-[15px] leading-relaxed text-[var(--ink-muted)]">
-            Built for introverted students and young builders in Odisha and around the world who
-            prefer slow, thoughtful text conversations over viral feeds.
-          </p>
+        <div className="relative max-w-md flex flex-col gap-6 my-auto py-8">
+          <img
+            src="/images/hero-logo.png"
+            alt="oneUPONzero"
+            className="w-28 h-auto object-contain select-none drop-shadow-[0_2px_10px_rgba(15,23,42,0.28)] dark:drop-shadow-[0_8px_24px_rgba(56,189,248,0.24)]"
+          />
 
-          <div className="flex flex-col gap-3 pt-2">
+          <div className="flex flex-col gap-2.5">
+            <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">
+              {label}
+            </p>
+            <h2 className="font-display text-[36px] leading-[1.12] font-semibold text-[var(--ink-primary)]">
+              Find your kind of{' '}
+              <span className="bg-gradient-to-r from-[#38BDF8] via-[#3B82F6] to-[#A855F7] bg-clip-text text-transparent">
+                curious.
+              </span>
+            </h2>
+            <p className="text-[15px] leading-relaxed text-[var(--ink-muted)]">
+              Built for introverted students and young builders in Odisha and around the world who
+              prefer slow, thoughtful text conversations over viral feeds.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2.5 pt-2">
             {[
               { icon: Sparkles, text: '85+ curated topics & 4,500+ OpenAlex research subjects' },
               { icon: Users, text: 'Symmetric matching based on interests, topics & language' },
@@ -72,8 +88,11 @@ function AuthShell({
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.text} className="flex items-center gap-3 text-[13.5px] text-[var(--ink-secondary)]">
-                  <span className="w-8 h-8 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                <div
+                  key={item.text}
+                  className="flex items-center gap-3 p-3 rounded-xl bg-[var(--bg-elevated)]/75 border border-[var(--border-hairline)] text-[13.5px] text-[var(--ink-secondary)]"
+                >
+                  <span className="w-8 h-8 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] flex items-center justify-center shrink-0">
                     <Icon className="w-4 h-4" />
                   </span>
                   <span>{item.text}</span>
@@ -83,7 +102,7 @@ function AuthShell({
           </div>
         </div>
 
-        <p className="font-mono text-[12px] text-[var(--ink-muted)]">
+        <p className="relative font-mono text-[12px] text-[var(--ink-muted)]">
           © 2026 oneUPONzero • Free forever.
         </p>
       </aside>
@@ -98,17 +117,23 @@ function AuthShell({
           <ThemeToggle compact />
         </div>
 
-        <Card className="w-full max-w-md p-6 sm:p-8 flex flex-col gap-6">
-          <div className="flex flex-col gap-1.5">
-            <span className="font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">
-              {label}
-            </span>
-            <h1 className="font-headline text-[24px] font-semibold text-[var(--ink-primary)]">
-              {title}
-            </h1>
-            <p className="text-[14px] text-[var(--ink-muted)]">{subtitle}</p>
+        <Card className="w-full max-w-md overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="h-[2px] w-full bg-gradient-to-r from-[#38BDF8] via-[#3B82F6] to-[#A855F7]"
+          />
+          <div className="p-6 sm:p-8 flex flex-col gap-6">
+            <div className="flex flex-col gap-1.5">
+              <span className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--accent)]">
+                {label}
+              </span>
+              <h1 className="font-display text-[25px] font-semibold text-[var(--ink-primary)]">
+                {title}
+              </h1>
+              <p className="text-[14px] text-[var(--ink-muted)]">{subtitle}</p>
+            </div>
+            {children}
           </div>
-          {children}
         </Card>
       </section>
     </main>
@@ -121,6 +146,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const { isConfigured, refreshProfile } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -196,13 +222,23 @@ export function LoginPage() {
               Forgot password?
             </Link>
           </div>
-          <input
-            type="password"
-            autoComplete="current-password"
-            {...register('password')}
-            placeholder="Enter your password"
-            className={inputCls}
-          />
+          <div className="relative flex items-center">
+            <input
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              {...register('password')}
+              placeholder="Enter your password"
+              className={`${inputCls} pr-10`}
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              onClick={() => setShowPassword((v) => !v)}
+              className="absolute right-3 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
           {errors.password && (
             <span className="text-[12px] text-red-500">{errors.password.message}</span>
           )}
@@ -228,6 +264,7 @@ export function SignupPage() {
   const { isConfigured, refreshProfile } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
   const [confirmationSent, setConfirmationSent] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -315,7 +352,22 @@ export function SignupPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="flex flex-col gap-1.5">
               <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Password</span>
-              <input type="password" {...register('password')} placeholder="Min 8 chars" className={inputCls} />
+              <div className="relative flex items-center">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  {...register('password')}
+                  placeholder="Min 8 chars"
+                  className={`${inputCls} pr-9`}
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-2.5 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                >
+                  {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                </button>
+              </div>
               {errors.password && (
                 <span className="text-[12px] text-red-500">{errors.password.message}</span>
               )}
@@ -324,7 +376,7 @@ export function SignupPage() {
             <label className="flex flex-col gap-1.5">
               <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Confirm</span>
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 {...register('confirmPassword')}
                 placeholder="Repeat password"
                 className={inputCls}

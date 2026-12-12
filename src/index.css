@@ -3,35 +3,43 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #f8fafc;
-  --bg-card: #ffffff;
-  --bg-elevated: #f1f5f9;
-  --bg-subtle: #eef2f8;
-  --border-hairline: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(15, 23, 42, 0.16);
-  --ink-primary: #0f172a;
+  --bg-canvas: #f4f7fc;
+  --bg-card: rgba(255, 255, 255, 0.94);
+  --bg-elevated: #edf2fa;
+  --bg-subtle: #e5ecf6;
+  --bg-glass: rgba(255, 255, 255, 0.8);
+  --border-hairline: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(37, 99, 235, 0.22);
+  --ink-primary: #0b1221;
   --ink-secondary: #334155;
   --ink-muted: #64748b;
-  --accent: #3b5bdb;
-  --accent-strong: #2b4bc4;
-  --accent-soft: rgba(59, 91, 219, 0.1);
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+  --accent: #2563eb;
+  --accent-strong: #1d4ed8;
+  --accent-2: #0ea5e9;
+  --accent-3: #7c3aed;
+  --accent-soft: rgba(37, 99, 235, 0.09);
+  --accent-border: rgba(37, 99, 235, 0.24);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px rgba(37, 99, 235, 0.05);
 }
 
 html.dark {
-  --bg-canvas: #080b12;
-  --bg-card: #0e1320;
-  --bg-elevated: #131a2b;
-  --bg-subtle: #111726;
-  --border-hairline: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --ink-primary: #f1f5f9;
+  --bg-canvas: #050811;
+  --bg-card: rgba(13, 19, 34, 0.88);
+  --bg-elevated: #111a2e;
+  --bg-subtle: #0c1324;
+  --bg-glass: rgba(7, 11, 22, 0.82);
+  --border-hairline: rgba(148, 163, 184, 0.12);
+  --border-strong: rgba(56, 189, 248, 0.28);
+  --ink-primary: #f8fafc;
   --ink-secondary: #cbd5e1;
-  --ink-muted: #8b9bb4;
-  --accent: #7da0ff;
-  --accent-strong: #6289f5;
-  --accent-soft: rgba(125, 160, 255, 0.13);
-  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 32px rgba(0, 0, 0, 0.28);
+  --ink-muted: #8ea0b8;
+  --accent: #38bdf8;
+  --accent-strong: #0ea5e9;
+  --accent-2: #60a5fa;
+  --accent-3: #a78bfa;
+  --accent-soft: rgba(56, 189, 248, 0.12);
+  --accent-border: rgba(56, 189, 248, 0.28);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 36px rgba(0, 0, 0, 0.38);
 }
 
 @layer base {
@@ -69,17 +77,41 @@ html.dark {
 .atmos-grid-bg {
   background-color: var(--bg-canvas);
   background-image:
-    linear-gradient(to right, rgba(125, 160, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(125, 160, 255, 0.035) 1px, transparent 1px);
-  background-size: 44px 44px;
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.11), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 85% 15%, rgba(167, 139, 250, 0.08), transparent 60%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
 }
 
 html.light .atmos-grid-bg {
   background-color: var(--bg-canvas);
   background-image:
-    linear-gradient(to right, rgba(59, 91, 219, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(59, 91, 219, 0.045) 1px, transparent 1px);
-  background-size: 44px 44px;
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(37, 99, 235, 0.07), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 85% 15%, rgba(124, 58, 237, 0.05), transparent 60%),
+    linear-gradient(to right, rgba(37, 99, 235, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+}
+
+.observatory-backdrop {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 70% 35% at 25% 0%, rgba(56, 189, 248, 0.08), transparent 60%),
+    radial-gradient(ellipse 55% 30% at 85% 5%, rgba(167, 139, 250, 0.07), transparent 55%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 52px 52px, 52px 52px;
+}
+
+html.light .observatory-backdrop {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 70% 35% at 25% 0%, rgba(37, 99, 235, 0.055), transparent 60%),
+    radial-gradient(ellipse 55% 30% at 85% 5%, rgba(124, 58, 237, 0.045), transparent 55%),
+    linear-gradient(to right, rgba(37, 99, 235, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.032) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 52px 52px, 52px 52px;
 }
 
 .editorial-input {
@@ -97,126 +129,9 @@ html.light .atmos-grid-bg {
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-/* Backwards-compatible Light Mode overrides for any residual dark-first classes */
-html.light .bg-\[\#070A12\],
-html.light .bg-\[\#05070D\],
-html.light .bg-surface {
-  background-color: var(--bg-canvas) !important;
-}
-
-html.light .bg-\[\#070A12\]\/80,
-html.light .bg-\[\#070A12\]\/85 {
-  background-color: rgba(248, 250, 252, 0.88) !important;
-}
-
-html.light .bg-\[\#0B0F1A\],
-html.light .bg-\[\#0B0F1A\]\/80,
-html.light .bg-\[\#0B0F1A\]\/90,
-html.light .bg-\[\#090D16\] {
-  background-color: var(--bg-elevated) !important;
-}
-
-html.light .bg-\[\#0D111C\],
-html.light .bg-\[\#0D111C\]\/80,
-html.light .bg-\[\#0D111C\]\/88,
-html.light .bg-\[\#0D111C\]\/90,
-html.light .bg-\[\#0D111C\]\/95 {
-  background-color: rgba(255, 255, 255, 0.96) !important;
-}
-
-html.light .bg-\[\#0F1A38\],
-html.light .bg-\[\#0F1A38\]\/40,
-html.light .bg-\[\#0F1A38\]\/70,
-html.light .bg-\[\#0F1A38\]\/80,
-html.light .bg-\[\#0F1A38\]\/95,
-html.light .bg-\[\#121D3B\],
-html.light .bg-\[\#142042\] {
-  background-color: #ebf0ff !important;
-}
-
-html.light .bg-white\/\[0\.02\],
-html.light .bg-white\/\[0\.03\],
-html.light .bg-white\/\[0\.04\],
-html.light .bg-white\/\[0\.045\],
-html.light .bg-white\/\[0\.05\],
-html.light .bg-white\/\[0\.06\],
-html.light .hover\:bg-white\/\[0\.04\]:hover,
-html.light .hover\:bg-white\/\[0\.05\]:hover,
-html.light .hover\:bg-white\/\[0\.06\]:hover,
-html.light .hover\:bg-white\/\[0\.08\]:hover {
-  background-color: rgba(15, 23, 42, 0.04) !important;
-}
-
-html.light .text-white:not(.keep-white),
-html.light .text-\[\#F4F7FF\]:not(.keep-white),
-html.light .text-\[\#DCE6FF\]:not(.keep-white),
-html.light .text-on-surface:not(.keep-white),
-html.light .hover\:text-white:hover:not(.keep-white) {
-  color: #0f172a !important;
-}
-
-html.light .text-\[\#9AAAC2\],
-html.light .text-\[\#9AAAC2\]\/70,
-html.light .text-\[\#9AAAC2\]\/80,
-html.light .text-on-surface-variant {
-  color: #64748b !important;
-}
-
-html.light .text-\[\#7DA0FF\],
-html.light .text-\[\#9AABFF\],
-html.light .hover\:text-\[\#7DA0FF\]:hover,
-html.light .group:hover .group-hover\:text-\[\#9AABFF\] {
-  color: #3b5bdb !important;
-}
-
-html.light .text-\[\#65C9FF\] {
-  color: #0369a1 !important;
-}
-
-html.light .text-\[\#2FC941\],
-html.light .text-\[\#6FE386\] {
-  color: #15803d !important;
-}
-
-html.light .text-\[\#FF5F54\] {
-  color: #dc2626 !important;
-}
-
-html.light .border-white\/10,
-html.light .border-white\/12,
-html.light .border-white\/15,
-html.light .border-white\/20,
-html.light .border-white\/25 {
-  border-color: rgba(15, 23, 42, 0.09) !important;
-}
-
-html.light .hover\:border-white\/25:hover {
-  border-color: rgba(15, 23, 42, 0.18) !important;
-}
-
-html.light .border-\[\#7DA0FF\]\/25,
-html.light .border-\[\#7DA0FF\]\/30,
-html.light .border-\[\#7DA0FF\]\/35,
-html.light .border-\[\#7DA0FF\]\/40,
-html.light .border-\[\#7DA0FF\]\/45,
-html.light .border-\[\#7DA0FF\]\/50,
-html.light .border-\[\#7DA0FF\]\/60 {
-  border-color: rgba(59, 91, 219, 0.25) !important;
-}
-
-html.light .bg-\[\#3156C4\]\/18,
-html.light .bg-\[\#3156C4\]\/22,
-html.light .bg-\[\#3156C4\]\/25,
-html.light .bg-\[\#3156C4\]\/35 {
-  background-color: rgba(59, 91, 219, 0.07) !important;
-}
-
-html.light .bg-\[\#65C9FF\]\/10 {
-  background-color: rgba(2, 132, 199, 0.06) !important;
-}
-
-html.light .bg-white\/10 {
-  background-color: rgba(15, 23, 42, 0.08) !important;
+/* Backwards-compatible Light Mode overrides for any residual utility classes */
+html.light .text-white:not(.keep-white) {
+  color: #0b1221 !important;
 }
 
 html.light dialog::backdrop {

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MessageSquarePlus, Search } from 'lucide-react';
+import { ArrowLeft, MessageSquarePlus, MessageSquareText, Search } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDebounce } from '../../hooks/useDebounce';
 import { buildCommentTree } from '../../lib/utils';
@@ -16,7 +16,7 @@ import {
 } from '../../services/discussion.service';
 import { DiscussionCard } from '../../components/discussions/DiscussionCard';
 import { CommentTree } from '../../components/discussions/CommentTree';
-import { Button, Card, EmptyState, Modal, SegmentedTabs } from '../../components/ui/primitives';
+import { Button, Card, EmptyState, Modal, PageHero, SegmentedTabs } from '../../components/ui/primitives';
 
 export function DiscussionsFeedPage() {
   const { user } = useAuth();
@@ -69,22 +69,18 @@ export function DiscussionsFeedPage() {
 
   return (
     <AppShell>
-      <header className="flex flex-col gap-4 pb-5 border-b border-[var(--border-hairline)]">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="font-headline text-[24px] sm:text-[28px] font-semibold text-[var(--ink-primary)]">
-              Discussion rooms
-            </h1>
-            <p className="text-[14px] text-[var(--ink-muted)] mt-0.5">
-              Chronological and community-driven conversations.
-            </p>
-          </div>
+      <PageHero
+        eyebrow="THREAD ROOMS"
+        icon={<MessageSquareText className="w-3.5 h-3.5" />}
+        title="Discussion rooms"
+        description="Chronological and community-driven conversations without noisy viral algorithms."
+        actions={
           <Button onClick={() => setComposerOpen(true)}>
             <MessageSquarePlus className="w-4 h-4" />
             <span>New discussion</span>
           </Button>
-        </div>
-
+        }
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="relative flex-1 min-w-[220px] flex items-center">
             <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3.5 pointer-events-none" />
@@ -107,7 +103,7 @@ export function DiscussionsFeedPage() {
             ]}
           />
         </div>
-      </header>
+      </PageHero>
 
       {isLoading ? (
         <Card className="p-6 text-[14px] text-[var(--ink-muted)]">Loading discussions...</Card>
@@ -215,8 +211,12 @@ export function DiscussionDetailPage() {
 
   return (
     <AppShell activeDiscussionId={id}>
-      <Link to="/discussions" className="text-[13px] font-medium text-[var(--accent)] hover:underline">
-        ← Back to discussions
+      <Link
+        to="/discussions"
+        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--accent)] hover:underline w-fit"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" />
+        <span>Back to discussions</span>
       </Link>
 
       {isLoading ? (
@@ -232,9 +232,14 @@ export function DiscussionDetailPage() {
           />
 
           <Card className="p-5 lg:p-6 flex flex-col gap-5">
-            <h2 className="text-[16px] font-semibold text-[var(--ink-primary)]">
-              Replies ({flatComments.length})
-            </h2>
+            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+              <h2 className="font-display text-[17px] font-semibold text-[var(--ink-primary)]">
+                Replies ({flatComments.length})
+              </h2>
+              <span className="font-mono text-[11px] text-[var(--ink-muted)]">
+                Live thread updates enabled
+              </span>
+            </div>
 
             {user && (
               <form
@@ -251,7 +256,7 @@ export function DiscussionDetailPage() {
                   value={replyContent}
                   onChange={(e) => setReplyContent(e.target.value)}
                   placeholder="Add a thoughtful reply... (use @username to mention someone)"
-                  className="editorial-input p-3 text-[14px]"
+                  className="editorial-input p-3.5 text-[14px]"
                 />
                 <div className="flex justify-end">
                   <Button type="submit" size="sm" disabled={replyMutation.isPending}>

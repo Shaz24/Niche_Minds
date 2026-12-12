@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, BellRing, CheckCheck, Trash2 } from 'lucide-react';
@@ -13,13 +13,22 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
 } from '../../services/notification.service';
-import { Badge, Button, Card, EmptyState, UserAvatar } from '../../components/ui/primitives';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  PageHero,
+  SegmentedTabs,
+  UserAvatar,
+} from '../../components/ui/primitives';
 
 export function NotificationsPage() {
   const { user } = useAuth();
   const { browserPermission, requestBrowserNotifications, pushPopup } = useNotificationPopup();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -77,60 +86,78 @@ export function NotificationsPage() {
     },
   });
 
+  const unreadCount = useMemo(
+    () => notifications.filter((n) => !n.is_read).length,
+    [notifications]
+  );
+
+  const visibleNotifications = useMemo(
+    () => (filter === 'unread' ? notifications.filter((n) => !n.is_read) : notifications),
+    [filter, notifications]
+  );
+
   return (
     <AppShell>
-      <header className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[var(--border-hairline)]">
-        <div>
-          <h1 className="font-headline text-[24px] sm:text-[28px] font-semibold text-[var(--ink-primary)]">
-            Notifications
-          </h1>
-          <p className="text-[14px] text-[var(--ink-muted)] mt-0.5">
-            Realtime alerts for connection requests, replies, and announcements.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {browserPermission !== 'unsupported' && browserPermission !== 'granted' && (
+      <PageHero
+        eyebrow="REALTIME ALERTS"
+        icon={<Bell className="w-3.5 h-3.5" />}
+        title="Notifications"
+        description="Realtime alerts for connection requests, replies, mentions, and circle updates."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            {browserPermission !== 'unsupported' && browserPermission !== 'granted' && (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => requestBrowserNotifications()}
+              >
+                <BellRing className="w-4 h-4 text-[var(--accent)]" />
+                <span>
+                  {browserPermission === 'denied'
+                    ? 'Browser alerts blocked'
+                    : 'Enable browser popups'}
+                </span>
+              </Button>
+            )}
+            {browserPermission === 'granted' && (
+              <Badge variant="success" className="px-3 py-1.5">
+                <BellRing className="w-3.5 h-3.5" />
+                <span>Browser popups active</span>
+              </Badge>
+            )}
             <Button
               size="sm"
               variant="secondary"
-              onClick={() => requestBrowserNotifications()}
+              disabled={markAllMutation.isPending || notifications.every((n) => n.is_read)}
+              onClick={() => markAllMutation.mutate()}
             >
-              <BellRing className="w-4 h-4 text-[var(--accent)]" />
-              <span>
-                {browserPermission === 'denied'
-                  ? 'Browser alerts blocked'
-                  : 'Enable browser popups'}
-              </span>
+              <CheckCheck className="w-4 h-4" />
+              <span>Mark all read</span>
             </Button>
-          )}
-          {browserPermission === 'granted' && (
-            <Badge variant="success" className="px-3 py-1.5">
-              <BellRing className="w-3.5 h-3.5" />
-              <span>Browser popups active</span>
-            </Badge>
-          )}
-          <Button
-            size="sm"
-            variant="secondary"
-            disabled={markAllMutation.isPending || notifications.every((n) => n.is_read)}
-            onClick={() => markAllMutation.mutate()}
-          >
-            <CheckCheck className="w-4 h-4" />
-            <span>Mark all read</span>
-          </Button>
-          {notifications.length > 0 && (
-            <Button
-              size="sm"
-              variant="secondary"
-              disabled={clearAllMutation.isPending}
-              onClick={() => clearAllMutation.mutate()}
-            >
-              <Trash2 className="w-4 h-4 text-red-500" />
-              <span>{clearAllMutation.isPending ? 'Clearing...' : 'Clear all'}</span>
-            </Button>
-          )}
-        </div>
-      </header>
+            {notifications.length > 0 && (
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={clearAllMutation.isPending}
+                onClick={() => clearAllMutation.mutate()}
+              >
+                <Trash2 className="w-4 h-4 text-red-500" />
+                <span>{clearAllMutation.isPending ? 'Clearing...' : 'Clear all'}</span>
+              </Button>
+            )}
+          </div>
+        }
+      >
+        <SegmentedTabs
+          ariaLabel="Filter notifications"
+          value={filter}
+          onChange={setFilter}
+          tabs={[
+            { id: 'all', label: `All (${notifications.length})` },
+            { id: 'unread', label: `Unread (${unreadCount})` },
+          ]}
+        />
+      </PageHero>
 
       {deleteError && (
         <div
@@ -143,15 +170,15 @@ export function NotificationsPage() {
 
       {isLoading ? (
         <Card className="p-6 text-[14px] text-[var(--ink-muted)]">Loading notifications...</Card>
-      ) : notifications.length === 0 ? (
+      ) : visibleNotifications.length === 0 ? (
         <EmptyState
           icon={<Bell className="w-5 h-5" />}
-          title="All caught up"
+          title={filter === 'unread' ? 'No unread alerts' : 'All caught up'}
           description="You will see connection requests and discussion replies here."
         />
       ) : (
         <Card className="divide-y divide-[var(--border-hairline)] overflow-hidden">
-          {notifications.map((n) => (
+          {visibleNotifications.map((n) => (
             <div
               key={n.id}
               className={`p-4 flex items-center justify-between gap-3 transition-colors ${
@@ -171,12 +198,18 @@ export function NotificationsPage() {
                       : n.link_path || '/discover';
                   navigate(destination);
                 }}
-                className="flex items-center gap-3 min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
+                className="flex items-center gap-3 min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-lg"
               >
+                <span
+                  aria-hidden="true"
+                  className={`w-2 h-2 rounded-full shrink-0 ${
+                    !n.is_read ? 'bg-[var(--accent)]' : 'bg-transparent'
+                  }`}
+                />
                 {n.actor ? (
                   <UserAvatar src={n.actor.avatar_url} name={n.actor.full_name} size="md" />
                 ) : (
-                  <span className="w-10 h-10 rounded-full bg-[var(--accent-soft)] border border-[var(--accent)]/25 text-[var(--accent)] flex items-center justify-center shrink-0">
+                  <span className="w-10 h-10 rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] flex items-center justify-center shrink-0">
                     <Bell className="w-4 h-4" />
                   </span>
                 )}

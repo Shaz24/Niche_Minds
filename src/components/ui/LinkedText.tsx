@@ -71,7 +71,7 @@ export function LinkedText({ text }: { text: string }) {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="text-[#7DA0FF] hover:text-[#65C9FF] underline underline-offset-2 decoration-[#7DA0FF]/50 hover:decoration-current break-words transition-colors"
+          className="text-[var(--accent)] hover:text-[var(--accent-2)] underline underline-offset-2 decoration-[var(--accent)]/45 hover:decoration-current break-words transition-colors"
         >
           {clean}
         </a>

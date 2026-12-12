@@ -6,10 +6,12 @@ import {
   Bell,
   Compass,
   Menu,
+  MessageSquarePlus,
   MessageSquareText,
   Search,
   Settings,
   ShieldAlert,
+  Sparkles,
   User,
   UserSearch,
   Users,
@@ -49,6 +51,7 @@ export function AppShell({
   const queryClient = useQueryClient();
   const prefersReduced = useReducedMotion();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [headerQuery, setHeaderQuery] = useState('');
 
   useRealtimeSubscriptions(user?.id, activeDiscussionId);
 
@@ -139,11 +142,14 @@ export function AppShell({
   const isStaff = profile?.role === 'admin' || profile?.role === 'moderator';
   const profileUrl = profile?.username ? `/profile/${profile.username}` : '/settings';
 
-  const primaryNav = [
+  const exploreNav = [
     { to: '/discover', label: 'Discover', icon: Compass },
     { to: '/communities', label: 'Communities', icon: Users },
     { to: '/discussions', label: 'Discussions', icon: MessageSquareText },
     { to: '/people', label: 'People', icon: UserSearch },
+  ];
+
+  const personalNav = [
     { to: '/notifications', label: 'Notifications', icon: Bell, badge: unreadCount },
     { to: profileUrl, label: 'Profile', icon: User },
     { to: '/settings', label: 'Settings', icon: Settings },
@@ -154,113 +160,142 @@ export function AppShell({
     { to: '/communities', label: 'Circles', icon: Users },
     { to: '/discussions', label: 'Discuss', icon: MessageSquareText },
     { to: '/people', label: 'People', icon: UserSearch },
-    { to: profileUrl, label: 'Profile', icon: User },
+    { to: '/notifications', label: 'Alerts', icon: Bell, badge: unreadCount },
   ];
 
-  const navContent = (
-    <div className="flex flex-col gap-5 h-full justify-between">
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between px-1.5">
-          <Link
-            to="/discover"
-            onClick={() => setDrawerOpen(false)}
-            className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
-          >
-            <BrandLogo size="sm" />
-            <span className="font-display font-semibold text-[16px] tracking-tight text-[var(--ink-primary)]">
-              oneUPONzero
+  const handleHeaderSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = headerQuery.trim();
+    if (trimmed) {
+      navigate(`/search?q=${encodeURIComponent(trimmed)}`);
+    } else {
+      navigate('/search');
+    }
+  };
+
+  const renderNavItem = (item: {
+    to: string;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: number;
+  }) => {
+    const IconComp = item.icon;
+    return (
+      <NavLink
+        key={item.to}
+        to={item.to}
+        onClick={() => setDrawerOpen(false)}
+        className={({ isActive }) =>
+          `group relative flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+            isActive
+              ? 'bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] font-semibold shadow-sm'
+              : 'border border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)]'
+          }`
+        }
+      >
+        {({ isActive }) => (
+          <>
+            <span className="flex items-center gap-3 min-w-0">
+              <IconComp
+                className={`w-4 h-4 shrink-0 transition-colors ${
+                  isActive
+                    ? 'text-[var(--accent)]'
+                    : 'text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)]'
+                }`}
+              />
+              <span className="truncate">{item.label}</span>
             </span>
-          </Link>
-          <ThemeToggle compact />
+            {typeof item.badge === 'number' && item.badge > 0 && (
+              <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#3B82F6] dark:from-[#38BDF8] dark:to-[#60A5FA] text-white dark:text-[#050811] keep-white font-mono text-[10.5px] font-semibold tabular-nums">
+                {item.badge}
+              </span>
+            )}
+          </>
+        )}
+      </NavLink>
+    );
+  };
+
+  const railContent = (
+    <div className="flex flex-col justify-between gap-6 h-full">
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1.5">
+          <p className="px-3 font-mono text-[10px] uppercase tracking-widest text-[var(--ink-muted)]">
+            Explore
+          </p>
+          <nav aria-label="Explore navigation" className="flex flex-col gap-1">
+            {exploreNav.map(renderNavItem)}
+          </nav>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setDrawerOpen(false);
-            navigate('/search');
-          }}
-          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[13px] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors"
-        >
-          <span className="inline-flex items-center gap-2">
-            <Search className="w-3.5 h-3.5" />
-            <span>Search...</span>
-          </span>
-          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border-hairline)]">
-            /
-          </span>
-        </button>
-
-        <nav aria-label="Main navigation" className="flex flex-col gap-1">
-          {primaryNav.map((item) => {
-            const IconComp = item.icon;
-            return (
+        <div className="flex flex-col gap-1.5">
+          <p className="px-3 font-mono text-[10px] uppercase tracking-widest text-[var(--ink-muted)]">
+            Workspace
+          </p>
+          <nav aria-label="Workspace navigation" className="flex flex-col gap-1">
+            {personalNav.map(renderNavItem)}
+            {isStaff && (
               <NavLink
-                key={item.to}
-                to={item.to}
+                to="/admin"
                 onClick={() => setDrawerOpen(false)}
                 className={({ isActive }) =>
-                  `group flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  `flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all duration-150 mt-1 border ${
                     isActive
-                      ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
-                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)]'
+                      ? 'bg-red-500/12 text-red-500 border-red-500/25'
+                      : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)]'
                   }`
                 }
               >
-                {({ isActive }) => (
-                  <>
-                    <span className="flex items-center gap-3">
-                      <IconComp
-                        className={`w-4 h-4 ${
-                          isActive
-                            ? 'text-[var(--accent)]'
-                            : 'text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)]'
-                        }`}
-                      />
-                      <span>{item.label}</span>
-                    </span>
-                    {typeof item.badge === 'number' && item.badge > 0 && (
-                      <span className="px-2 py-0.5 rounded-full bg-[#3B5BDB] text-white dark:bg-[#7DA0FF] dark:text-[#080B12] keep-white font-mono text-[11px] font-semibold tabular-nums">
-                        {item.badge}
-                      </span>
-                    )}
-                  </>
-                )}
+                <ShieldAlert className="w-4 h-4 shrink-0" />
+                <span>Moderation</span>
               </NavLink>
-            );
-          })}
+            )}
+          </nav>
+        </div>
 
-          {isStaff && (
-            <NavLink
-              to="/admin"
-              onClick={() => setDrawerOpen(false)}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2 rounded-xl text-[13.5px] font-medium transition-all duration-150 mt-2 ${
-                  isActive
-                    ? 'bg-red-500/12 text-red-500 border border-red-500/25'
-                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)]'
-                }`
-              }
-            >
-              <ShieldAlert className="w-4 h-4" />
-              <span>Moderation</span>
-            </NavLink>
-          )}
-        </nav>
+        {profile?.interests && profile.interests.length > 0 && (
+          <Card className="p-3.5 flex flex-col gap-2.5">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-[var(--accent)]">
+                <Sparkles className="w-3 h-3" />
+                <span>Your topics</span>
+              </span>
+              <Link
+                to="/settings"
+                onClick={() => setDrawerOpen(false)}
+                className="font-mono text-[10px] text-[var(--ink-muted)] hover:text-[var(--accent)]"
+              >
+                Edit
+              </Link>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {profile.interests.slice(0, 5).map((interest) => (
+                <Link
+                  key={interest.id}
+                  to={`/search?q=${encodeURIComponent(interest.name)}`}
+                  onClick={() => setDrawerOpen(false)}
+                  className="px-2 py-0.5 rounded-full text-[11px] bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] transition-colors"
+                >
+                  {interest.name}
+                </Link>
+              ))}
+            </div>
+          </Card>
+        )}
       </div>
 
       {profile && (
         <Link
           to={profileUrl}
           onClick={() => setDrawerOpen(false)}
-          className="p-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] flex items-center gap-2.5 transition-colors"
+          className="p-2.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] flex items-center gap-2.5 transition-colors shadow-sm"
         >
           <UserAvatar src={profile.avatar_url} name={profile.full_name} size="sm" />
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-semibold text-[var(--ink-primary)] truncate">
               {profile.full_name}
             </p>
-            <p className="font-mono text-[11px] text-[var(--ink-muted)] truncate">
+            <p className="font-mono text-[10.5px] text-[var(--ink-muted)] truncate">
               @{profile.username}
             </p>
           </div>
@@ -270,85 +305,133 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-screen flex flex-col lg:block pb-20 md:pb-0 bg-[var(--bg-canvas)] text-[var(--ink-primary)] relative overflow-x-hidden">
-      {/* Tablet & Mobile Top Bar (< lg) */}
-      <header className="lg:hidden sticky top-0 z-30 bg-[var(--bg-canvas)]/90 backdrop-blur-xl border-b border-[var(--border-hairline)] px-4 h-14 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            aria-label="Open navigation menu"
-            onClick={() => setDrawerOpen(true)}
-            className="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)]"
-          >
-            <Menu className="w-4 h-4" />
-          </button>
-          <Link to="/discover" className="flex items-center gap-2">
-            <BrandLogo size="sm" />
-            <span className="font-display font-semibold text-[15px] text-[var(--ink-primary)]">
-              oneUPONzero
-            </span>
-          </Link>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <ThemeToggle compact />
-          <button
-            type="button"
-            aria-label="Global search"
-            onClick={() => navigate('/search')}
-            className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-          >
-            <Search className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Notifications"
-            onClick={() => navigate('/notifications')}
-            className="relative inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
-          >
-            <Bell className="w-4 h-4" />
-            {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 px-1.5 min-w-[18px] h-[18px] rounded-full bg-[#3B5BDB] text-white dark:bg-[#7DA0FF] dark:text-[#080B12] keep-white font-mono text-[10px] font-semibold flex items-center justify-center tabular-nums">
-                {unreadCount}
+    <div className="min-h-screen flex flex-col pb-20 md:pb-0 observatory-backdrop text-[var(--ink-primary)] relative overflow-x-hidden">
+      {/* Unified Top Glass Command Bar */}
+      <header className="sticky top-0 z-30 h-16 border-b border-[var(--border-hairline)] bg-[var(--bg-glass)] backdrop-blur-2xl">
+        <div className="max-w-[1400px] mx-auto h-full px-4 lg:px-6 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              aria-label="Open navigation menu"
+              onClick={() => setDrawerOpen(true)}
+              className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+            <Link
+              to="/discover"
+              className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-xl"
+            >
+              <BrandLogo size="sm" />
+              <span className="font-display font-semibold text-[16px] tracking-tight text-[var(--ink-primary)]">
+                oneUPONzero
               </span>
-            )}
-          </button>
-          {profile && (
-            <Link to={profileUrl} aria-label="Open profile">
-              <UserAvatar src={profile.avatar_url} name={profile.full_name} size="sm" />
             </Link>
-          )}
+          </div>
+
+          <form onSubmit={handleHeaderSearch} className="hidden md:flex flex-1 max-w-md mx-4">
+            <label className="relative w-full flex items-center">
+              <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3.5 pointer-events-none" />
+              <input
+                type="search"
+                value={headerQuery}
+                onChange={(e) => setHeaderQuery(e.target.value)}
+                placeholder="Search people, circles, threads, or topics..."
+                className="editorial-input pl-10 pr-10 py-1.5 text-[13.5px]"
+              />
+              <span className="pointer-events-none absolute right-3 font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)]">
+                /
+              </span>
+            </label>
+          </form>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <Link to="/discussions" className="hidden sm:inline-flex">
+              <Button size="sm" variant="secondary">
+                <MessageSquarePlus className="w-3.5 h-3.5 text-[var(--accent)]" />
+                <span>Discuss</span>
+              </Button>
+            </Link>
+
+            <ThemeToggle compact />
+
+            <button
+              type="button"
+              aria-label="Global search"
+              onClick={() => navigate('/search')}
+              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              aria-label="Notifications"
+              onClick={() => navigate('/notifications')}
+              className="relative inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors"
+            >
+              <Bell className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 px-1.5 min-w-[18px] h-[18px] rounded-full bg-gradient-to-r from-[#2563EB] to-[#3B82F6] dark:from-[#38BDF8] dark:to-[#60A5FA] text-white dark:text-[#050811] keep-white font-mono text-[10px] font-semibold flex items-center justify-center tabular-nums shadow-sm">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
+
+            {profile && (
+              <Link
+                to={profileUrl}
+                aria-label="Open profile"
+                className="inline-flex items-center gap-2 rounded-full pl-0.5 pr-2 py-0.5 border border-transparent hover:border-[var(--border-hairline)] hover:bg-[var(--bg-elevated)] transition-colors"
+              >
+                <UserAvatar src={profile.avatar_url} name={profile.full_name} size="sm" />
+                <span className="hidden xl:inline text-[12.5px] font-medium text-[var(--ink-primary)] max-w-[100px] truncate">
+                  {profile.full_name.split(' ')[0]}
+                </span>
+              </Link>
+            )}
+          </div>
         </div>
       </header>
 
-      {/* Tablet Collapsible Drawer */}
+      {/* Tablet & Mobile Slide-Over Drawer */}
       {drawerOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
             className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
             onClick={() => setDrawerOpen(false)}
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] bg-[var(--bg-canvas)] border-r border-[var(--border-hairline)] p-5 h-full overflow-y-auto">
-            <button
-              type="button"
-              aria-label="Close navigation menu"
-              onClick={() => setDrawerOpen(false)}
-              className="absolute top-4 right-4 w-8 h-8 rounded-xl bg-[var(--bg-elevated)] flex items-center justify-center text-[var(--ink-muted)]"
-            >
-              <X className="w-4 h-4" />
-            </button>
-            {navContent}
+          <aside className="relative z-10 w-72 max-w-[85vw] bg-[var(--bg-canvas)] border-r border-[var(--border-hairline)] p-5 h-full overflow-y-auto flex flex-col gap-5">
+            <div className="flex items-center justify-between">
+              <Link
+                to="/discover"
+                onClick={() => setDrawerOpen(false)}
+                className="flex items-center gap-2"
+              >
+                <BrandLogo size="sm" />
+                <span className="font-display font-semibold text-[16px]">oneUPONzero</span>
+              </Link>
+              <button
+                type="button"
+                aria-label="Close navigation menu"
+                onClick={() => setDrawerOpen(false)}
+                className="w-8 h-8 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--ink-muted)]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {railContent}
           </aside>
         </div>
       )}
 
-      {/* 3-Column Editorial Workspace */}
-      <div className="min-h-screen max-w-[1360px] mx-auto grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_288px] lg:grid-cols-[236px_minmax(0,1fr)_296px] gap-6 px-4 lg:px-6">
-        <aside className="hidden lg:flex min-h-screen sticky top-0 max-h-screen py-5 flex-col border-r border-[var(--border-hairline)] pr-5">
-          {navContent}
+      {/* 3-Column Prismatic Observatory Workspace */}
+      <div className="flex-1 w-full max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_288px] lg:grid-cols-[228px_minmax(0,1fr)_300px] gap-6 px-4 lg:px-6">
+        <aside className="hidden lg:flex sticky top-16 h-[calc(100vh-4rem)] py-6 flex-col overflow-y-auto">
+          {railContent}
         </aside>
 
-        <main className="py-5 lg:py-6 flex flex-col gap-6 min-w-0">
+        <main className="py-6 flex flex-col gap-6 min-w-0">
           {prefersReduced ? (
             children
           ) : (
@@ -363,19 +446,19 @@ export function AppShell({
           )}
         </main>
 
-        <aside className="hidden md:flex min-h-screen py-5 lg:py-6 flex-col gap-5 border-l border-[var(--border-hairline)] pl-5">
+        <aside className="hidden md:flex sticky top-16 h-[calc(100vh-4rem)] py-6 flex-col gap-4 overflow-y-auto">
           {rightSidebarExtras}
 
           <Card className="p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-[13px] font-semibold text-[var(--ink-primary)]">
-                Suggested connections
+              <h2 className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--accent)]">
+                Suggested peers
               </h2>
               <Link
                 to="/people"
-                className="text-[12px] font-medium text-[var(--accent)] hover:underline"
+                className="text-[12px] font-medium text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors"
               >
-                See all
+                See all →
               </Link>
             </div>
             {sidebarConnectError && (
@@ -397,19 +480,19 @@ export function AppShell({
                   return (
                     <div
                       key={person.id}
-                      className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2.5"
+                      className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-2.5"
                     >
                       <Link
                         to={`/profile/${person.username}`}
-                        className="flex items-center gap-2.5 min-w-0"
+                        className="flex items-center gap-2.5 min-w-0 group"
                       >
                         <UserAvatar src={person.avatar_url} name={person.full_name} size="sm" />
                         <div className="min-w-0">
-                          <p className="text-[13px] font-medium text-[var(--ink-primary)] truncate">
+                          <p className="text-[13px] font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent)] truncate transition-colors">
                             {person.full_name}
                           </p>
                           <p className="font-mono text-[11px] text-[var(--ink-muted)]">
-                            <span className="text-[var(--accent)] font-semibold">
+                            <span className="text-[var(--accent)] font-semibold tabular-nums">
                               {person.match_percentage}%
                             </span>{' '}
                             • {person.shared_interests_count} shared
@@ -452,14 +535,14 @@ export function AppShell({
 
           <Card className="p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-[13px] font-semibold text-[var(--ink-primary)]">
+              <h2 className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--accent)]">
                 Active circles
               </h2>
               <Link
                 to="/communities"
-                className="text-[12px] font-medium text-[var(--accent)] hover:underline"
+                className="text-[12px] font-medium text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors"
               >
-                Explore
+                Explore →
               </Link>
             </div>
             <div className="divide-y divide-[var(--border-hairline)]">
@@ -467,10 +550,13 @@ export function AppShell({
                 <Link
                   key={c.id}
                   to={`/communities/${c.id}`}
-                  className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2 group"
+                  className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2 group"
                 >
-                  <span className="text-[13px] text-[var(--ink-secondary)] group-hover:text-[var(--accent)] truncate transition-colors">
-                    {c.name}
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-[#38BDF8] to-[#A855F7] shrink-0" />
+                    <span className="text-[13px] text-[var(--ink-secondary)] group-hover:text-[var(--accent)] truncate transition-colors">
+                      {c.name}
+                    </span>
                   </span>
                   <span className="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums shrink-0">
                     {c.member_count}
@@ -482,10 +568,10 @@ export function AppShell({
         </aside>
       </div>
 
-      {/* Mobile Bottom Navigation (< md) */}
+      {/* Mobile Bottom Navigation Dock (< md) */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-[var(--bg-canvas)]/92 backdrop-blur-xl border-t border-[var(--border-hairline)] px-2 grid grid-cols-5 items-center"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-[var(--bg-glass)] backdrop-blur-2xl border-t border-[var(--border-hairline)] px-2 grid grid-cols-5 items-center"
       >
         {mobileNav.map((item) => {
           const IconComp = item.icon;
@@ -494,15 +580,29 @@ export function AppShell({
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors duration-150 ${
+                `relative flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-medium transition-colors duration-150 ${
                   isActive
-                    ? 'text-[var(--accent)]'
+                    ? 'text-[var(--accent)] font-semibold'
                     : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                 }`
               }
             >
-              <IconComp className="w-5 h-5" />
-              <span>{item.label}</span>
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <span className="absolute -top-[1px] w-7 h-[2px] rounded-full bg-gradient-to-r from-[#38BDF8] to-[#A855F7]" />
+                  )}
+                  <span className="relative">
+                    <IconComp className="w-5 h-5" />
+                    {typeof item.badge === 'number' && item.badge > 0 && (
+                      <span className="absolute -top-1 -right-2 px-1 min-w-[14px] h-[14px] rounded-full bg-[#3B82F6] dark:bg-[#38BDF8] text-white dark:text-[#050811] keep-white font-mono text-[9px] font-bold flex items-center justify-center">
+                        {item.badge}
+                      </span>
+                    )}
+                  </span>
+                  <span>{item.label}</span>
+                </>
+              )}
             </NavLink>
           );
         })}

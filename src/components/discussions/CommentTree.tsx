@@ -95,16 +95,16 @@ function CommentNode({
           />
         </Link>
         <div
-          className={`flex-1 rounded-xl px-4 py-3 flex flex-col gap-1.5 border ${
+          className={`flex-1 rounded-2xl px-4 py-3 flex flex-col gap-1.5 border ${
             comment.depth > 0
-              ? 'bg-[var(--bg-elevated)]/75 border-[var(--border-hairline)]'
-              : 'bg-[var(--bg-elevated)]/45 border-[var(--border-hairline)]'
+              ? 'bg-[var(--bg-elevated)]/85 border-[var(--border-hairline)]'
+              : 'bg-[var(--bg-elevated)]/50 border-[var(--border-hairline)]'
           }`}
         >
           <div className="flex items-center justify-between gap-2">
             <Link
               to={`/profile/${comment.author?.username ?? ''}`}
-              className="text-[13px] font-semibold text-[var(--ink-primary)] hover:text-[var(--accent)]"
+              className="text-[13px] font-semibold text-[var(--ink-primary)] hover:text-[var(--accent)] transition-colors"
             >
               {comment.author?.full_name ?? 'Curious Mind'}{' '}
               <span className="font-mono text-[11px] text-[var(--ink-muted)] font-normal">
@@ -188,7 +188,7 @@ function CommentNode({
       </div>
 
       {comment.replies && comment.replies.length > 0 && (
-        <div className="ml-4 pl-4 md:ml-5 md:pl-5 border-l border-[var(--border-strong)] flex flex-col gap-3">
+        <div className="ml-4 pl-4 md:ml-5 md:pl-5 border-l-2 border-[var(--accent-border)] flex flex-col gap-3">
           {comment.replies.map((child) => (
             <CommentNode key={child.id} comment={child} discussionId={discussionId} />
           ))}

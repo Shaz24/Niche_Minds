@@ -69,14 +69,14 @@ function NotificationToastCard({
       ? 'from-emerald-500 to-teal-400'
       : tone === 'error'
         ? 'from-red-500 to-amber-500'
-        : 'from-[var(--accent)] to-sky-400';
+        : 'from-[#38BDF8] via-[#3B82F6] to-[#A855F7]';
 
   const iconStyle =
     tone === 'success'
       ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
       : tone === 'error'
         ? 'bg-red-500/12 border-red-500/30 text-red-500'
-        : 'bg-[var(--accent-soft)] border-[var(--accent)]/30 text-[var(--accent)]';
+        : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)]';
 
   const Icon =
     tone === 'success' ? CheckCircle2 : tone === 'error' ? Info : item.linkPath ? Bell : Sparkles;

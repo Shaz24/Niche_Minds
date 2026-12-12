@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -15,35 +15,38 @@ import {
   updateReportStatus,
   updateUserModerationStatus,
 } from '../../services/moderation.service';
-import { Badge, Button, Card } from '../../components/ui/primitives';
+import { Badge, Button, Card, PageHero } from '../../components/ui/primitives';
 
 type AdminCommunityForm = z.infer<typeof communityAdminSchema>;
 
-const inputCls = 'editorial-input px-4 py-2 text-body-md';
+const inputCls = 'editorial-input px-4 py-2 text-[14px]';
 
 function AdminNav() {
+  const items = [
+    { to: '/admin', label: 'Overview', end: true },
+    { to: '/admin/reports', label: 'Reports' },
+    { to: '/admin/users', label: 'Users' },
+    { to: '/admin/communities', label: 'Communities' },
+  ];
+
   return (
-    <div className="flex flex-wrap gap-2 pb-4 border-b border-[var(--border-hairline)]">
-      <Link to="/admin">
-        <Button size="sm" variant="secondary">
-          Overview
-        </Button>
-      </Link>
-      <Link to="/admin/reports">
-        <Button size="sm" variant="secondary">
-          Reports
-        </Button>
-      </Link>
-      <Link to="/admin/users">
-        <Button size="sm" variant="secondary">
-          Users
-        </Button>
-      </Link>
-      <Link to="/admin/communities">
-        <Button size="sm" variant="secondary">
-          Communities
-        </Button>
-      </Link>
+    <div className="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)]">
+      {items.map((item) => (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          end={item.end}
+          className={({ isActive }) =>
+            `px-3.5 py-1.5 rounded-lg text-[13px] font-medium transition-all ${
+              isActive
+                ? 'bg-[var(--bg-card)] text-[var(--accent)] shadow-sm border border-[var(--border-hairline)]'
+                : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+            }`
+          }
+        >
+          {item.label}
+        </NavLink>
+      ))}
     </div>
   );
 }
@@ -60,35 +63,42 @@ export function AdminDashboardPage() {
 
   return (
     <AppShell>
-      <header className="flex flex-col gap-3">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-[#7DA0FF]">
-          ADMIN TELEMETRY
-        </p>
-        <h1 className="font-headline text-headline-md text-white">
-          Admin &amp; Moderation Dashboard
-        </h1>
+      <PageHero
+        eyebrow="ADMIN TELEMETRY"
+        icon={<ShieldAlert className="w-3.5 h-3.5" />}
+        title="Admin & Moderation Dashboard"
+        description="Monitor safety reports, user standing, and community circles across oneUPONzero."
+      >
         <AdminNav />
-      </header>
+      </PageHero>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card className="p-5 flex flex-col gap-2">
-          <Flag className="w-5 h-5 text-[#7DA0FF]" />
-          <p className="font-display text-headline-md text-white tabular-nums">
+          <span className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] flex items-center justify-center">
+            <Flag className="w-4 h-4" />
+          </span>
+          <p className="font-display text-[28px] font-semibold text-[var(--ink-primary)] tabular-nums mt-1">
             {pendingReports.length}
           </p>
-          <p className="font-mono text-[11px] text-[#9AAAC2]">Open reports</p>
+          <p className="font-mono text-[11px] text-[var(--ink-muted)]">Open reports</p>
         </Card>
         <Card className="p-5 flex flex-col gap-2">
-          <ShieldAlert className="w-5 h-5 text-[#65C9FF]" />
-          <p className="font-display text-headline-md text-white tabular-nums">{users.length}</p>
-          <p className="font-mono text-[11px] text-[#9AAAC2]">Registered profiles</p>
+          <span className="w-9 h-9 rounded-xl bg-sky-500/12 border border-sky-500/25 text-sky-500 flex items-center justify-center">
+            <ShieldAlert className="w-4 h-4" />
+          </span>
+          <p className="font-display text-[28px] font-semibold text-[var(--ink-primary)] tabular-nums mt-1">
+            {users.length}
+          </p>
+          <p className="font-mono text-[11px] text-[var(--ink-muted)]">Registered profiles</p>
         </Card>
         <Card className="p-5 flex flex-col gap-2">
-          <Users className="w-5 h-5 text-[#2FC941]" />
-          <p className="font-display text-headline-md text-white tabular-nums">
+          <span className="w-9 h-9 rounded-xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-500 flex items-center justify-center">
+            <Users className="w-4 h-4" />
+          </span>
+          <p className="font-display text-[28px] font-semibold text-[var(--ink-primary)] tabular-nums mt-1">
             {communities.length}
           </p>
-          <p className="font-mono text-[11px] text-[#9AAAC2]">Active communities</p>
+          <p className="font-mono text-[11px] text-[var(--ink-muted)]">Active communities</p>
         </Card>
       </div>
     </AppShell>
@@ -124,20 +134,18 @@ export function AdminReportsPage() {
 
   return (
     <AppShell>
-      <header className="flex flex-col gap-3">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">
-          MODERATION QUEUE
-        </p>
-        <h1 className="font-headline text-headline-md text-[var(--ink-primary)]">
-          Moderation Reports
-        </h1>
+      <PageHero
+        eyebrow="MODERATION QUEUE"
+        icon={<Flag className="w-3.5 h-3.5" />}
+        title="Moderation Reports"
+      >
         <AdminNav />
-      </header>
+      </PageHero>
 
       {isLoading ? (
-        <Card className="p-6 text-body-md text-[var(--ink-muted)]">Loading reports...</Card>
+        <Card className="p-6 text-[14px] text-[var(--ink-muted)]">Loading reports...</Card>
       ) : reports.length === 0 ? (
-        <Card className="p-6 text-body-md text-[var(--ink-muted)]">No reports submitted.</Card>
+        <Card className="p-6 text-[14px] text-[var(--ink-muted)]">No reports submitted.</Card>
       ) : (
         <div className="flex flex-col gap-3">
           {reports.map((rep) => (
@@ -151,7 +159,7 @@ export function AdminReportsPage() {
                   {rep.status}
                 </Badge>
               </div>
-              <p className="font-body text-body-md text-[var(--ink-primary)]">{rep.reason}</p>
+              <p className="text-[14px] text-[var(--ink-primary)]">{rep.reason}</p>
               <p className="font-mono text-[11px] text-[var(--ink-muted)]">
                 Reported by @{rep.reporter?.username ?? 'member'}
               </p>
@@ -211,24 +219,22 @@ export function AdminUsersPage() {
 
   return (
     <AppShell>
-      <header className="flex flex-col gap-3">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">
-          USER REGISTRY
-        </p>
-        <h1 className="font-headline text-headline-md text-[var(--ink-primary)]">
-          User Moderation
-        </h1>
+      <PageHero
+        eyebrow="USER REGISTRY"
+        icon={<Users className="w-3.5 h-3.5" />}
+        title="User Moderation"
+      >
         <AdminNav />
-      </header>
+      </PageHero>
 
       {isLoading ? (
-        <Card className="p-6 text-body-md text-[var(--ink-muted)]">Loading users...</Card>
+        <Card className="p-6 text-[14px] text-[var(--ink-muted)]">Loading users...</Card>
       ) : (
         <div className="flex flex-col gap-3">
           {users.map((u) => (
             <Card key={u.id} className="p-4 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="font-label text-label-lg text-[var(--ink-primary)]">
+                <p className="text-[14.5px] font-semibold text-[var(--ink-primary)]">
                   {u.full_name}{' '}
                   <span className="font-mono text-[12px] text-[var(--ink-muted)]">
                     @{u.username}
@@ -316,29 +322,27 @@ export function AdminCommunitiesPage() {
 
   return (
     <AppShell>
-      <header className="flex flex-col gap-3">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">
-          COMMUNITY REGISTRY
-        </p>
-        <h1 className="font-headline text-headline-md text-[var(--ink-primary)]">
-          Manage Communities
-        </h1>
+      <PageHero
+        eyebrow="COMMUNITY REGISTRY"
+        icon={<Users className="w-3.5 h-3.5" />}
+        title="Manage Communities"
+      >
         <AdminNav />
-      </header>
+      </PageHero>
 
       <Card className="p-6 flex flex-col gap-4">
-        <h2 className="font-title text-title-md text-[var(--ink-primary)]">
+        <h2 className="font-display text-[17px] font-semibold text-[var(--ink-primary)]">
           Create community (Admin only)
         </h2>
         <form onSubmit={handleSubmit(onCreate)} className="flex flex-col gap-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <input type="text" {...register('name')} placeholder="Community name" className={inputCls} />
-              {errors.name && <span className="text-body-sm text-[#FF5F54]">{errors.name.message}</span>}
+              {errors.name && <span className="text-[12px] text-red-500">{errors.name.message}</span>}
             </div>
             <div>
               <input type="text" {...register('slug')} placeholder="slug-name" className={inputCls} />
-              {errors.slug && <span className="text-body-sm text-[#FF5F54]">{errors.slug.message}</span>}
+              {errors.slug && <span className="text-[12px] text-red-500">{errors.slug.message}</span>}
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -385,7 +389,9 @@ export function AdminCommunitiesPage() {
         {communities.map((c) => (
           <Card key={c.id} className="p-4 flex items-center justify-between gap-3">
             <div>
-              <p className="font-title text-title-md text-[var(--ink-primary)]">{c.name}</p>
+              <p className="font-display text-[15.5px] font-semibold text-[var(--ink-primary)]">
+                {c.name}
+              </p>
               <p className="font-mono text-[11px] text-[var(--ink-muted)]">
                 {c.category} • {c.member_count} members
               </p>

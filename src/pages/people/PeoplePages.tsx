@@ -6,6 +6,7 @@ import {
   Flag,
   MapPin,
   MessageSquareText,
+  Sparkles,
   UserCheck,
   UserMinus,
   UserPlus,
@@ -39,6 +40,7 @@ import {
   EmptyState,
   FilterChip,
   Modal,
+  PageHero,
   SegmentedTabs,
   UserAvatar,
 } from '../../components/ui/primitives';
@@ -170,7 +172,9 @@ export function PeoplePage() {
 
   const sidebarExtras = (
     <Card className="p-4 flex flex-col gap-3">
-      <h2 className="text-[13px] font-semibold text-[var(--ink-primary)]">Filter by language</h2>
+      <h2 className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--accent)]">
+        Filter by language
+      </h2>
       <div className="flex flex-wrap gap-1.5">
         {(['All', 'English', 'Odia', 'Hindi'] as const).map((lang) => (
           <FilterChip
@@ -186,34 +190,42 @@ export function PeoplePage() {
 
   return (
     <AppShell rightSidebarExtras={sidebarExtras}>
-      <header className="flex flex-col gap-4 pb-5 border-b border-[var(--border-hairline)]">
-        <div>
-          <h1 className="font-headline text-[24px] sm:text-[28px] font-semibold text-[var(--ink-primary)]">
-            Discover people
-          </h1>
-          <p className="text-[14px] text-[var(--ink-muted)] mt-0.5">
-            Symmetric matching across shared interests (60%), talk topics (25%), languages (10%), and
-            location (5%).
-          </p>
-        </div>
+      <PageHero
+        eyebrow="PEER SYMMETRY"
+        icon={<UserSearch className="w-3.5 h-3.5" />}
+        title="Discover people"
+        description="Transparent matching across shared interests (60%), talk topics (25%), languages (10%), and region (5%)."
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <SegmentedTabs
+            ariaLabel="People sections"
+            value={tab}
+            onChange={selectTab}
+            tabs={[
+              { id: 'discover', label: 'Recommended' },
+              { id: 'requests', label: `Requests (${incomingRequests.length})` },
+              { id: 'connected', label: `Connections (${acceptedConnections.length})` },
+            ]}
+          />
 
-        <SegmentedTabs
-          ariaLabel="People sections"
-          value={tab}
-          onChange={selectTab}
-          tabs={[
-            { id: 'discover', label: 'Recommended' },
-            { id: 'requests', label: `Requests (${incomingRequests.length})` },
-            { id: 'connected', label: `Connections (${acceptedConnections.length})` },
-          ]}
-        />
+          <div className="flex md:hidden flex-wrap gap-1.5">
+            {(['All', 'English', 'Odia', 'Hindi'] as const).map((lang) => (
+              <FilterChip
+                key={lang}
+                label={lang}
+                selected={langFilter === lang}
+                onClick={() => setLangFilter(lang)}
+              />
+            ))}
+          </div>
+        </div>
 
         {actionError && (
           <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-4 py-2.5 text-[13px] text-red-500">
             {actionError}
           </div>
         )}
-      </header>
+      </PageHero>
 
       {tab === 'discover' && (
         <>
@@ -235,7 +247,8 @@ export function PeoplePage() {
                 return (
                   <Card
                     key={person.id}
-                    className="p-5 flex flex-col justify-between gap-4 hover:border-[var(--border-strong)] transition-colors"
+                    interactive
+                    className="p-5 flex flex-col justify-between gap-4"
                   >
                     <div className="flex flex-col gap-3.5">
                       <div className="flex items-start justify-between gap-3">
@@ -245,7 +258,7 @@ export function PeoplePage() {
                         >
                           <UserAvatar src={person.avatar_url} name={person.full_name} size="lg" />
                           <div className="min-w-0">
-                            <h2 className="text-[15.5px] font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent)] truncate transition-colors">
+                            <h2 className="font-display text-[16px] font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent)] truncate transition-colors">
                               {person.full_name}
                             </h2>
                             <p className="font-mono text-[11px] text-[var(--ink-muted)] truncate">
@@ -258,10 +271,10 @@ export function PeoplePage() {
                         </Badge>
                       </div>
 
-                      {/* Visual Compatibility Meter */}
+                      {/* Prismatic Compatibility Meter */}
                       <div className="w-full h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
+                          className="h-full rounded-full bg-gradient-to-r from-[#38BDF8] via-[#3B82F6] to-[#A855F7] transition-all duration-500"
                           style={{ width: `${Math.max(6, person.match_percentage)}%` }}
                         />
                       </div>
@@ -278,11 +291,11 @@ export function PeoplePage() {
                       )}
 
                       {person.conversation_topics && (
-                        <div className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] p-3">
+                        <div className="rounded-xl bg-[var(--bg-elevated)]/80 border border-[var(--border-hairline)] p-3">
                           <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] mb-1">
                             Talks for hours about
                           </p>
-                          <p className="text-[13px] text-[var(--ink-secondary)] line-clamp-2">
+                          <p className="text-[13px] text-[var(--ink-secondary)] line-clamp-2 leading-relaxed">
                             {person.conversation_topics}
                           </p>
                         </div>
@@ -610,28 +623,37 @@ export function ProfilePage() {
         <Card className="p-6 text-[14px] text-[var(--ink-muted)]">Profile not found.</Card>
       ) : (
         <div className="flex flex-col gap-5">
-          {/* Profile Banner Card */}
+          {/* Prismatic Cover Profile Card */}
           <Card className="overflow-hidden">
-            <div className="h-24 bg-gradient-to-r from-[var(--accent-soft)] via-[var(--bg-elevated)] to-[var(--accent-soft)] border-b border-[var(--border-hairline)]" />
+            <div className="relative h-28 bg-gradient-to-r from-[#38BDF8]/30 via-[#3B82F6]/25 to-[#A855F7]/30 border-b border-[var(--border-hairline)] overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-40"
+                style={{
+                  backgroundImage:
+                    'radial-gradient(circle at 20% 30%, rgba(56,189,248,0.45), transparent 55%), radial-gradient(circle at 80% 40%, rgba(168,85,247,0.4), transparent 50%)',
+                }}
+              />
+            </div>
 
-            <div className="p-6 -mt-12 flex flex-col gap-5">
+            <div className="p-6 -mt-12 flex flex-col gap-5 relative">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="flex flex-wrap items-end gap-4">
                   <UserAvatar
                     src={viewedProfile.avatar_url}
                     name={viewedProfile.full_name}
                     size="xl"
-                    className="ring-4 ring-[var(--bg-card)]"
+                    className="ring-4 ring-[var(--bg-card)] shadow-lg"
                   />
                   <div className="pb-1">
-                    <h1 className="font-headline text-[24px] font-semibold text-[var(--ink-primary)]">
+                    <h1 className="font-display text-[25px] font-semibold text-[var(--ink-primary)]">
                       {viewedProfile.full_name}
                     </h1>
                     <p className="font-mono text-[12px] text-[var(--ink-muted)] flex flex-wrap items-center gap-2">
                       <span>@{viewedProfile.username}</span>
                       {(viewedProfile.city || viewedProfile.state || viewedProfile.country) && (
                         <span className="inline-flex items-center gap-1">
-                          <MapPin className="w-3 h-3" />
+                          <MapPin className="w-3 h-3 text-[var(--accent)]" />
                           {[viewedProfile.city, viewedProfile.state, viewedProfile.country]
                             .filter(Boolean)
                             .join(', ')}
@@ -770,7 +792,7 @@ export function ProfilePage() {
             <Card className="p-6 flex flex-col gap-5">
               {viewedProfile.bio && (
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)] mb-1">
+                  <p className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--ink-muted)] mb-1">
                     About
                   </p>
                   <p className="text-[14.5px] leading-relaxed text-[var(--ink-secondary)] max-w-[68ch]">
@@ -780,11 +802,12 @@ export function ProfilePage() {
               )}
 
               {viewedProfile.conversation_topics && (
-                <div className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] p-4">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] mb-1">
-                    What I can talk about for hours
+                <div className="rounded-2xl bg-gradient-to-br from-[#38BDF8]/8 via-[var(--bg-elevated)] to-[#A855F7]/8 border border-[var(--accent-border)] p-4">
+                  <p className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] mb-1.5">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>What I can talk about for hours</span>
                   </p>
-                  <p className="text-[14.5px] text-[var(--ink-primary)]">
+                  <p className="text-[14.5px] leading-relaxed text-[var(--ink-primary)]">
                     {viewedProfile.conversation_topics}
                   </p>
                 </div>
@@ -836,12 +859,12 @@ export function ProfilePage() {
               ) : (
                 joinedCommunities.map((c) => (
                   <Link key={c.id} to={`/communities/${c.id}`}>
-                    <Card className="p-4 flex flex-col gap-1.5 hover:border-[var(--border-strong)] transition-colors h-full">
+                    <Card interactive className="p-4 flex flex-col gap-1.5 h-full">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-[15px] font-semibold text-[var(--ink-primary)]">
+                        <p className="font-display text-[15.5px] font-semibold text-[var(--ink-primary)]">
                           {c.name}
                         </p>
-                        <Badge>{c.category}</Badge>
+                        <Badge variant="primary">{c.category}</Badge>
                       </div>
                       <p className="text-[13px] text-[var(--ink-muted)] line-clamp-2">
                         {c.description}

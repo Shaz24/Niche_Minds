@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search, Upload } from 'lucide-react';
+import { Lock, LogOut, Palette, Plus, Search, Shield, Sparkles, Upload, User } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDebounce } from '../../hooks/useDebounce';
 import { PreferredLanguage } from '../../types/database';
@@ -25,6 +25,7 @@ import {
   EmptyState,
   FilterChip,
   Modal,
+  PageHero,
   SegmentedTabs,
   UserAvatar,
 } from '../../components/ui/primitives';
@@ -57,15 +58,12 @@ export function GlobalSearchPage() {
 
   return (
     <AppShell>
-      <header className="flex flex-col gap-4 pb-5 border-b border-[var(--border-hairline)]">
-        <div>
-          <h1 className="font-headline text-[24px] sm:text-[28px] font-semibold text-[var(--ink-primary)]">
-            Search oneUPONzero
-          </h1>
-          <p className="text-[14px] text-[var(--ink-muted)] mt-0.5">
-            Find people, circles, discussions, and topics across the network.
-          </p>
-        </div>
+      <PageHero
+        eyebrow="GLOBAL INDEX"
+        icon={<Search className="w-3.5 h-3.5" />}
+        title="Search oneUPONzero"
+        description="Find people, circles, discussions, and topics across the network."
+      >
         <label className="relative flex items-center">
           <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3.5 pointer-events-none" />
           <input
@@ -89,7 +87,7 @@ export function GlobalSearchPage() {
             { id: 'interests', label: 'Topics' },
           ]}
         />
-      </header>
+      </PageHero>
 
       {!debouncedQuery.trim() ? (
         <EmptyState
@@ -114,14 +112,16 @@ export function GlobalSearchPage() {
               </h2>
               {data!.communities.map((c) => (
                 <Link key={c.id} to={`/communities/${c.id}`}>
-                  <Card className="p-4 flex items-center justify-between gap-4 hover:border-[var(--border-strong)] transition-colors">
+                  <Card interactive className="p-4 flex items-center justify-between gap-4">
                     <div>
-                      <p className="text-[15px] font-semibold text-[var(--ink-primary)]">{c.name}</p>
+                      <p className="font-display text-[15.5px] font-semibold text-[var(--ink-primary)]">
+                        {c.name}
+                      </p>
                       <p className="font-mono text-[11px] text-[var(--ink-muted)]">
                         {c.member_count} members • {c.languages}
                       </p>
                     </div>
-                    <Badge>{c.category}</Badge>
+                    <Badge variant="primary">{c.category}</Badge>
                   </Card>
                 </Link>
               ))}
@@ -135,7 +135,7 @@ export function GlobalSearchPage() {
               </h2>
               {data!.people.map((p) => (
                 <Link key={p.id} to={`/profile/${p.username}`}>
-                  <Card className="p-4 flex items-center gap-3 hover:border-[var(--border-strong)] transition-colors">
+                  <Card interactive className="p-4 flex items-center gap-3">
                     <UserAvatar src={p.avatar_url} name={p.full_name} />
                     <div>
                       <p className="text-[14.5px] font-semibold text-[var(--ink-primary)]">
@@ -293,26 +293,47 @@ export function SettingsPage() {
 
   return (
     <AppShell>
-      <header className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[var(--border-hairline)]">
-        <div>
-          <h1 className="font-headline text-[24px] sm:text-[28px] font-semibold text-[var(--ink-primary)]">
-            Settings &amp; preferences
-          </h1>
-          <p className="text-[14px] text-[var(--ink-muted)] mt-0.5">
-            Manage your profile, interests, privacy, blocked users, and account security.
-          </p>
+      <PageHero
+        eyebrow="WORKSPACE PREFERENCES"
+        icon={<User className="w-3.5 h-3.5" />}
+        title="Settings & preferences"
+        description="Customize appearance, edit your public curiosity profile, manage topics, and configure privacy."
+        actions={
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={async () => {
+              await signOut();
+              navigate('/');
+            }}
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Log out</span>
+          </Button>
+        }
+      >
+        <div className="flex flex-wrap gap-2 text-[12px]">
+          {[
+            { href: '#appearance', label: 'Appearance', icon: Palette },
+            { href: '#profile', label: 'Profile', icon: User },
+            { href: '#topics', label: 'Topics', icon: Sparkles },
+            { href: '#privacy', label: 'Privacy', icon: Shield },
+            { href: '#security', label: 'Security', icon: Lock },
+          ].map((sec) => {
+            const Icon = sec.icon;
+            return (
+              <a
+                key={sec.href}
+                href={sec.href}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors"
+              >
+                <Icon className="w-3.5 h-3.5 text-[var(--accent)]" />
+                <span>{sec.label}</span>
+              </a>
+            );
+          })}
         </div>
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={async () => {
-            await signOut();
-            navigate('/');
-          }}
-        >
-          Log out
-        </Button>
-      </header>
+      </PageHero>
 
       {statusMessage && (
         <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 text-[13px] text-emerald-700 dark:text-emerald-400">
@@ -325,250 +346,273 @@ export function SettingsPage() {
         </div>
       )}
 
-      <Card className="p-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">Appearance</h2>
-          <p className="text-[13px] text-[var(--ink-muted)]">
-            Switch between Dark Mode and Light Mode across oneUPONzero.
-          </p>
-        </div>
-        <ThemeToggle />
-      </Card>
+      <div id="appearance">
+        <Card className="p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] flex items-center justify-center shrink-0">
+              <Palette className="w-5 h-5" />
+            </span>
+            <div>
+              <h2 className="font-display text-[16px] font-semibold text-[var(--ink-primary)]">
+                Appearance
+              </h2>
+              <p className="text-[13px] text-[var(--ink-muted)]">
+                Switch between Dark Mode and Light Mode across oneUPONzero.
+              </p>
+            </div>
+          </div>
+          <ThemeToggle />
+        </Card>
+      </div>
 
       <form onSubmit={handleSaveProfile} className="flex flex-col gap-5">
-        <Card className="p-6 flex flex-col gap-4">
-          <h2 className="text-[16px] font-semibold text-[var(--ink-primary)]">Profile details</h2>
+        <div id="profile">
+          <Card className="p-6 flex flex-col gap-4">
+            <h2 className="font-display text-[17px] font-semibold text-[var(--ink-primary)]">
+              Profile details
+            </h2>
 
-          <div className="flex items-center gap-4">
-            <UserAvatar src={profile?.avatar_url} name={fullName || 'Member'} size="lg" />
-            <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[13px] font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]">
-              <Upload className="w-4 h-4 text-[var(--accent)]" />
-              <span>Change avatar</span>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="sr-only"
-                onChange={handleAvatarUpload}
-              />
-            </label>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label className="flex flex-col gap-1.5">
-              <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Full name</span>
-              <input
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className={inputCls}
-              />
-            </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Username</span>
-              <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className={inputCls}
-              />
-            </label>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <label className="flex flex-col gap-1.5">
-              <span className="text-[12px] font-medium text-[var(--ink-secondary)]">City</span>
-              <input type="text" value={city} onChange={(e) => setCity(e.target.value)} className={inputCls} />
-            </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-[12px] font-medium text-[var(--ink-secondary)]">State</span>
-              <input
-                type="text"
-                value={stateName}
-                onChange={(e) => setStateName(e.target.value)}
-                className={inputCls}
-              />
-            </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Country</span>
-              <input
-                type="text"
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-                className={inputCls}
-              />
-            </label>
-          </div>
-
-          <label className="flex flex-col gap-1.5">
-            <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
-              What can you talk about for hours?
-            </span>
-            <textarea
-              rows={3}
-              value={topics}
-              onChange={(e) => setTopics(e.target.value)}
-              className={inputCls}
-            />
-          </label>
-
-          <label className="flex flex-col gap-1.5">
-            <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Bio</span>
-            <textarea
-              rows={2}
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              className={inputCls}
-            />
-          </label>
-        </Card>
-
-        <Card className="p-6 flex flex-col gap-4">
-          <h2 className="text-[16px] font-semibold text-[var(--ink-primary)]">
-            Interests &amp; languages
-          </h2>
-          <div className="flex flex-col gap-2">
-            <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Languages</span>
-            <div className="flex flex-wrap gap-2">
-              {(['English', 'Hindi', 'Odia'] as PreferredLanguage[]).map((lang) => (
-                <FilterChip
-                  key={lang}
-                  label={lang}
-                  selected={languages.includes(lang)}
-                  onClick={() =>
-                    setLanguages((prev) =>
-                      prev.includes(lang)
-                        ? prev.length > 1
-                          ? prev.filter((l) => l !== lang)
-                          : prev
-                        : [...prev, lang]
-                    )
-                  }
+            <div className="flex flex-wrap items-center gap-4 p-4 rounded-2xl bg-[var(--bg-elevated)]/70 border border-[var(--border-hairline)]">
+              <UserAvatar src={profile?.avatar_url} name={fullName || 'Member'} size="lg" />
+              <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[13px] font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors">
+                <Upload className="w-4 h-4 text-[var(--accent)]" />
+                <span>Change avatar</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="sr-only"
+                  onChange={handleAvatarUpload}
                 />
-              ))}
+              </label>
             </div>
-          </div>
 
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Full name</span>
+                <input
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className={inputCls}
+                />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Username</span>
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className={inputCls}
+                />
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[12px] font-medium text-[var(--ink-secondary)]">City</span>
+                <input type="text" value={city} onChange={(e) => setCity(e.target.value)} className={inputCls} />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[12px] font-medium text-[var(--ink-secondary)]">State</span>
+                <input
+                  type="text"
+                  value={stateName}
+                  onChange={(e) => setStateName(e.target.value)}
+                  className={inputCls}
+                />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Country</span>
+                <input
+                  type="text"
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                  className={inputCls}
+                />
+              </label>
+            </div>
+
+            <label className="flex flex-col gap-1.5">
               <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
-                Topics ({selectedInterestIds.length} selected)
+                What can you talk about for hours?
               </span>
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                onClick={() => setCustomTopicOpen(true)}
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>OpenAlex / Custom topic</span>
-              </Button>
-            </div>
-
-            <label className="relative flex items-center">
-              <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3.5 pointer-events-none" />
-              <input
-                type="search"
-                value={interestSearch}
-                onChange={(e) => setInterestSearch(e.target.value)}
-                placeholder="Filter topics (e.g. Mythology, Quantum Physics, Chess, Anime)..."
-                className="editorial-input pl-10 pr-4 py-2 text-[13.5px]"
+              <textarea
+                rows={3}
+                value={topics}
+                onChange={(e) => setTopics(e.target.value)}
+                className={inputCls}
               />
             </label>
 
-            {groupedInterests.length === 0 ? (
-              <p className="text-[13px] text-[var(--ink-muted)]">
-                No matching topics found. Try adding a topic via OpenAlex!
-              </p>
-            ) : (
-              <div className="flex flex-col gap-4 max-h-[360px] overflow-y-auto pr-1">
-                {groupedInterests.map(([category, items]) => (
-                  <div key={category} className="flex flex-col gap-2">
-                    <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--accent)]">
-                      {category}
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {items.map((item) => (
-                        <FilterChip
-                          key={item.id}
-                          label={item.name}
-                          selected={selectedInterestIds.includes(item.id)}
-                          onClick={() =>
-                            setSelectedInterestIds((prev) =>
-                              prev.includes(item.id)
-                                ? prev.filter((id) => id !== item.id)
-                                : [...prev, item.id]
-                            )
-                          }
-                        />
-                      ))}
-                    </div>
-                  </div>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Bio</span>
+              <textarea
+                rows={2}
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                className={inputCls}
+              />
+            </label>
+          </Card>
+        </div>
+
+        <div id="topics">
+          <Card className="p-6 flex flex-col gap-4">
+            <h2 className="font-display text-[17px] font-semibold text-[var(--ink-primary)]">
+              Interests &amp; languages
+            </h2>
+            <div className="flex flex-col gap-2">
+              <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Languages</span>
+              <div className="flex flex-wrap gap-2">
+                {(['English', 'Hindi', 'Odia'] as PreferredLanguage[]).map((lang) => (
+                  <FilterChip
+                    key={lang}
+                    label={lang}
+                    selected={languages.includes(lang)}
+                    onClick={() =>
+                      setLanguages((prev) =>
+                        prev.includes(lang)
+                          ? prev.length > 1
+                            ? prev.filter((l) => l !== lang)
+                            : prev
+                          : [...prev, lang]
+                      )
+                    }
+                  />
                 ))}
               </div>
-            )}
-          </div>
-        </Card>
+            </div>
 
-        <Card className="p-6 flex flex-col gap-4">
-          <h2 className="text-[16px] font-semibold text-[var(--ink-primary)]">
-            Privacy &amp; notifications
-          </h2>
-          <label className="flex items-center justify-between gap-4 cursor-pointer">
-            <div>
-              <p className="text-[14px] font-medium text-[var(--ink-primary)]">
-                Discoverable by shared interests
-              </p>
-              <p className="text-[13px] text-[var(--ink-muted)]">
-                Allow matched peers to see your profile in Discover People.
-              </p>
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
+                  Topics ({selectedInterestIds.length} selected)
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setCustomTopicOpen(true)}
+                >
+                  <Plus className="w-3.5 h-3.5 text-[var(--accent)]" />
+                  <span>OpenAlex / Custom topic</span>
+                </Button>
+              </div>
+
+              <label className="relative flex items-center">
+                <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3.5 pointer-events-none" />
+                <input
+                  type="search"
+                  value={interestSearch}
+                  onChange={(e) => setInterestSearch(e.target.value)}
+                  placeholder="Filter topics (e.g. Mythology, Quantum Physics, Chess, Anime)..."
+                  className="editorial-input pl-10 pr-4 py-2 text-[13.5px]"
+                />
+              </label>
+
+              {groupedInterests.length === 0 ? (
+                <p className="text-[13px] text-[var(--ink-muted)]">
+                  No matching topics found. Try adding a topic via OpenAlex!
+                </p>
+              ) : (
+                <div className="rounded-2xl bg-[var(--bg-elevated)]/55 border border-[var(--border-hairline)] p-4 flex flex-col gap-4 max-h-[360px] overflow-y-auto">
+                  {groupedInterests.map(([category, items]) => (
+                    <div key={category} className="flex flex-col gap-2">
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--accent)]">
+                        {category}
+                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        {items.map((item) => (
+                          <FilterChip
+                            key={item.id}
+                            label={item.name}
+                            selected={selectedInterestIds.includes(item.id)}
+                            onClick={() =>
+                              setSelectedInterestIds((prev) =>
+                                prev.includes(item.id)
+                                  ? prev.filter((id) => id !== item.id)
+                                  : [...prev, item.id]
+                              )
+                            }
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-            <input
-              type="checkbox"
-              checked={isDiscoverable}
-              onChange={(e) => setIsDiscoverable(e.target.checked)}
-              className="rounded border-[var(--border-strong)] text-[var(--accent)]"
-            />
-          </label>
-          <label className="flex items-center justify-between gap-4 cursor-pointer">
-            <div>
-              <p className="text-[14px] font-medium text-[var(--ink-primary)]">Email digest</p>
-              <p className="text-[13px] text-[var(--ink-muted)]">
-                Receive a calm daily summary of replies.
-              </p>
+          </Card>
+        </div>
+
+        <div id="privacy">
+          <Card className="p-6 flex flex-col gap-4">
+            <h2 className="font-display text-[17px] font-semibold text-[var(--ink-primary)]">
+              Privacy &amp; notifications
+            </h2>
+            <label className="flex items-center justify-between gap-4 cursor-pointer p-3 rounded-xl bg-[var(--bg-elevated)]/60 border border-[var(--border-hairline)]">
+              <div>
+                <p className="text-[14px] font-medium text-[var(--ink-primary)]">
+                  Discoverable by shared interests
+                </p>
+                <p className="text-[13px] text-[var(--ink-muted)]">
+                  Allow matched peers to see your profile in Discover People.
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={isDiscoverable}
+                onChange={(e) => setIsDiscoverable(e.target.checked)}
+                className="w-4 h-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+              />
+            </label>
+            <label className="flex items-center justify-between gap-4 cursor-pointer p-3 rounded-xl bg-[var(--bg-elevated)]/60 border border-[var(--border-hairline)]">
+              <div>
+                <p className="text-[14px] font-medium text-[var(--ink-primary)]">Email digest</p>
+                <p className="text-[13px] text-[var(--ink-muted)]">
+                  Receive a calm daily summary of replies.
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={emailDigest}
+                onChange={(e) => setEmailDigest(e.target.checked)}
+                className="w-4 h-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+              />
+            </label>
+            <div className="flex justify-end pt-2">
+              <Button type="submit">Save all changes</Button>
             </div>
-            <input
-              type="checkbox"
-              checked={emailDigest}
-              onChange={(e) => setEmailDigest(e.target.checked)}
-              className="rounded border-[var(--border-strong)] text-[var(--accent)]"
-            />
-          </label>
-          <div className="flex justify-end pt-2">
-            <Button type="submit">Save all changes</Button>
-          </div>
-        </Card>
+          </Card>
+        </div>
       </form>
 
-      <Card className="p-6 flex flex-col gap-4">
-        <h2 className="text-[16px] font-semibold text-[var(--ink-primary)]">Change password</h2>
-        <form onSubmit={handlePasswordChange} className="flex flex-wrap gap-3">
-          <input
-            type="password"
-            minLength={8}
-            required
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="New password (min 8 chars)"
-            className="editorial-input flex-1 min-w-[220px] px-3.5 py-2 text-[14px]"
-          />
-          <Button type="submit" variant="secondary" size="sm">
-            Update password
-          </Button>
-        </form>
-      </Card>
+      <div id="security">
+        <Card className="p-6 flex flex-col gap-4">
+          <h2 className="font-display text-[17px] font-semibold text-[var(--ink-primary)]">
+            Change password
+          </h2>
+          <form onSubmit={handlePasswordChange} className="flex flex-wrap gap-3">
+            <input
+              type="password"
+              minLength={8}
+              required
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="New password (min 8 chars)"
+              className="editorial-input flex-1 min-w-[220px] px-3.5 py-2 text-[14px]"
+            />
+            <Button type="submit" variant="secondary" size="sm">
+              Update password
+            </Button>
+          </form>
+        </Card>
+      </div>
 
       <Card className="p-6 flex flex-col gap-4">
-        <h2 className="text-[16px] font-semibold text-[var(--ink-primary)]">Blocked users</h2>
+        <h2 className="font-display text-[17px] font-semibold text-[var(--ink-primary)]">
+          Blocked users
+        </h2>
         {blockedList.length === 0 ? (
           <p className="text-[14px] text-[var(--ink-muted)]">No blocked users.</p>
         ) : (
@@ -606,7 +650,9 @@ export function SettingsPage() {
 
       <Card className="p-6 border-red-500/30 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-[16px] font-semibold text-red-500">Account deletion request</h2>
+          <h2 className="font-display text-[17px] font-semibold text-red-500">
+            Account deletion request
+          </h2>
           <p className="text-[13px] text-[var(--ink-muted)]">
             Request account deactivation and deletion review.
           </p>

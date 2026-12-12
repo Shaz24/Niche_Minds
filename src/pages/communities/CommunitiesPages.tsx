@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MessageSquarePlus, Search, Users } from 'lucide-react';
+import { ArrowLeft, Compass, MessageSquarePlus, Search, ShieldCheck, Users } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { AppShell } from '../../components/layout/AppShell';
 import { PublicLayout } from '../../components/layout/PublicLayout';
@@ -21,23 +21,24 @@ import {
   EmptyState,
   FilterChip,
   Modal,
+  PageHero,
   UserAvatar,
 } from '../../components/ui/primitives';
 
 const CATEGORY_GRADIENTS: Record<string, string> = {
-  Space: 'from-indigo-600/35 via-sky-500/20 to-slate-900/40',
-  Psychology: 'from-rose-500/30 via-purple-500/20 to-slate-900/30',
-  Technology: 'from-blue-600/30 via-cyan-500/20 to-slate-900/35',
-  History: 'from-amber-600/30 via-orange-500/20 to-slate-900/35',
-  Philosophy: 'from-violet-600/30 via-indigo-500/20 to-slate-900/35',
-  Fitness: 'from-emerald-600/30 via-teal-500/20 to-slate-900/35',
-  'Artificial Intelligence': 'from-indigo-600/35 via-fuchsia-500/20 to-slate-900/35',
-  Gaming: 'from-purple-600/35 via-pink-500/20 to-slate-900/35',
-  Mythology: 'from-amber-500/35 via-violet-600/25 to-slate-900/35',
-  Literature: 'from-teal-600/30 via-indigo-500/20 to-slate-900/35',
-  Science: 'from-cyan-600/30 via-blue-600/20 to-slate-900/35',
-  Movies: 'from-fuchsia-600/30 via-rose-500/20 to-slate-900/35',
-  Economics: 'from-emerald-600/30 via-sky-500/20 to-slate-900/35',
+  Space: 'from-sky-500/35 via-indigo-600/25 to-violet-600/30',
+  Psychology: 'from-rose-500/30 via-fuchsia-500/20 to-indigo-600/25',
+  Technology: 'from-cyan-500/35 via-blue-600/25 to-indigo-700/30',
+  History: 'from-amber-500/30 via-orange-500/20 to-rose-600/25',
+  Philosophy: 'from-violet-500/35 via-indigo-500/25 to-sky-500/25',
+  Fitness: 'from-emerald-500/30 via-teal-500/20 to-sky-500/25',
+  'Artificial Intelligence': 'from-cyan-500/35 via-blue-500/25 to-purple-600/30',
+  Gaming: 'from-purple-500/35 via-pink-500/20 to-blue-600/25',
+  Mythology: 'from-amber-500/35 via-violet-500/25 to-indigo-600/30',
+  Literature: 'from-teal-500/30 via-sky-500/20 to-indigo-500/25',
+  Science: 'from-cyan-500/35 via-sky-500/25 to-blue-600/30',
+  Movies: 'from-fuchsia-500/30 via-rose-500/20 to-amber-500/25',
+  Economics: 'from-emerald-500/30 via-sky-500/20 to-blue-600/25',
 };
 
 function CommunityBanner({
@@ -60,12 +61,21 @@ function CommunityBanner({
       />
     );
   }
-  const gradient = CATEGORY_GRADIENTS[category] ?? 'from-indigo-500/30 via-sky-500/15 to-slate-900/30';
+  const gradient =
+    CATEGORY_GRADIENTS[category] ?? 'from-sky-500/30 via-blue-600/20 to-violet-600/25';
   return (
     <div
-      className={`w-full ${heightClass} bg-gradient-to-br ${gradient} border-b border-[var(--border-hairline)] px-5 flex items-end pb-3 relative overflow-hidden`}
+      className={`w-full ${heightClass} bg-gradient-to-br ${gradient} border-b border-[var(--border-hairline)] px-5 flex items-end justify-between pb-3 relative overflow-hidden`}
     >
-      <span className="font-mono text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[var(--bg-card)]/85 backdrop-blur-sm border border-[var(--border-hairline)] text-[var(--ink-primary)]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-25"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 80% 25%, rgba(255,255,255,0.28), transparent 45%)',
+        }}
+      />
+      <span className="relative font-mono text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[var(--bg-card)]/90 backdrop-blur-sm border border-[var(--border-hairline)] text-[var(--ink-primary)]">
         {category}
       </span>
     </div>
@@ -113,16 +123,17 @@ export function CommunitiesExplorePage() {
 
   const content = (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-4 pb-5 border-b border-[var(--border-hairline)]">
-        <div>
-          <h1 className="font-headline text-[24px] sm:text-[28px] font-semibold text-[var(--ink-primary)]">
-            Explore communities
-          </h1>
-          <p className="text-[14px] text-[var(--ink-muted)] mt-0.5">
-            Quiet, focused circles organized around shared curiosity.
-          </p>
-        </div>
-
+      <PageHero
+        eyebrow="INTEREST CIRCLES"
+        icon={<Compass className="w-3.5 h-3.5" />}
+        title="Explore communities"
+        description="Quiet, topic-driven circles across Space, Mythology, AI, Philosophy, Literature, and more."
+        actions={
+          <Badge variant="primary" className="px-3 py-1 tabular-nums">
+            {communities.length} active circles
+          </Badge>
+        }
+      >
         <label className="relative flex items-center">
           <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3.5 pointer-events-none" />
           <input
@@ -134,7 +145,7 @@ export function CommunitiesExplorePage() {
           />
         </label>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
           {categories.map((cat) => (
             <FilterChip
               key={cat}
@@ -144,7 +155,7 @@ export function CommunitiesExplorePage() {
             />
           ))}
         </div>
-      </header>
+      </PageHero>
 
       {isLoading ? (
         <Card className="p-6 text-[14px] text-[var(--ink-muted)]">Loading communities...</Card>
@@ -171,9 +182,10 @@ export function CommunitiesExplorePage() {
           {filtered.map((community) => (
             <Card
               key={community.id}
-              className="h-full overflow-hidden flex flex-col justify-between hover:border-[var(--border-strong)] transition-colors"
+              interactive
+              className="h-full overflow-hidden flex flex-col justify-between"
             >
-              <Link to={`/communities/${community.id}`} className="block">
+              <Link to={`/communities/${community.id}`} className="block group">
                 <CommunityBanner
                   name={community.name}
                   category={community.category}
@@ -182,23 +194,26 @@ export function CommunitiesExplorePage() {
                 />
                 <div className="p-5 flex flex-col gap-1.5">
                   <div className="flex items-start justify-between gap-2">
-                    <h2 className="text-[16px] font-semibold text-[var(--ink-primary)] hover:text-[var(--accent)]">
+                    <h2 className="font-display text-[17px] font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent)] transition-colors">
                       {community.name}
                     </h2>
-                    <Badge>{community.category}</Badge>
+                    <Badge>{community.member_count} members</Badge>
                   </div>
                   <p className="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
-                    {community.member_count} members • {community.channels.length} channels
+                    {community.channels.length} channels • {community.languages}
                   </p>
-                  <p className="text-[13.5px] text-[var(--ink-muted)] line-clamp-2 pt-1">
+                  <p className="text-[13.5px] text-[var(--ink-muted)] line-clamp-2 pt-1 leading-relaxed">
                     {community.description}
                   </p>
                 </div>
               </Link>
               <footer className="px-5 pb-4 pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between">
-                <span className="font-mono text-[11px] text-[var(--accent)]">
-                  {community.languages}
-                </span>
+                <Link
+                  to={`/communities/${community.id}`}
+                  className="text-[12.5px] font-medium text-[var(--accent)] hover:underline"
+                >
+                  Open circle →
+                </Link>
                 <Button
                   size="sm"
                   variant={community.is_member ? 'success' : 'primary'}
@@ -304,9 +319,10 @@ export function CommunityDetailsPage() {
   const sidebarExtras = community ? (
     <>
       <Card className="p-4 flex flex-col gap-2.5">
-        <h2 className="text-[13px] font-semibold text-[var(--ink-primary)]">
-          Community guidelines
-        </h2>
+        <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-widest text-[var(--accent)]">
+          <ShieldCheck className="w-3.5 h-3.5" />
+          <span>Circle guidelines</span>
+        </span>
         {community.rules.length === 0 ? (
           <p className="text-[13px] text-[var(--ink-muted)]">
             Be curious, respectful, and cite sources when making factual claims.
@@ -324,15 +340,15 @@ export function CommunityDetailsPage() {
       </Card>
 
       <Card className="p-4 flex flex-col gap-3">
-        <h2 className="text-[13px] font-semibold text-[var(--ink-primary)]">
+        <h2 className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--accent)]">
           Members ({community.member_count})
         </h2>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2.5">
           {members.slice(0, 6).map((m) => (
             <Link
               key={m.id}
               to={`/profile/${m.username}`}
-              className="flex items-center gap-2.5 text-[13px] text-[var(--ink-secondary)] hover:text-[var(--accent)]"
+              className="flex items-center gap-2.5 text-[13px] text-[var(--ink-secondary)] hover:text-[var(--accent)] transition-colors"
             >
               <UserAvatar src={m.avatar_url} name={m.full_name} size="sm" />
               <span className="font-medium truncate">{m.full_name}</span>
@@ -351,8 +367,12 @@ export function CommunityDetailsPage() {
         </Card>
       ) : (
         <>
-          <Link to="/communities" className="text-[13px] font-medium text-[var(--accent)] hover:underline">
-            ← Back to communities
+          <Link
+            to="/communities"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--accent)] hover:underline w-fit"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to communities</span>
           </Link>
 
           <Card className="overflow-hidden">
@@ -364,19 +384,21 @@ export function CommunityDetailsPage() {
             />
             <div className="p-6 flex flex-wrap items-start justify-between gap-4">
               <div className="max-w-xl flex flex-col gap-1.5">
-                <div className="flex items-center gap-2.5">
-                  <h1 className="font-headline text-[24px] font-semibold text-[var(--ink-primary)]">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="font-display text-[26px] font-semibold text-[var(--ink-primary)]">
                     {community.name}
                   </h1>
-                  <Badge>{community.category}</Badge>
+                  <Badge variant="primary">{community.category}</Badge>
                 </div>
                 <p className="font-mono text-[11px] text-[var(--accent)] tabular-nums">
                   {community.member_count} members • {community.channels.length} channels •{' '}
                   {community.languages}
                 </p>
-                <p className="text-[14px] text-[var(--ink-muted)] mt-1">{community.description}</p>
+                <p className="text-[14px] text-[var(--ink-muted)] mt-1 leading-relaxed">
+                  {community.description}
+                </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
                   variant={community.is_member ? 'success' : 'primary'}
                   disabled={joinMutation.isPending}
@@ -415,7 +437,9 @@ export function CommunityDetailsPage() {
           </section>
 
           <section className="flex flex-col gap-4">
-            <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">Discussions</h2>
+            <h2 className="font-display text-[16px] font-semibold text-[var(--ink-primary)]">
+              Discussions
+            </h2>
             {discussions.length === 0 ? (
               <EmptyState
                 icon={<MessageSquarePlus className="w-5 h-5" />}

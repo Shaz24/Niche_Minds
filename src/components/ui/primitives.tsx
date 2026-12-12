@@ -4,20 +4,20 @@ import { Check, X } from 'lucide-react';
 import { cn, getInitials } from '../../lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-xl font-label tracking-[-0.01em] transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 active:scale-[0.985] disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100',
+  'inline-flex items-center justify-center gap-2 rounded-xl font-label tracking-[-0.01em] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 active:scale-[0.985] disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100',
   {
     variants: {
       variant: {
         primary:
-          'bg-[#3B5BDB] hover:bg-[#324EC4] text-white keep-white border border-[#2B44B0]/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_3px_rgba(15,23,42,0.18)] dark:bg-[#6E92FF] dark:hover:bg-[#7FA0FF] dark:text-[#080B12] dark:border-white/20 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_1px_3px_rgba(0,0,0,0.4)] font-semibold focus-visible:ring-[#7DA0FF]',
+          'bg-gradient-to-r from-[#2563EB] to-[#3B82F6] hover:from-[#1D4ED8] hover:to-[#2563EB] text-white keep-white border border-blue-400/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_14px_rgba(37,99,235,0.22)] dark:from-[#38BDF8] dark:to-[#60A5FA] dark:hover:from-[#7DD3FC] dark:hover:to-[#93C5FD] dark:text-[#050811] dark:border-white/25 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_4px_16px_rgba(56,189,248,0.2)] font-semibold focus-visible:ring-[var(--accent)]',
         secondary:
-          'bg-[var(--bg-card)] text-[var(--ink-primary)] border border-[var(--border-strong)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[var(--bg-elevated)] hover:border-[var(--accent)]/45 focus-visible:ring-primary',
+          'bg-[var(--bg-card)] text-[var(--ink-primary)] border border-[var(--border-hairline)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] focus-visible:ring-[var(--accent)]',
         tertiary:
-          'text-[var(--accent)] hover:bg-[var(--accent-soft)] focus-visible:ring-secondary',
+          'text-[var(--accent)] hover:bg-[var(--accent-soft)] focus-visible:ring-[var(--accent)]',
         danger:
-          'bg-[#DC2626] text-white keep-white font-semibold border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_1px_3px_rgba(0,0,0,0.25)] hover:bg-[#EF4444] focus-visible:ring-error',
+          'bg-[#DC2626] text-white keep-white font-semibold border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_6px_rgba(220,38,38,0.25)] hover:bg-[#EF4444] focus-visible:ring-red-500',
         success:
-          'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/15 focus-visible:ring-success',
+          'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/15 focus-visible:ring-emerald-500',
       },
       size: {
         sm: 'px-3.5 py-1.5 text-[12px] font-medium',
@@ -58,20 +58,80 @@ export function Button({
 
 export function Card({
   className,
+  interactive = false,
   children,
 }: {
   className?: string;
+  interactive?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div
       className={cn(
-        'rounded-2xl bg-[var(--bg-card)] border border-[var(--border-hairline)] shadow-[var(--shadow-card)]',
+        'rounded-2xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--border-hairline)] shadow-[var(--shadow-card)]',
+        interactive &&
+          'transition-all duration-200 hover:border-[var(--border-strong)] hover:-translate-y-0.5',
         className
       )}
     >
       {children}
     </div>
+  );
+}
+
+export function PageHero({
+  eyebrow,
+  title,
+  description,
+  icon,
+  actions,
+  children,
+  className,
+}: {
+  eyebrow: string;
+  title: string;
+  description?: string;
+  icon?: React.ReactNode;
+  actions?: React.ReactNode;
+  children?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section
+      className={cn(
+        'relative overflow-hidden rounded-2xl bg-[var(--bg-card)] backdrop-blur-md border border-[var(--border-hairline)] shadow-[var(--shadow-card)]',
+        className
+      )}
+    >
+      <div
+        aria-hidden="true"
+        className="h-[2px] w-full bg-gradient-to-r from-[#38BDF8] via-[#3B82F6] to-[#A855F7]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-20 -right-12 w-64 h-48 rounded-full bg-gradient-to-br from-[#38BDF8]/12 to-[#A855F7]/10 blur-3xl"
+      />
+      <div className="relative p-5 sm:p-6 flex flex-col gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 flex-1 flex flex-col gap-1.5">
+            <span className="inline-flex items-center gap-1.5 w-fit font-mono text-[10.5px] uppercase tracking-widest text-[var(--accent)]">
+              {icon}
+              <span>{eyebrow}</span>
+            </span>
+            <h1 className="font-display text-[24px] sm:text-[28px] leading-tight tracking-[-0.02em] font-semibold text-[var(--ink-primary)]">
+              {title}
+            </h1>
+            {description && (
+              <p className="text-[13.5px] sm:text-[14px] text-[var(--ink-muted)] max-w-2xl leading-relaxed">
+                {description}
+              </p>
+            )}
+          </div>
+          {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
+        </div>
+        {children}
+      </div>
+    </section>
   );
 }
 
@@ -88,7 +148,7 @@ export function Badge({
     default:
       'bg-[var(--bg-elevated)] text-[var(--ink-secondary)] border border-[var(--border-hairline)]',
     primary:
-      'bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/25',
+      'bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)]',
     success:
       'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25',
     error: 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/25',
@@ -126,9 +186,9 @@ export function FilterChip({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-[12px] font-medium transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.98]',
+        'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-[12px] font-medium whitespace-nowrap transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:scale-[0.98]',
         selected
-          ? 'bg-[var(--accent-soft)] border-[var(--accent)]/45 text-[var(--accent)] font-semibold'
+          ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-semibold shadow-sm'
           : 'bg-[var(--bg-card)] border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
       )}
     >
@@ -167,7 +227,7 @@ export function SegmentedTabs<T extends string>({
             className={cn(
               'px-3.5 py-1.5 rounded-lg text-[13px] font-medium transition-all duration-150',
               active
-                ? 'bg-[var(--bg-card)] text-[var(--ink-primary)] shadow-[0_1px_2px_rgba(15,23,42,0.08)] border border-[var(--border-hairline)]'
+                ? 'bg-[var(--bg-card)] text-[var(--ink-primary)] shadow-sm border border-[var(--border-hairline)]'
                 : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)] border border-transparent'
             )}
           >
@@ -215,7 +275,7 @@ export function UserAvatar({
     <span
       aria-label={name}
       className={cn(
-        'inline-flex items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30 font-display font-semibold shrink-0',
+        'inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#38BDF8]/15 via-[#3B82F6]/15 to-[#A855F7]/20 text-[var(--accent)] border border-[var(--accent-border)] font-display font-semibold shrink-0',
         sizeClass,
         className
       )}
@@ -257,11 +317,11 @@ export function Modal({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="rounded-2xl bg-[var(--bg-card)] border border-[var(--border-strong)] text-[var(--ink-primary)] p-6 max-w-md w-[calc(100%-2rem)] shadow-[0_24px_60px_rgba(15,23,42,0.2)] dark:shadow-[0_32px_80px_rgba(0,0,0,0.75)] backdrop:bg-slate-950/60 backdrop:backdrop-blur-sm"
+      className="rounded-2xl bg-[var(--bg-card)] backdrop-blur-xl border border-[var(--border-strong)] text-[var(--ink-primary)] p-6 max-w-md w-[calc(100%-2rem)] shadow-[0_24px_60px_rgba(15,23,42,0.2)] dark:shadow-[0_32px_80px_rgba(0,0,0,0.75)] backdrop:bg-slate-950/60 backdrop:backdrop-blur-sm"
     >
       <header className="flex items-start justify-between gap-4 mb-5 pb-3.5 border-b border-[var(--border-hairline)]">
         <div className="flex flex-col gap-1">
-          <h2 className="font-headline text-[18px] font-semibold text-[var(--ink-primary)]">
+          <h2 className="font-display text-[18px] font-semibold text-[var(--ink-primary)]">
             {title}
           </h2>
           {subtitle && (
@@ -272,7 +332,7 @@ export function Modal({
           type="button"
           onClick={onClose}
           aria-label="Close dialog"
-          className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)] transition-colors duration-state-change"
+          className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)] transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
@@ -295,10 +355,10 @@ export function EmptyState({
 }) {
   return (
     <Card className="p-10 flex flex-col items-center text-center gap-3.5">
-      <div className="w-11 h-11 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/25 flex items-center justify-center text-[var(--accent)]">
+      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#38BDF8]/15 to-[#A855F7]/15 border border-[var(--accent-border)] flex items-center justify-center text-[var(--accent)]">
         {icon}
       </div>
-      <h3 className="font-headline text-[18px] font-semibold text-[var(--ink-primary)]">
+      <h3 className="font-display text-[18px] font-semibold text-[var(--ink-primary)]">
         {title}
       </h3>
       <p className="font-body text-[14px] text-[var(--ink-muted)] max-w-md">{description}</p>

@@ -94,157 +94,166 @@ export function DiscussionCard({
   };
 
   return (
-    <Card className="p-5 flex flex-col gap-3.5 hover:border-[var(--border-strong)] transition-colors">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <Link to={`/profile/${discussion.author?.username ?? ''}`}>
-            <UserAvatar
-              src={discussion.author?.avatar_url}
-              name={discussion.author?.full_name ?? 'Member'}
-              size="sm"
-            />
-          </Link>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px]">
-              <Link
-                to={`/profile/${discussion.author?.username ?? ''}`}
-                className="font-semibold text-[var(--ink-primary)] hover:text-[var(--accent)] truncate"
-              >
-                {discussion.author?.full_name ?? 'Curious Mind'}
-              </Link>
-              <span className="text-[var(--ink-muted)]">in</span>
-              <Link
-                to={`/communities/${discussion.community_id}`}
-                className="font-medium text-[var(--accent)] hover:underline truncate"
-              >
-                {discussion.community?.name ?? 'Community'}
-              </Link>
-            </div>
-            <p className="font-mono text-[11px] text-[var(--ink-muted)]">
-              {discussion.channel} • {formatRelativeTime(discussion.created_at)}
-            </p>
-          </div>
-        </div>
+    <Card interactive={!expanded} className="overflow-hidden">
+      {expanded && (
+        <div
+          aria-hidden="true"
+          className="h-[2px] w-full bg-gradient-to-r from-[#38BDF8] via-[#3B82F6] to-[#A855F7]"
+        />
+      )}
 
-        <div className="flex items-center gap-1 shrink-0">
-          {isAuthor && (
-            <>
+      <div className="p-5 sm:p-6 flex flex-col gap-3.5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <Link to={`/profile/${discussion.author?.username ?? ''}`}>
+              <UserAvatar
+                src={discussion.author?.avatar_url}
+                name={discussion.author?.full_name ?? 'Member'}
+                size="sm"
+              />
+            </Link>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px]">
+                <Link
+                  to={`/profile/${discussion.author?.username ?? ''}`}
+                  className="font-semibold text-[var(--ink-primary)] hover:text-[var(--accent)] truncate transition-colors"
+                >
+                  {discussion.author?.full_name ?? 'Curious Mind'}
+                </Link>
+                <span className="text-[var(--ink-muted)]">•</span>
+                <Link
+                  to={`/communities/${discussion.community_id}`}
+                  className="px-2 py-0.5 rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[11px] font-medium text-[var(--accent)] hover:opacity-85 truncate"
+                >
+                  {discussion.community?.name ?? 'Community'}
+                </Link>
+              </div>
+              <p className="font-mono text-[11px] text-[var(--ink-muted)] mt-0.5">
+                {discussion.channel} • {formatRelativeTime(discussion.created_at)}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            {isAuthor && (
+              <>
+                <Button
+                  variant="tertiary"
+                  size="icon"
+                  aria-label="Edit discussion"
+                  onClick={() => {
+                    setEditTitle(discussion.title);
+                    setEditContent(discussion.content);
+                    setEditOpen(true);
+                  }}
+                  className="w-8 h-8 text-[var(--ink-muted)]"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                </Button>
+                <Button
+                  variant="tertiary"
+                  size="icon"
+                  aria-label="Delete discussion"
+                  onClick={() => deleteMutation.mutate()}
+                  disabled={deleteMutation.isPending}
+                  className="w-8 h-8 text-red-500 hover:bg-red-500/10"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              </>
+            )}
+            {user && !isAuthor && (
               <Button
                 variant="tertiary"
                 size="icon"
-                aria-label="Edit discussion"
+                aria-label="Report discussion"
                 onClick={() => {
-                  setEditTitle(discussion.title);
-                  setEditContent(discussion.content);
-                  setEditOpen(true);
+                  setReportSent(false);
+                  setReportOpen(true);
                 }}
                 className="w-8 h-8 text-[var(--ink-muted)]"
               >
-                <Pencil className="w-3.5 h-3.5" />
+                <Flag className="w-3.5 h-3.5" />
               </Button>
-              <Button
-                variant="tertiary"
-                size="icon"
-                aria-label="Delete discussion"
-                onClick={() => deleteMutation.mutate()}
-                disabled={deleteMutation.isPending}
-                className="w-8 h-8 text-red-500 hover:bg-red-500/10"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </Button>
-            </>
-          )}
-          {user && !isAuthor && (
-            <Button
-              variant="tertiary"
-              size="icon"
-              aria-label="Report discussion"
-              onClick={() => {
-                setReportSent(false);
-                setReportOpen(true);
-              }}
-              className="w-8 h-8 text-[var(--ink-muted)]"
-            >
-              <Flag className="w-3.5 h-3.5" />
-            </Button>
-          )}
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        {expanded ? (
-          <h1 className="font-headline text-[22px] sm:text-[26px] leading-snug font-semibold text-[var(--ink-primary)]">
-            {discussion.title}
-          </h1>
-        ) : (
-          <Link to={`/discussions/${discussion.id}`} className="group">
-            <h3 className="text-[17px] leading-snug font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent)] transition-colors">
-              {discussion.title}
-            </h3>
-          </Link>
-        )}
-
-        <p
-          className={`text-[14.5px] leading-relaxed text-[var(--ink-secondary)] whitespace-pre-wrap break-words ${
-            expanded ? 'max-w-[68ch]' : 'line-clamp-3'
-          }`}
-        >
-          <LinkedText text={discussion.content} />
-        </p>
-
-        {discussion.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 pt-1">
-            {discussion.tags.map((tag) => (
-              <Badge key={tag}>{tag}</Badge>
-            ))}
+            )}
           </div>
-        )}
-      </div>
+        </div>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-[var(--border-hairline)]">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            disabled={!user || reactMutation.isPending}
-            onClick={() => reactMutation.mutate()}
-            aria-pressed={discussion.has_reacted}
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-mono text-[12px] border transition-colors ${
-              discussion.has_reacted
-                ? 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/35 font-semibold'
-                : 'bg-[var(--bg-elevated)] text-[var(--ink-muted)] border-[var(--border-hairline)] hover:text-[var(--ink-primary)]'
+        <div className="flex flex-col gap-2">
+          {expanded ? (
+            <h1 className="font-display text-[23px] sm:text-[27px] leading-snug font-semibold text-[var(--ink-primary)]">
+              {discussion.title}
+            </h1>
+          ) : (
+            <Link to={`/discussions/${discussion.id}`} className="group">
+              <h3 className="font-display text-[17.5px] leading-snug font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent)] transition-colors">
+                {discussion.title}
+              </h3>
+            </Link>
+          )}
+
+          <p
+            className={`text-[14.5px] leading-relaxed text-[var(--ink-secondary)] whitespace-pre-wrap break-words ${
+              expanded ? 'max-w-[68ch]' : 'line-clamp-3'
             }`}
           >
-            <Lightbulb className="w-3.5 h-3.5" />
-            <span className="tabular-nums">{discussion.reaction_count}</span>
-          </button>
+            <LinkedText text={discussion.content} />
+          </p>
 
-          <Link
-            to={`/discussions/${discussion.id}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] font-mono text-[12px] transition-colors"
-          >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span className="tabular-nums">{discussion.comment_count} replies</span>
-          </Link>
-
-          <button
-            type="button"
-            onClick={handleShare}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] font-mono text-[12px] transition-colors"
-          >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Share2 className="w-3.5 h-3.5" />}
-            <span>{copied ? 'Copied' : 'Share'}</span>
-          </button>
+          {discussion.tags.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {discussion.tags.map((tag) => (
+                <Badge key={tag}>{tag}</Badge>
+              ))}
+            </div>
+          )}
         </div>
 
-        {!expanded && (
-          <Link
-            to={`/discussions/${discussion.id}`}
-            className="text-[12.5px] font-medium text-[var(--accent)] hover:underline"
-          >
-            Read thread →
-          </Link>
-        )}
-      </footer>
+        <footer className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--border-hairline)]">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={!user || reactMutation.isPending}
+              onClick={() => reactMutation.mutate()}
+              aria-pressed={discussion.has_reacted}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-[12px] border transition-colors ${
+                discussion.has_reacted
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)] font-semibold'
+                  : 'bg-[var(--bg-elevated)] text-[var(--ink-muted)] border-[var(--border-hairline)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
+              }`}
+            >
+              <Lightbulb className="w-3.5 h-3.5" />
+              <span className="tabular-nums">{discussion.reaction_count}</span>
+            </button>
+
+            <Link
+              to={`/discussions/${discussion.id}`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] font-mono text-[12px] transition-colors"
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span className="tabular-nums">{discussion.comment_count} replies</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleShare}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)] font-mono text-[12px] transition-colors"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Share2 className="w-3.5 h-3.5" />}
+              <span>{copied ? 'Copied' : 'Share'}</span>
+            </button>
+          </div>
+
+          {!expanded && (
+            <Link
+              to={`/discussions/${discussion.id}`}
+              className="text-[12.5px] font-medium text-[var(--accent)] hover:underline"
+            >
+              Read thread →
+            </Link>
+          )}
+        </footer>
+      </div>
 
       <Modal open={editOpen} onClose={() => setEditOpen(false)} title="Edit discussion">
         <form
