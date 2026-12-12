@@ -1,5 +1,5 @@
 import { getSupabaseClient } from '../integrations/supabase/client';
-import { Interest, PreferredLanguage, Profile } from '../types/database';
+import { Community, Discussion, Interest, PreferredLanguage, Profile } from '../types/database';
 import { sanitizeUserText } from '../lib/utils';
 
 export async function getProfileById(userId: string): Promise<Profile | null> {
@@ -177,4 +177,36 @@ export async function uploadAvatar(userId: string, file: File): Promise<string> 
   const { data } = supabase.storage.from('avatars').getPublicUrl(filePath);
   await updateProfile(userId, { avatar_url: data.publicUrl });
   return data.publicUrl;
+}
+
+export async function listUserJoinedCommunities(userId: string): Promise<Community[]> {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from('community_members')
+    .select('community:communities(*)')
+    .eq('user_id', userId)
+    .order('joined_at', { ascending: false });
+
+  if (error) throw error;
+  const rows = (data ?? []) as unknown as Array<{ community: Community | null }>;
+  return rows
+    .map((row) => row.community)
+    .filter((c): c is Community => Boolean(c))
+    .map((c) => ({ ...c, is_member: true }));
+}
+
+export async function listUserDiscussions(userId: string): Promise<Discussion[]> {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from('discussions')
+    .select(
+      '*, author:profiles!discussions_author_id_fkey(id, username, full_name, avatar_url), community:communities!discussions_community_id_fkey(id, name, slug, category)'
+    )
+    .eq('author_id', userId)
+    .eq('is_removed', false)
+    .order('created_at', { ascending: false })
+    .limit(20);
+
+  if (error) throw error;
+  return ((data ?? []) as Discussion[]).map((d) => ({ ...d, has_reacted: false }));
 }

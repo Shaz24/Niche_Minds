@@ -9,76 +9,71 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
   const { user, isConfigured } = useAuth();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#070A12] text-white relative overflow-x-hidden atmos-grid-bg">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-48 left-1/2 -translate-x-1/2 w-[900px] h-[480px] rounded-full bg-[#3156C4]/22 blur-[140px]" />
-        <div className="absolute top-[35%] -right-32 w-[480px] h-[480px] rounded-full bg-[#65C9FF]/10 blur-[140px]" />
-      </div>
-
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] relative overflow-x-hidden">
       {!isConfigured && (
-        <div className="relative z-40 bg-[#0F1A38]/95 border-b border-[#7DA0FF]/40 px-gutter-md py-2 text-center font-mono text-[12px] text-[#DCE6FF]">
-          Supabase not configured — add{' '}
-          <code className="text-[#65C9FF]">VITE_SUPABASE_URL</code> &amp;{' '}
-          <code className="text-[#65C9FF]">VITE_SUPABASE_ANON_KEY</code> to{' '}
-          <code className="text-[#65C9FF]">.env</code>.
+        <div className="relative z-40 bg-[var(--accent-soft)] border-b border-[var(--accent)]/25 px-4 py-2 text-center font-mono text-[12px] text-[var(--ink-primary)]">
+          Supabase not configured — add <code className="text-[var(--accent)]">VITE_SUPABASE_URL</code> &amp;{' '}
+          <code className="text-[var(--accent)]">VITE_SUPABASE_ANON_KEY</code> to{' '}
+          <code className="text-[var(--accent)]">.env</code>.
         </div>
       )}
 
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#070A12]/80 backdrop-blur-xl">
-        <div className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-lg h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <Link
-              to="/"
-              className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full"
-            >
-              <BrandLogo size="sm" />
-              <span className="font-display font-semibold text-title-md text-white tracking-tight">
-                oneUPONzero
-              </span>
-            </Link>
-
-            <span className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 font-mono text-[11px] text-[#9AAAC2]">
-              <span className="w-2 h-2 rounded-full bg-[#2FC941] animate-pulse" />
-              <span>System active</span>
+      <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/88 backdrop-blur-xl">
+        <div className="max-w-[1200px] mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-4">
+          <Link
+            to="/"
+            className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
+          >
+            <BrandLogo size="sm" />
+            <span className="font-display font-semibold text-[17px] tracking-tight text-[var(--ink-primary)]">
+              oneUPONzero
             </span>
-          </div>
+          </Link>
 
           <nav aria-label="Primary" className="hidden md:flex items-center gap-6">
             <NavLink
               to="/communities"
               className={({ isActive }) =>
-                `font-label text-label-md transition-colors ${
-                  isActive ? 'text-[#7DA0FF]' : 'text-[#9AAAC2] hover:text-white'
+                `text-[13.5px] font-medium transition-colors ${
+                  isActive
+                    ? 'text-[var(--accent)]'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                 }`
               }
             >
               Communities
             </NavLink>
             <NavLink
-              to="/how-it-works"
-              className={({ isActive }) =>
-                `font-label text-label-md transition-colors ${
-                  isActive ? 'text-[#7DA0FF]' : 'text-[#9AAAC2] hover:text-white'
-                }`
-              }
-            >
-              How it works
-            </NavLink>
-            <NavLink
               to="/about"
               className={({ isActive }) =>
-                `font-label text-label-md transition-colors ${
-                  isActive ? 'text-[#7DA0FF]' : 'text-[#9AAAC2] hover:text-white'
+                `text-[13.5px] font-medium transition-colors ${
+                  isActive
+                    ? 'text-[var(--accent)]'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                 }`
               }
             >
               About
             </NavLink>
             <NavLink
+              to="/how-it-works"
+              className={({ isActive }) =>
+                `text-[13.5px] font-medium transition-colors ${
+                  isActive
+                    ? 'text-[var(--accent)]'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                }`
+              }
+            >
+              How it works
+            </NavLink>
+            <NavLink
               to="/help"
               className={({ isActive }) =>
-                `font-label text-label-md transition-colors ${
-                  isActive ? 'text-[#7DA0FF]' : 'text-[#9AAAC2] hover:text-white'
+                `text-[13.5px] font-medium transition-colors ${
+                  isActive
+                    ? 'text-[var(--accent)]'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                 }`
               }
             >
@@ -96,12 +91,12 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
               <>
                 <Link
                   to="/login"
-                  className="px-3 py-2 rounded-full font-label text-label-md text-[#9AAAC2] hover:text-white transition-colors"
+                  className="px-3 py-1.5 rounded-xl text-[13px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors"
                 >
                   Log in
                 </Link>
                 <Link to="/signup">
-                  <Button size="sm">Find your people</Button>
+                  <Button size="sm">Join free</Button>
                 </Link>
               </>
             )}
@@ -111,25 +106,22 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
 
       <main className="relative z-10 flex-1">{children}</main>
 
-      <footer className="relative z-10 border-t border-white/10 bg-[#05070D]">
-        <div className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-lg py-10 flex flex-wrap items-center justify-between gap-4">
-          <p className="font-mono text-[11px] text-[#9AAAC2]">
+      <footer className="relative z-10 border-t border-[var(--border-hairline)] bg-[var(--bg-card)]">
+        <div className="max-w-[1200px] mx-auto px-4 lg:px-6 py-8 flex flex-wrap items-center justify-between gap-4">
+          <p className="font-mono text-[12px] text-[var(--ink-muted)]">
             © 2026 oneUPONzero • Find your kind of curious.
           </p>
-          <div className="flex flex-wrap items-center gap-6">
-            <Link to="/about" className="font-body text-body-sm text-[#9AAAC2] hover:text-white">
+          <div className="flex flex-wrap items-center gap-6 text-[13px] text-[var(--ink-muted)]">
+            <Link to="/about" className="hover:text-[var(--ink-primary)]">
               About
             </Link>
-            <Link
-              to="/how-it-works"
-              className="font-body text-body-sm text-[#9AAAC2] hover:text-white"
-            >
+            <Link to="/how-it-works" className="hover:text-[var(--ink-primary)]">
               How it works
             </Link>
-            <Link to="/help" className="font-body text-body-sm text-[#9AAAC2] hover:text-white">
+            <Link to="/help" className="hover:text-[var(--ink-primary)]">
               Help &amp; FAQ
             </Link>
-            <Link to="/privacy" className="font-body text-body-sm text-[#9AAAC2] hover:text-white">
+            <Link to="/privacy" className="hover:text-[var(--ink-primary)]">
               Privacy &amp; Terms
             </Link>
           </div>

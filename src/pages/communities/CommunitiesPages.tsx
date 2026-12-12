@@ -24,6 +24,54 @@ import {
   UserAvatar,
 } from '../../components/ui/primitives';
 
+const CATEGORY_GRADIENTS: Record<string, string> = {
+  Space: 'from-indigo-600/35 via-sky-500/20 to-slate-900/40',
+  Psychology: 'from-rose-500/30 via-purple-500/20 to-slate-900/30',
+  Technology: 'from-blue-600/30 via-cyan-500/20 to-slate-900/35',
+  History: 'from-amber-600/30 via-orange-500/20 to-slate-900/35',
+  Philosophy: 'from-violet-600/30 via-indigo-500/20 to-slate-900/35',
+  Fitness: 'from-emerald-600/30 via-teal-500/20 to-slate-900/35',
+  'Artificial Intelligence': 'from-indigo-600/35 via-fuchsia-500/20 to-slate-900/35',
+  Gaming: 'from-purple-600/35 via-pink-500/20 to-slate-900/35',
+  Mythology: 'from-amber-500/35 via-violet-600/25 to-slate-900/35',
+  Literature: 'from-teal-600/30 via-indigo-500/20 to-slate-900/35',
+  Science: 'from-cyan-600/30 via-blue-600/20 to-slate-900/35',
+  Movies: 'from-fuchsia-600/30 via-rose-500/20 to-slate-900/35',
+  Economics: 'from-emerald-600/30 via-sky-500/20 to-slate-900/35',
+};
+
+function CommunityBanner({
+  name,
+  category,
+  coverUrl,
+  heightClass = 'h-24',
+}: {
+  name: string;
+  category: string;
+  coverUrl: string | null;
+  heightClass?: string;
+}) {
+  if (coverUrl) {
+    return (
+      <img
+        src={coverUrl}
+        alt={`${name} cover`}
+        className={`w-full ${heightClass} object-cover`}
+      />
+    );
+  }
+  const gradient = CATEGORY_GRADIENTS[category] ?? 'from-indigo-500/30 via-sky-500/15 to-slate-900/30';
+  return (
+    <div
+      className={`w-full ${heightClass} bg-gradient-to-br ${gradient} border-b border-[var(--border-hairline)] px-5 flex items-end pb-3 relative overflow-hidden`}
+    >
+      <span className="font-mono text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[var(--bg-card)]/85 backdrop-blur-sm border border-[var(--border-hairline)] text-[var(--ink-primary)]">
+        {category}
+      </span>
+    </div>
+  );
+}
+
 export function CommunitiesExplorePage() {
   const { user, isConfigured } = useAuth();
   const queryClient = useQueryClient();
@@ -64,32 +112,29 @@ export function CommunitiesExplorePage() {
   }, [communities, search, selectedCategory]);
 
   const content = (
-    <div className="flex flex-col gap-gutter-lg">
-      <header className="flex flex-col gap-gutter-md">
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-col gap-4 pb-5 border-b border-[var(--border-hairline)]">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-widest text-[#7DA0FF]">
-            COMMUNITIES DIRECTORY
-          </p>
-          <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-white">
+          <h1 className="font-headline text-[24px] sm:text-[28px] font-semibold text-[var(--ink-primary)]">
             Explore communities
           </h1>
-          <p className="font-body text-body-md text-[#9AAAC2]">
-            Quiet, focused circles organized by shared curiosity.
+          <p className="text-[14px] text-[var(--ink-muted)] mt-0.5">
+            Quiet, focused circles organized around shared curiosity.
           </p>
         </div>
 
         <label className="relative flex items-center">
-          <Search className="w-5 h-5 text-[#9AAAC2] absolute left-4 pointer-events-none" />
+          <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3.5 pointer-events-none" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter communities by topic, language, or keyword..."
-            className="w-full rounded-full bg-[#0B0F1A] border border-white/10 pl-12 pr-4 py-3 text-body-md text-white placeholder:text-[#9AAAC2]/55 focus:border-[#7DA0FF] focus:outline-none"
+            className="editorial-input pl-10 pr-4 py-2.5 text-[14px]"
           />
         </label>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
           {categories.map((cat) => (
             <FilterChip
               key={cat}
@@ -102,45 +147,58 @@ export function CommunitiesExplorePage() {
       </header>
 
       {isLoading ? (
-        <Card className="p-6 text-body-md text-[#9AAAC2]">Loading communities...</Card>
+        <Card className="p-6 text-[14px] text-[var(--ink-muted)]">Loading communities...</Card>
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={<Users className="w-5 h-5" />}
-          title="No communities found"
-          description="Try clearing your search or choosing another interest category."
+          title="No matching communities"
+          description="Try clearing your search or switching category filters."
+          action={
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setSearch('');
+                setSelectedCategory('All');
+              }}
+            >
+              Reset filters
+            </Button>
+          }
         />
       ) : (
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filtered.map((community) => (
             <Card
               key={community.id}
-              className="h-full overflow-hidden flex flex-col justify-between hover:border-[#7DA0FF]/50 transition-colors"
+              className="h-full overflow-hidden flex flex-col justify-between hover:border-[var(--border-strong)] transition-colors"
             >
               <Link to={`/communities/${community.id}`} className="block">
-                {community.cover_url && (
-                  <img
-                    src={community.cover_url}
-                    alt={`${community.name} cover`}
-                    className="w-full h-32 object-cover"
-                  />
-                )}
-                <div className="p-5 flex flex-col gap-2">
+                <CommunityBanner
+                  name={community.name}
+                  category={community.category}
+                  coverUrl={community.cover_url}
+                  heightClass="h-24"
+                />
+                <div className="p-5 flex flex-col gap-1.5">
                   <div className="flex items-start justify-between gap-2">
-                    <h2 className="font-title text-title-md text-white hover:text-[#7DA0FF]">
+                    <h2 className="text-[16px] font-semibold text-[var(--ink-primary)] hover:text-[var(--accent)]">
                       {community.name}
                     </h2>
                     <Badge>{community.category}</Badge>
                   </div>
-                  <p className="font-mono text-[11px] text-[#9AAAC2] tabular-nums">
+                  <p className="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
                     {community.member_count} members • {community.channels.length} channels
                   </p>
-                  <p className="font-body text-body-md text-[#9AAAC2] text-pretty">
+                  <p className="text-[13.5px] text-[var(--ink-muted)] line-clamp-2 pt-1">
                     {community.description}
                   </p>
                 </div>
               </Link>
-              <footer className="px-5 pb-5 pt-3 border-t border-white/10 flex items-center justify-between">
-                <span className="font-mono text-[11px] text-[#7DA0FF]">{community.languages}</span>
+              <footer className="px-5 pb-4 pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between">
+                <span className="font-mono text-[11px] text-[var(--accent)]">
+                  {community.languages}
+                </span>
                 <Button
                   size="sm"
                   variant={community.is_member ? 'success' : 'primary'}
@@ -169,7 +227,7 @@ export function CommunitiesExplorePage() {
   if (!user) {
     return (
       <PublicLayout>
-        <div className="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg py-12">{content}</div>
+        <div className="max-w-5xl mx-auto px-4 lg:px-6 py-10">{content}</div>
       </PublicLayout>
     );
   }
@@ -245,20 +303,19 @@ export function CommunityDetailsPage() {
 
   const sidebarExtras = community ? (
     <>
-      <Card className="p-5 flex flex-col gap-3">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-[#7DA0FF]">Rules</p>
-          <h2 className="font-headline text-title-md text-white">Community guidelines</h2>
-        </div>
+      <Card className="p-4 flex flex-col gap-2.5">
+        <h2 className="text-[13px] font-semibold text-[var(--ink-primary)]">
+          Community guidelines
+        </h2>
         {community.rules.length === 0 ? (
-          <p className="font-body text-body-sm text-[#9AAAC2]">
+          <p className="text-[13px] text-[var(--ink-muted)]">
             Be curious, respectful, and cite sources when making factual claims.
           </p>
         ) : (
-          <ul className="flex flex-col gap-2 font-body text-body-sm text-[#9AAAC2]">
+          <ul className="flex flex-col gap-2 text-[13px] text-[var(--ink-muted)]">
             {community.rules.map((r, i) => (
               <li key={r}>
-                <span className="font-mono text-[#7DA0FF] mr-1.5">0{i + 1}.</span>
+                <span className="font-mono text-[var(--accent)] mr-1.5">0{i + 1}.</span>
                 {r}
               </li>
             ))}
@@ -266,19 +323,19 @@ export function CommunityDetailsPage() {
         )}
       </Card>
 
-      <Card className="p-5 flex flex-col gap-3">
-        <h2 className="font-headline text-title-md text-white">
+      <Card className="p-4 flex flex-col gap-3">
+        <h2 className="text-[13px] font-semibold text-[var(--ink-primary)]">
           Members ({community.member_count})
         </h2>
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2">
           {members.slice(0, 6).map((m) => (
             <Link
               key={m.id}
               to={`/profile/${m.username}`}
-              className="flex items-center gap-2.5 hover:text-[#7DA0FF]"
+              className="flex items-center gap-2.5 text-[13px] text-[var(--ink-secondary)] hover:text-[var(--accent)]"
             >
               <UserAvatar src={m.avatar_url} name={m.full_name} size="sm" />
-              <span className="font-label text-label-md text-white truncate">{m.full_name}</span>
+              <span className="font-medium truncate">{m.full_name}</span>
             </Link>
           ))}
         </div>
@@ -289,34 +346,35 @@ export function CommunityDetailsPage() {
   return (
     <AppShell rightSidebarExtras={sidebarExtras}>
       {isLoading || !community ? (
-        <Card className="p-6 text-body-md text-[#9AAAC2]">
+        <Card className="p-6 text-[14px] text-[var(--ink-muted)]">
           {isLoading ? 'Loading community...' : 'Community not found.'}
         </Card>
       ) : (
         <>
-          <Link to="/communities" className="font-mono text-[12px] text-[#7DA0FF] hover:underline">
+          <Link to="/communities" className="text-[13px] font-medium text-[var(--accent)] hover:underline">
             ← Back to communities
           </Link>
 
           <Card className="overflow-hidden">
-            {community.cover_url && (
-              <img
-                src={community.cover_url}
-                alt={`${community.name} cover`}
-                className="w-full h-44 object-cover"
-              />
-            )}
+            <CommunityBanner
+              name={community.name}
+              category={community.category}
+              coverUrl={community.cover_url}
+              heightClass="h-36"
+            />
             <div className="p-6 flex flex-wrap items-start justify-between gap-4">
               <div className="max-w-xl flex flex-col gap-1.5">
-                <div className="flex items-center gap-2">
-                  <h1 className="font-headline text-headline-md text-white">{community.name}</h1>
+                <div className="flex items-center gap-2.5">
+                  <h1 className="font-headline text-[24px] font-semibold text-[var(--ink-primary)]">
+                    {community.name}
+                  </h1>
                   <Badge>{community.category}</Badge>
                 </div>
-                <p className="font-mono text-[11px] text-[#7DA0FF] tabular-nums">
+                <p className="font-mono text-[11px] text-[var(--accent)] tabular-nums">
                   {community.member_count} members • {community.channels.length} channels •{' '}
                   {community.languages}
                 </p>
-                <p className="font-body text-body-md text-[#9AAAC2] mt-1">{community.description}</p>
+                <p className="text-[14px] text-[var(--ink-muted)] mt-1">{community.description}</p>
               </div>
               <div className="flex items-center gap-2">
                 <Button
@@ -356,8 +414,8 @@ export function CommunityDetailsPage() {
             ))}
           </section>
 
-          <section className="flex flex-col gap-gutter-md">
-            <h2 className="font-headline text-title-lg text-white">Discussions</h2>
+          <section className="flex flex-col gap-4">
+            <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">Discussions</h2>
             {discussions.length === 0 ? (
               <EmptyState
                 icon={<MessageSquarePlus className="w-5 h-5" />}
@@ -385,7 +443,7 @@ export function CommunityDetailsPage() {
               <select
                 value={channel}
                 onChange={(e) => setChannel(e.target.value)}
-                className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-3 py-2.5 text-body-md text-white"
+                className="editorial-input px-3 py-2.5 text-[14px]"
               >
                 {community.channels.map((ch) => (
                   <option key={ch} value={ch}>
@@ -399,7 +457,7 @@ export function CommunityDetailsPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Discussion title"
-                className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2.5 text-body-md text-white"
+                className="editorial-input px-3.5 py-2.5 text-[14px]"
               />
               <textarea
                 rows={4}
@@ -407,9 +465,9 @@ export function CommunityDetailsPage() {
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder="Write your thoughts..."
-                className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-3 text-body-md text-white"
+                className="editorial-input p-3 text-[14px]"
               />
-              <div className="flex justify-end gap-3">
+              <div className="flex justify-end gap-2.5">
                 <Button variant="secondary" size="sm" onClick={() => setComposerOpen(false)}>
                   Cancel
                 </Button>

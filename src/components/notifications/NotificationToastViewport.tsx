@@ -59,24 +59,24 @@ function NotificationToastCard({
   const tone = item.tone ?? 'info';
   const accentBorder =
     tone === 'success'
-      ? 'border-[#2FC941]/45 shadow-[0_14px_34px_rgba(15,23,42,0.1)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.68),0_0_34px_rgba(47,201,65,0.2)]'
+      ? 'border-emerald-500/35 shadow-[0_14px_34px_rgba(15,23,42,0.12)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.65)]'
       : tone === 'error'
-        ? 'border-[#FF5F54]/45 shadow-[0_14px_34px_rgba(15,23,42,0.1)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.68),0_0_34px_rgba(255,95,84,0.2)]'
-        : 'border-[#7DA0FF]/50 shadow-[0_14px_34px_rgba(15,23,42,0.1)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.68),0_0_36px_rgba(49,86,196,0.32)]';
+        ? 'border-red-500/35 shadow-[0_14px_34px_rgba(15,23,42,0.12)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.65)]'
+        : 'border-[var(--border-strong)] shadow-[0_14px_34px_rgba(15,23,42,0.12)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.65)]';
 
   const progressBarColor =
     tone === 'success'
-      ? 'from-[#2FC941] via-[#65C9FF] to-[#2FC941]'
+      ? 'from-emerald-500 to-teal-400'
       : tone === 'error'
-        ? 'from-[#FF5F54] via-[#FFBE32] to-[#FF5F54]'
-        : 'from-[#398BFF] via-[#65C9FF] to-[#9AABFF]';
+        ? 'from-red-500 to-amber-500'
+        : 'from-[var(--accent)] to-sky-400';
 
   const iconStyle =
     tone === 'success'
-      ? 'bg-[#2FC941]/15 border-[#2FC941]/40 text-[#2FC941]'
+      ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
       : tone === 'error'
-        ? 'bg-[#FF5F54]/15 border-[#FF5F54]/40 text-[#FF5F54]'
-        : 'bg-[#0F1A38] border-[#7DA0FF]/40 text-[#7DA0FF]';
+        ? 'bg-red-500/12 border-red-500/30 text-red-500'
+        : 'bg-[var(--accent-soft)] border-[var(--accent)]/30 text-[var(--accent)]';
 
   const Icon =
     tone === 'success' ? CheckCircle2 : tone === 'error' ? Info : item.linkPath ? Bell : Sparkles;
@@ -88,27 +88,21 @@ function NotificationToastCard({
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
-      className={`pointer-events-auto relative overflow-hidden rounded-2xl bg-[#0D111C]/95 backdrop-blur-2xl border p-3.5 flex items-start gap-3 transition-colors ${accentBorder}`}
+      className={`pointer-events-auto relative overflow-hidden rounded-2xl bg-[var(--bg-card)]/96 backdrop-blur-2xl border p-3.5 flex items-start gap-3 transition-colors ${accentBorder}`}
     >
-      {/* Subtle top-edge ambient sheen */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"
-      />
-
       <motion.span
         initial={prefersReduced ? false : { scale: 0.6, rotate: -12, opacity: 0 }}
         animate={{ scale: 1, rotate: 0, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 460, damping: 24, delay: 0.05 }}
-        className={`relative w-9 h-9 rounded-full border flex items-center justify-center shrink-0 mt-0.5 ${iconStyle}`}
+        className={`relative w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 ${iconStyle}`}
       >
         {!prefersReduced && (
           <motion.span
             aria-hidden="true"
-            initial={{ scale: 0.9, opacity: 0.7 }}
-            animate={{ scale: 1.55, opacity: 0 }}
-            transition={{ duration: 0.75, ease: 'easeOut' }}
-            className="absolute inset-0 rounded-full border border-current"
+            initial={{ scale: 0.9, opacity: 0.65 }}
+            animate={{ scale: 1.45, opacity: 0 }}
+            transition={{ duration: 0.7, ease: 'easeOut' }}
+            className="absolute inset-0 rounded-xl border border-current"
           />
         )}
         <Icon className="w-4 h-4 relative z-10" />
@@ -116,14 +110,14 @@ function NotificationToastCard({
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-widest text-[#7DA0FF]">
+          <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--accent)]">
             {item.label}
           </span>
           <button
             type="button"
             aria-label="Dismiss notification"
             onClick={() => onDismiss(item.id)}
-            className="inline-flex items-center justify-center w-6 h-6 rounded-full text-[#9AAAC2] hover:text-white hover:bg-white/[0.08] transition-colors"
+            className="inline-flex items-center justify-center w-6 h-6 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)] transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -135,24 +129,24 @@ function NotificationToastCard({
             onClick={() => onOpen(item)}
             className="text-left w-full group mt-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
           >
-            <p className="font-label text-label-md text-white group-hover:text-[#9AABFF] transition-colors">
+            <p className="text-[13.5px] font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent)] transition-colors">
               {item.title}
             </p>
             {item.body && (
-              <p className="font-body text-body-sm text-[#9AAAC2] line-clamp-2 mt-0.5">
+              <p className="text-[12.5px] text-[var(--ink-muted)] line-clamp-2 mt-0.5">
                 {item.body}
               </p>
             )}
-            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#65C9FF] mt-1.5 group-hover:underline">
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--accent)] mt-1.5 group-hover:underline">
               <span>View details</span>
               <ArrowUpRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
           </button>
         ) : (
           <div className="mt-0.5">
-            <p className="font-label text-label-md text-white">{item.title}</p>
+            <p className="text-[13.5px] font-semibold text-[var(--ink-primary)]">{item.title}</p>
             {item.body && (
-              <p className="font-body text-body-sm text-[#9AAAC2] line-clamp-2 mt-0.5">
+              <p className="text-[12.5px] text-[var(--ink-muted)] line-clamp-2 mt-0.5">
                 {item.body}
               </p>
             )}
@@ -160,10 +154,9 @@ function NotificationToastCard({
         )}
       </div>
 
-      {/* Synchronized progress bar that pauses on hover/focus */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 inset-x-0 h-[2px] bg-white/[0.06]"
+        className="pointer-events-none absolute bottom-0 inset-x-0 h-[2px] bg-[var(--border-hairline)]"
       >
         <div
           className={`h-full origin-left bg-gradient-to-r ${progressBarColor}`}

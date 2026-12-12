@@ -4,24 +4,25 @@ import { Check, X } from 'lucide-react';
 import { cn, getInitials } from '../../lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-full font-label tracking-[-0.01em] transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 active:scale-[0.985] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100',
+  'inline-flex items-center justify-center gap-2 rounded-xl font-label tracking-[-0.01em] transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 active:scale-[0.985] disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100',
   {
     variants: {
       variant: {
         primary:
-          'bg-gradient-to-b from-[#3F66DB] to-[#2D52C4] text-white keep-white border border-[#2445A8]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(36,69,168,0.22)] hover:from-[#4A71E6] hover:to-[#355CD1] dark:from-[#7F9CF5] dark:to-[#5E7CE2] dark:text-[#070A12] dark:border-white/20 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_8px_rgba(4,7,15,0.45)] dark:hover:from-[#8CA7F8] dark:hover:to-[#6B88EA] font-semibold focus-visible:ring-secondary',
+          'bg-[#3B5BDB] hover:bg-[#324EC4] text-white keep-white border border-[#2B44B0]/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_3px_rgba(15,23,42,0.18)] dark:bg-[#6E92FF] dark:hover:bg-[#7FA0FF] dark:text-[#080B12] dark:border-white/20 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_1px_3px_rgba(0,0,0,0.4)] font-semibold focus-visible:ring-[#7DA0FF]',
         secondary:
-          'bg-white/[0.045] text-[#F4F7FF] border border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_1px_4px_rgba(4,7,15,0.28)] hover:border-white/25 hover:bg-white/[0.08] focus-visible:ring-primary',
-        tertiary: 'text-[#9AABFF] hover:text-white hover:bg-white/[0.05] focus-visible:ring-secondary',
+          'bg-[var(--bg-card)] text-[var(--ink-primary)] border border-[var(--border-strong)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[var(--bg-elevated)] hover:border-[var(--accent)]/45 focus-visible:ring-primary',
+        tertiary:
+          'text-[var(--accent)] hover:bg-[var(--accent-soft)] focus-visible:ring-secondary',
         danger:
-          'bg-[#D94E45] text-white keep-white font-semibold border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(4,7,15,0.4)] hover:bg-[#E55B52] focus-visible:ring-error',
+          'bg-[#DC2626] text-white keep-white font-semibold border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_1px_3px_rgba(0,0,0,0.25)] hover:bg-[#EF4444] focus-visible:ring-error',
         success:
-          'bg-[#2FC941]/10 border border-[#2FC941]/30 text-[#6FE386] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:bg-[#2FC941]/15 hover:border-[#2FC941]/45 focus-visible:ring-success',
+          'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/15 focus-visible:ring-success',
       },
       size: {
-        sm: 'px-4 py-1.5 text-label-md',
-        md: 'px-5 py-2.5 text-label-lg',
-        lg: 'px-6 py-3 text-label-lg',
+        sm: 'px-3.5 py-1.5 text-[12px] font-medium',
+        md: 'px-4 py-2 text-[13px] font-medium',
+        lg: 'px-5 py-2.5 text-[14px] font-semibold',
         icon: 'w-9 h-9 p-0',
       },
     },
@@ -65,7 +66,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-2xl bg-[#0D111C]/88 backdrop-blur-xl border border-white/10 shadow-[0_8px_28px_rgba(15,23,42,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_16px_40px_rgba(0,0,0,0.38)]',
+        'rounded-2xl bg-[var(--bg-card)] border border-[var(--border-hairline)] shadow-[var(--shadow-card)]',
         className
       )}
     >
@@ -75,26 +76,30 @@ export function Card({
 }
 
 export function Badge({
-  variant = 'tertiary',
-  className,
   children,
+  variant = 'default',
+  className,
 }: {
-  variant?: 'tertiary' | 'primary' | 'success' | 'error' | 'muted';
-  className?: string;
   children: React.ReactNode;
+  variant?: 'default' | 'primary' | 'success' | 'error' | 'muted';
+  className?: string;
 }) {
   const styles = {
-    tertiary: 'bg-[#0F1A38] text-[#7DA0FF] border border-[#7DA0FF]/30',
-    primary: 'bg-[#3156C4]/35 text-[#DCE6FF] border border-[#7DA0FF]/40',
-    success: 'bg-[#2FC941]/15 text-[#2FC941] border border-[#2FC941]/35',
-    error: 'bg-[#FF5F54]/15 text-[#FF5F54] border border-[#FF5F54]/35',
-    muted: 'bg-white/[0.04] text-[#9AAAC2] border border-white/10',
+    default:
+      'bg-[var(--bg-elevated)] text-[var(--ink-secondary)] border border-[var(--border-hairline)]',
+    primary:
+      'bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/25',
+    success:
+      'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25',
+    error: 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/25',
+    muted:
+      'bg-transparent text-[var(--ink-muted)] border border-[var(--border-hairline)]',
   }[variant];
 
   return (
     <span
       className={cn(
-        'px-2.5 py-0.5 rounded-full font-mono text-[11px] tracking-tight',
+        'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium',
         styles,
         className
       )}
@@ -111,8 +116,8 @@ export function FilterChip({
   icon,
 }: {
   label: string;
-  selected: boolean;
-  onClick: () => void;
+  selected?: boolean;
+  onClick?: () => void;
   icon?: React.ReactNode;
 }) {
   return (
@@ -121,15 +126,56 @@ export function FilterChip({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border font-label text-label-md transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+        'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-[12px] font-medium transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.98]',
         selected
-          ? 'bg-[#142042] border-[#7DA0FF]/50 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_1px_6px_rgba(4,7,15,0.35)]'
-          : 'bg-white/[0.03] border-white/10 text-[#9AAAC2] hover:border-white/25 hover:bg-white/[0.05] hover:text-white'
+          ? 'bg-[var(--accent-soft)] border-[var(--accent)]/45 text-[var(--accent)] font-semibold'
+          : 'bg-[var(--bg-card)] border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
       )}
     >
-      {selected ? <Check className="w-3.5 h-3.5 text-[#7DA0FF]" /> : icon}
+      {selected ? <Check className="w-3.5 h-3.5 text-[var(--accent)]" /> : icon}
       <span>{label}</span>
     </button>
+  );
+}
+
+export function SegmentedTabs<T extends string>({
+  tabs,
+  value,
+  onChange,
+  ariaLabel = 'View selector',
+}: {
+  tabs: Array<{ id: T; label: string }>;
+  value: T;
+  onChange: (next: T) => void;
+  ariaLabel?: string;
+}) {
+  return (
+    <div
+      role="tablist"
+      aria-label={ariaLabel}
+      className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)]"
+    >
+      {tabs.map((tab) => {
+        const active = value === tab.id;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(tab.id)}
+            className={cn(
+              'px-3.5 py-1.5 rounded-lg text-[13px] font-medium transition-all duration-150',
+              active
+                ? 'bg-[var(--bg-card)] text-[var(--ink-primary)] shadow-[0_1px_2px_rgba(15,23,42,0.08)] border border-[var(--border-hairline)]'
+                : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)] border border-transparent'
+            )}
+          >
+            {tab.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -145,10 +191,10 @@ export function UserAvatar({
   className?: string;
 }) {
   const sizeClass = {
-    sm: 'w-8 h-8 text-label-sm',
-    md: 'w-10 h-10 text-label-md',
-    lg: 'w-12 h-12 text-label-lg',
-    xl: 'w-20 h-20 text-headline-sm',
+    sm: 'w-8 h-8 text-[11px]',
+    md: 'w-10 h-10 text-[13px]',
+    lg: 'w-12 h-12 text-[14px]',
+    xl: 'w-20 h-20 text-[22px]',
   }[size];
 
   if (src) {
@@ -157,7 +203,7 @@ export function UserAvatar({
         src={src}
         alt={name}
         className={cn(
-          'rounded-full object-cover border border-white/15 shrink-0',
+          'rounded-full object-cover border border-[var(--border-strong)] shrink-0',
           sizeClass,
           className
         )}
@@ -169,7 +215,7 @@ export function UserAvatar({
     <span
       aria-label={name}
       className={cn(
-        'inline-flex items-center justify-center rounded-full bg-[#0F1A38] text-[#7DA0FF] border border-[#7DA0FF]/40 font-display shrink-0',
+        'inline-flex items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30 font-display font-semibold shrink-0',
         sizeClass,
         className
       )}
@@ -211,18 +257,22 @@ export function Modal({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="rounded-2xl bg-[#0D111C] border border-white/15 text-white p-6 max-w-md w-[calc(100%-2rem)] shadow-[0_24px_60px_rgba(15,23,42,0.16)] dark:shadow-[0_32px_80px_rgba(0,0,0,0.75),0_0_40px_rgba(49,86,196,0.2)] backdrop:bg-[#070A12]/80 backdrop:backdrop-blur-md"
+      className="rounded-2xl bg-[var(--bg-card)] border border-[var(--border-strong)] text-[var(--ink-primary)] p-6 max-w-md w-[calc(100%-2rem)] shadow-[0_24px_60px_rgba(15,23,42,0.2)] dark:shadow-[0_32px_80px_rgba(0,0,0,0.75)] backdrop:bg-slate-950/60 backdrop:backdrop-blur-sm"
     >
-      <header className="flex items-start justify-between gap-4 mb-4 pb-3 border-b border-white/10">
+      <header className="flex items-start justify-between gap-4 mb-5 pb-3.5 border-b border-[var(--border-hairline)]">
         <div className="flex flex-col gap-1">
-          <h2 className="font-headline text-title-lg text-white">{title}</h2>
-          {subtitle && <p className="font-body text-body-sm text-[#9AAAC2]">{subtitle}</p>}
+          <h2 className="font-headline text-[18px] font-semibold text-[var(--ink-primary)]">
+            {title}
+          </h2>
+          {subtitle && (
+            <p className="font-body text-[13px] text-[var(--ink-muted)]">{subtitle}</p>
+          )}
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close dialog"
-          className="inline-flex items-center justify-center w-8 h-8 rounded-full text-[#9AAAC2] hover:text-white hover:bg-white/[0.06] transition-colors duration-state-change"
+          className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)] transition-colors duration-state-change"
         >
           <X className="w-4 h-4" />
         </button>
@@ -244,13 +294,15 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <Card className="p-8 text-center flex flex-col items-center gap-3">
-      <span className="w-12 h-12 rounded-full bg-[#0F1A38] border border-[#7DA0FF]/35 flex items-center justify-center text-[#7DA0FF]">
+    <Card className="p-10 flex flex-col items-center text-center gap-3.5">
+      <div className="w-11 h-11 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/25 flex items-center justify-center text-[var(--accent)]">
         {icon}
-      </span>
-      <h3 className="font-headline text-title-md text-white">{title}</h3>
-      <p className="font-body text-body-md text-[#9AAAC2] max-w-md">{description}</p>
-      {action}
+      </div>
+      <h3 className="font-headline text-[18px] font-semibold text-[var(--ink-primary)]">
+        {title}
+      </h3>
+      <p className="font-body text-[14px] text-[var(--ink-muted)] max-w-md">{description}</p>
+      {action && <div className="mt-1">{action}</div>}
     </Card>
   );
 }

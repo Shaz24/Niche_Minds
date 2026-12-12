@@ -94,37 +94,43 @@ export function DiscussionCard({
   };
 
   return (
-    <Card className="p-5 lg:p-6 flex flex-col gap-4 hover:border-white/20 transition-colors">
+    <Card className="p-5 flex flex-col gap-3.5 hover:border-[var(--border-strong)] transition-colors">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           <Link to={`/profile/${discussion.author?.username ?? ''}`}>
             <UserAvatar
               src={discussion.author?.avatar_url}
               name={discussion.author?.full_name ?? 'Member'}
-              size="md"
+              size="sm"
             />
           </Link>
           <div className="min-w-0">
-            <Link
-              to={`/profile/${discussion.author?.username ?? ''}`}
-              className="font-label text-label-lg text-white hover:text-[#7DA0FF] truncate block"
-            >
-              {discussion.author?.full_name ?? 'Curious Mind'}
-            </Link>
-            <p className="font-mono text-[11px] text-[#9AAAC2] truncate">
-              <Link to={`/communities/${discussion.community_id}`} className="text-[#7DA0FF] hover:underline">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px]">
+              <Link
+                to={`/profile/${discussion.author?.username ?? ''}`}
+                className="font-semibold text-[var(--ink-primary)] hover:text-[var(--accent)] truncate"
+              >
+                {discussion.author?.full_name ?? 'Curious Mind'}
+              </Link>
+              <span className="text-[var(--ink-muted)]">in</span>
+              <Link
+                to={`/communities/${discussion.community_id}`}
+                className="font-medium text-[var(--accent)] hover:underline truncate"
+              >
                 {discussion.community?.name ?? 'Community'}
-              </Link>{' '}
-              • {discussion.channel} • {formatRelativeTime(discussion.created_at)}
+              </Link>
+            </div>
+            <p className="font-mono text-[11px] text-[var(--ink-muted)]">
+              {discussion.channel} • {formatRelativeTime(discussion.created_at)}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
           {isAuthor && (
             <>
               <Button
-                variant="secondary"
+                variant="tertiary"
                 size="icon"
                 aria-label="Edit discussion"
                 onClick={() => {
@@ -132,31 +138,34 @@ export function DiscussionCard({
                   setEditContent(discussion.content);
                   setEditOpen(true);
                 }}
+                className="w-8 h-8 text-[var(--ink-muted)]"
               >
-                <Pencil className="w-4 h-4" />
+                <Pencil className="w-3.5 h-3.5" />
               </Button>
               <Button
-                variant="secondary"
+                variant="tertiary"
                 size="icon"
                 aria-label="Delete discussion"
                 onClick={() => deleteMutation.mutate()}
                 disabled={deleteMutation.isPending}
+                className="w-8 h-8 text-red-500 hover:bg-red-500/10"
               >
-                <Trash2 className="w-4 h-4 text-[#FF5F54]" />
+                <Trash2 className="w-3.5 h-3.5" />
               </Button>
             </>
           )}
           {user && !isAuthor && (
             <Button
-              variant="secondary"
+              variant="tertiary"
               size="icon"
               aria-label="Report discussion"
               onClick={() => {
                 setReportSent(false);
                 setReportOpen(true);
               }}
+              className="w-8 h-8 text-[var(--ink-muted)]"
             >
-              <Flag className="w-4 h-4" />
+              <Flag className="w-3.5 h-3.5" />
             </Button>
           )}
         </div>
@@ -164,18 +173,20 @@ export function DiscussionCard({
 
       <div className="flex flex-col gap-2">
         {expanded ? (
-          <h1 className="font-headline text-headline-sm text-white">{discussion.title}</h1>
+          <h1 className="font-headline text-[22px] sm:text-[26px] leading-snug font-semibold text-[var(--ink-primary)]">
+            {discussion.title}
+          </h1>
         ) : (
           <Link to={`/discussions/${discussion.id}`} className="group">
-            <h3 className="font-title text-title-lg text-white group-hover:text-[#7DA0FF] transition-colors">
+            <h3 className="text-[17px] leading-snug font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent)] transition-colors">
               {discussion.title}
             </h3>
           </Link>
         )}
 
         <p
-          className={`font-body text-body-md text-[#9AAAC2] whitespace-pre-wrap break-words text-pretty ${
-            expanded ? 'max-w-prose' : 'line-clamp-3'
+          className={`text-[14.5px] leading-relaxed text-[var(--ink-secondary)] whitespace-pre-wrap break-words ${
+            expanded ? 'max-w-[68ch]' : 'line-clamp-3'
           }`}
         >
           <LinkedText text={discussion.content} />
@@ -190,17 +201,17 @@ export function DiscussionCard({
         )}
       </div>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
-        <div className="flex items-center gap-2.5">
+      <footer className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-[var(--border-hairline)]">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             disabled={!user || reactMutation.isPending}
             onClick={() => reactMutation.mutate()}
             aria-pressed={discussion.has_reacted}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-mono text-[12px] transition-colors duration-state-change ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-mono text-[12px] border transition-colors ${
               discussion.has_reacted
-                ? 'bg-[#121D3B] text-[#9AABFF] border border-[#7DA0FF]/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
-                : 'bg-white/[0.04] text-[#9AAAC2] border border-white/10 hover:text-white hover:border-white/25'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/35 font-semibold'
+                : 'bg-[var(--bg-elevated)] text-[var(--ink-muted)] border-[var(--border-hairline)] hover:text-[var(--ink-primary)]'
             }`}
           >
             <Lightbulb className="w-3.5 h-3.5" />
@@ -209,7 +220,7 @@ export function DiscussionCard({
 
           <Link
             to={`/discussions/${discussion.id}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[#9AAAC2] hover:text-white font-mono text-[12px]"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] font-mono text-[12px] transition-colors"
           >
             <MessageSquare className="w-3.5 h-3.5" />
             <span className="tabular-nums">{discussion.comment_count} replies</span>
@@ -218,9 +229,9 @@ export function DiscussionCard({
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[#9AAAC2] hover:text-white font-mono text-[12px]"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] font-mono text-[12px] transition-colors"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-[#2FC941]" /> : <Share2 className="w-3.5 h-3.5" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Share2 className="w-3.5 h-3.5" />}
             <span>{copied ? 'Copied' : 'Share'}</span>
           </button>
         </div>
@@ -228,7 +239,7 @@ export function DiscussionCard({
         {!expanded && (
           <Link
             to={`/discussions/${discussion.id}`}
-            className="font-mono text-[12px] text-[#7DA0FF] hover:underline"
+            className="text-[12.5px] font-medium text-[var(--accent)] hover:underline"
           >
             Read thread →
           </Link>
@@ -248,16 +259,16 @@ export function DiscussionCard({
             required
             value={editTitle}
             onChange={(e) => setEditTitle(e.target.value)}
-            className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2.5 text-body-md text-white"
+            className="editorial-input px-3.5 py-2.5 text-[14px]"
           />
           <textarea
             rows={4}
             required
             value={editContent}
             onChange={(e) => setEditContent(e.target.value)}
-            className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-3 text-body-md text-white"
+            className="editorial-input p-3 text-[14px]"
           />
-          <div className="flex justify-end gap-3">
+          <div className="flex justify-end gap-2.5">
             <Button variant="secondary" size="sm" onClick={() => setEditOpen(false)}>
               Cancel
             </Button>
@@ -276,7 +287,7 @@ export function DiscussionCard({
       >
         {reportSent ? (
           <div className="flex flex-col gap-4">
-            <p className="text-body-md text-[#2FC941]">
+            <p className="text-[14px] text-emerald-600 dark:text-emerald-400">
               Report submitted. Moderators will review this thread shortly.
             </p>
             <div className="flex justify-end">
@@ -296,7 +307,7 @@ export function DiscussionCard({
             <select
               value={reportCat}
               onChange={(e) => setReportCat(e.target.value as ReportCategory)}
-              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-3 py-2.5 text-body-md text-white"
+              className="editorial-input px-3 py-2.5 text-[14px]"
             >
               <option value="spam">Spam</option>
               <option value="harassment">Harassment</option>
@@ -312,9 +323,9 @@ export function DiscussionCard({
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
               placeholder="Briefly describe the issue..."
-              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-3 text-body-md text-white"
+              className="editorial-input p-3 text-[14px]"
             />
-            <div className="flex justify-end gap-3">
+            <div className="flex justify-end gap-2.5">
               <Button variant="secondary" size="sm" onClick={() => setReportOpen(false)}>
                 Cancel
               </Button>

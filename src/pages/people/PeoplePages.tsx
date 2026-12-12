@@ -1,7 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Ban, Flag, UserCheck, UserMinus, UserPlus, UserSearch } from 'lucide-react';
+import {
+  Ban,
+  Flag,
+  MapPin,
+  MessageSquareText,
+  UserCheck,
+  UserMinus,
+  UserPlus,
+  UserSearch,
+  Users,
+} from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotificationPopup } from '../../contexts/NotificationPopupContext';
 import { ReportCategory } from '../../types/database';
@@ -15,8 +25,13 @@ import {
   respondConnectionRequest,
   sendConnectionRequest,
 } from '../../services/people.service';
-import { getProfileByUsername } from '../../services/profile.service';
+import {
+  getProfileByUsername,
+  listUserDiscussions,
+  listUserJoinedCommunities,
+} from '../../services/profile.service';
 import { blockUser, submitReport } from '../../services/moderation.service';
+import { DiscussionCard } from '../../components/discussions/DiscussionCard';
 import {
   Badge,
   Button,
@@ -24,6 +39,7 @@ import {
   EmptyState,
   FilterChip,
   Modal,
+  SegmentedTabs,
   UserAvatar,
 } from '../../components/ui/primitives';
 
@@ -153,12 +169,9 @@ export function PeoplePage() {
   );
 
   const sidebarExtras = (
-    <Card className="p-5 flex flex-col gap-3">
-      <div>
-        <p className="font-mono text-[10px] uppercase tracking-widest text-[#7DA0FF]">Language</p>
-        <h2 className="font-headline text-title-md text-white">Filter by language</h2>
-      </div>
-      <div className="flex flex-wrap gap-2">
+    <Card className="p-4 flex flex-col gap-3">
+      <h2 className="text-[13px] font-semibold text-[var(--ink-primary)]">Filter by language</h2>
+      <div className="flex flex-wrap gap-1.5">
         {(['All', 'English', 'Odia', 'Hindi'] as const).map((lang) => (
           <FilterChip
             key={lang}
@@ -173,39 +186,30 @@ export function PeoplePage() {
 
   return (
     <AppShell rightSidebarExtras={sidebarExtras}>
-      <header className="flex flex-col gap-4">
+      <header className="flex flex-col gap-4 pb-5 border-b border-[var(--border-hairline)]">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-widest text-[#7DA0FF]">
-            WEIGHTED COMPATIBILITY
-          </p>
-          <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-white">
+          <h1 className="font-headline text-[24px] sm:text-[28px] font-semibold text-[var(--ink-primary)]">
             Discover people
           </h1>
-          <p className="font-body text-body-md text-[#9AAAC2]">
-            Ranked by shared interests (60%), conversation topics (25%), language (10%), and
+          <p className="text-[14px] text-[var(--ink-muted)] mt-0.5">
+            Symmetric matching across shared interests (60%), talk topics (25%), languages (10%), and
             location (5%).
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <FilterChip
-            label="Recommended"
-            selected={tab === 'discover'}
-            onClick={() => selectTab('discover')}
-          />
-          <FilterChip
-            label={`Requests (${incomingRequests.length})`}
-            selected={tab === 'requests'}
-            onClick={() => selectTab('requests')}
-          />
-          <FilterChip
-            label={`Connections (${acceptedConnections.length})`}
-            selected={tab === 'connected'}
-            onClick={() => selectTab('connected')}
-          />
-        </div>
+        <SegmentedTabs
+          ariaLabel="People sections"
+          value={tab}
+          onChange={selectTab}
+          tabs={[
+            { id: 'discover', label: 'Recommended' },
+            { id: 'requests', label: `Requests (${incomingRequests.length})` },
+            { id: 'connected', label: `Connections (${acceptedConnections.length})` },
+          ]}
+        />
+
         {actionError && (
-          <div className="rounded-xl bg-[#FF5F54]/10 border border-[#FF5F54]/30 px-4 py-2.5 text-body-sm text-[#FF5F54]">
+          <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-4 py-2.5 text-[13px] text-red-500">
             {actionError}
           </div>
         )}
@@ -214,7 +218,7 @@ export function PeoplePage() {
       {tab === 'discover' && (
         <>
           {isLoading ? (
-            <Card className="p-6 text-body-md text-[#9AAAC2]">Finding curious peers...</Card>
+            <Card className="p-6 text-[14px] text-[var(--ink-muted)]">Finding curious peers...</Card>
           ) : filteredRecs.length === 0 ? (
             <EmptyState
               icon={<UserSearch className="w-5 h-5" />}
@@ -222,7 +226,7 @@ export function PeoplePage() {
               description="Update your interests or language preferences in Settings to broaden discovery."
             />
           ) : (
-            <section className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredRecs.map((person) => {
                 const relation = getConnectionRelation(connections, user?.id, person.id);
                 const isCardBusy =
@@ -231,29 +235,20 @@ export function PeoplePage() {
                 return (
                   <Card
                     key={person.id}
-                    className="p-5 flex flex-col justify-between gap-4 hover:border-[#7DA0FF]/45 transition-colors"
+                    className="p-5 flex flex-col justify-between gap-4 hover:border-[var(--border-strong)] transition-colors"
                   >
-                    <div className="flex flex-col gap-3">
-                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
-                        <span className="font-mono text-[10px] uppercase tracking-widest text-[#9AAAC2]">
-                          Member Profile
-                        </span>
+                    <div className="flex flex-col gap-3.5">
+                      <div className="flex items-start justify-between gap-3">
                         <Link
                           to={`/profile/${person.username}`}
-                          className="font-mono text-[11px] text-[#7DA0FF] hover:underline"
+                          className="flex items-center gap-3 min-w-0 group"
                         >
-                          Open profile →
-                        </Link>
-                      </div>
-
-                      <div className="flex items-start justify-between gap-3">
-                        <Link to={`/profile/${person.username}`} className="flex items-center gap-3 min-w-0">
                           <UserAvatar src={person.avatar_url} name={person.full_name} size="lg" />
                           <div className="min-w-0">
-                            <h2 className="font-title text-title-md text-white truncate">
+                            <h2 className="text-[15.5px] font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent)] truncate transition-colors">
                               {person.full_name}
                             </h2>
-                            <p className="font-mono text-[11px] text-[#9AAAC2] truncate">
+                            <p className="font-mono text-[11px] text-[var(--ink-muted)] truncate">
                               @{person.username} • {person.city || 'India'}
                             </p>
                           </div>
@@ -263,27 +258,40 @@ export function PeoplePage() {
                         </Badge>
                       </div>
 
-                      <div className="flex flex-wrap gap-1.5">
-                        {person.shared_interests.slice(0, 4).map((tag) => (
-                          <Badge key={tag}>{tag}</Badge>
-                        ))}
+                      {/* Visual Compatibility Meter */}
+                      <div className="w-full h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
+                          style={{ width: `${Math.max(6, person.match_percentage)}%` }}
+                        />
                       </div>
 
+                      {person.shared_interests.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {person.shared_interests.slice(0, 4).map((tag) => (
+                            <Badge key={tag}>{tag}</Badge>
+                          ))}
+                          {person.shared_interests.length > 4 && (
+                            <Badge variant="muted">+{person.shared_interests.length - 4}</Badge>
+                          )}
+                        </div>
+                      )}
+
                       {person.conversation_topics && (
-                        <div className="rounded-xl bg-[#0B0F1A] border border-white/10 p-3">
-                          <p className="font-mono text-[10px] uppercase tracking-wider text-[#65C9FF] mb-1">
-                            Can talk about for hours
+                        <div className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] p-3">
+                          <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] mb-1">
+                            Talks for hours about
                           </p>
-                          <p className="font-body text-body-sm text-[#9AAAC2] line-clamp-2">
+                          <p className="text-[13px] text-[var(--ink-secondary)] line-clamp-2">
                             {person.conversation_topics}
                           </p>
                         </div>
                       )}
                     </div>
 
-                    <footer className="flex items-center justify-between gap-2 pt-3 border-t border-white/10">
-                      <span className="font-mono text-[11px] text-[#9AAAC2]">
-                        {person.shared_communities_count} shared communities
+                    <footer className="flex items-center justify-between gap-2 pt-3 border-t border-[var(--border-hairline)]">
+                      <span className="font-mono text-[11px] text-[var(--ink-muted)]">
+                        {person.shared_communities_count} shared circles
                       </span>
 
                       {(relation.state === 'none' || relation.state === 'rejected') && (
@@ -292,15 +300,13 @@ export function PeoplePage() {
                           disabled={isCardBusy}
                           onClick={() => connectMutation.mutate(person.id)}
                         >
-                          <UserPlus className="w-4 h-4" />
+                          <UserPlus className="w-3.5 h-3.5" />
                           <span>{isCardBusy ? 'Sending...' : 'Connect'}</span>
                         </Button>
                       )}
                       {relation.state === 'outgoing_pending' && relation.row && (
-                        <div className="flex items-center gap-2">
-                          <Button size="sm" variant="secondary" disabled>
-                            Pending
-                          </Button>
+                        <div className="flex items-center gap-1.5">
+                          <Badge variant="muted">Pending</Badge>
                           <Button
                             size="sm"
                             variant="tertiary"
@@ -312,7 +318,7 @@ export function PeoplePage() {
                         </div>
                       )}
                       {relation.state === 'incoming_pending' && relation.row && (
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5">
                           <Button
                             size="sm"
                             disabled={isCardBusy}
@@ -347,7 +353,7 @@ export function PeoplePage() {
       {tab === 'requests' && (
         <section className="flex flex-col gap-5">
           <div className="flex flex-col gap-3">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-[#7DA0FF]">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
               Incoming requests ({incomingRequests.length})
             </p>
             {incomingRequests.length === 0 ? (
@@ -368,10 +374,10 @@ export function PeoplePage() {
                       name={req.requester?.full_name ?? 'Member'}
                     />
                     <div className="min-w-0">
-                      <p className="font-label text-label-lg text-white truncate">
+                      <p className="text-[14px] font-semibold text-[var(--ink-primary)] truncate">
                         {req.requester?.full_name}
                       </p>
-                      <p className="font-mono text-[11px] text-[#9AAAC2]">
+                      <p className="font-mono text-[11px] text-[var(--ink-muted)]">
                         @{req.requester?.username} • {req.requester?.city || 'India'}
                       </p>
                     </div>
@@ -400,7 +406,7 @@ export function PeoplePage() {
 
           {outgoingRequests.length > 0 && (
             <div className="flex flex-col gap-3">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
                 Sent requests ({outgoingRequests.length})
               </p>
               {outgoingRequests.map((req) => (
@@ -414,10 +420,10 @@ export function PeoplePage() {
                       name={req.addressee?.full_name ?? 'Member'}
                     />
                     <div className="min-w-0">
-                      <p className="font-label text-label-lg text-white truncate">
+                      <p className="text-[14px] font-semibold text-[var(--ink-primary)] truncate">
                         {req.addressee?.full_name}
                       </p>
-                      <p className="font-mono text-[11px] text-[#9AAAC2]">
+                      <p className="font-mono text-[11px] text-[var(--ink-muted)]">
                         @{req.addressee?.username} • Pending response
                       </p>
                     </div>
@@ -454,9 +460,11 @@ export function PeoplePage() {
                   <Link to={`/profile/${other.username}`} className="flex items-center gap-3">
                     <UserAvatar src={other.avatar_url} name={other.full_name} />
                     <div>
-                      <p className="font-label text-label-lg text-white">{other.full_name}</p>
-                      <p className="font-mono text-[11px] text-[#9AAAC2]">
-                        @{other.username} • {other.city}
+                      <p className="text-[14px] font-semibold text-[var(--ink-primary)]">
+                        {other.full_name}
+                      </p>
+                      <p className="font-mono text-[11px] text-[var(--ink-muted)]">
+                        @{other.username} • {other.city || 'India'}
                       </p>
                     </div>
                   </Link>
@@ -485,6 +493,7 @@ export function ProfilePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
+  const [profileTab, setProfileTab] = useState<'overview' | 'communities' | 'discussions'>('overview');
   const [reportOpen, setReportOpen] = useState(false);
   const [reportCat, setReportCat] = useState<ReportCategory>('harassment');
   const [reportReason, setReportReason] = useState('');
@@ -501,6 +510,18 @@ export function ProfilePage() {
     queryKey: ['connections', user?.id],
     queryFn: () => listConnections(user!.id),
     enabled: Boolean(user?.id),
+  });
+
+  const { data: joinedCommunities = [] } = useQuery({
+    queryKey: ['profile-communities', viewedProfile?.id],
+    queryFn: () => listUserJoinedCommunities(viewedProfile!.id),
+    enabled: Boolean(viewedProfile?.id),
+  });
+
+  const { data: userDiscussions = [] } = useQuery({
+    queryKey: ['profile-discussions', viewedProfile?.id],
+    queryFn: () => listUserDiscussions(viewedProfile!.id),
+    enabled: Boolean(viewedProfile?.id),
   });
 
   const isSelf = viewedProfile?.id === user?.id;
@@ -584,193 +605,276 @@ export function ProfilePage() {
   return (
     <AppShell>
       {isLoading ? (
-        <Card className="p-6 text-body-md text-[#9AAAC2]">Loading profile...</Card>
+        <Card className="p-6 text-[14px] text-[var(--ink-muted)]">Loading profile...</Card>
       ) : !viewedProfile ? (
-        <Card className="p-6 text-body-md text-[#9AAAC2]">Profile not found.</Card>
+        <Card className="p-6 text-[14px] text-[var(--ink-muted)]">Profile not found.</Card>
       ) : (
-        <Card className="p-6 flex flex-col gap-5">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <UserAvatar src={viewedProfile.avatar_url} name={viewedProfile.full_name} size="xl" />
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-[#7DA0FF]">
-                  CURIOUS MIND PROFILE
-                </p>
-                <h1 className="font-headline text-headline-md text-white">
-                  {viewedProfile.full_name}
-                </h1>
-                <p className="font-mono text-[12px] text-[#9AAAC2]">
-                  @{viewedProfile.username} •{' '}
-                  {[viewedProfile.city, viewedProfile.state, viewedProfile.country]
-                    .filter(Boolean)
-                    .join(', ')}
-                </p>
-                <p className="font-mono text-[11px] text-[#9AAAC2]/80 mt-1">
-                  Joined{' '}
-                  {new Date(viewedProfile.created_at).toLocaleDateString('en-IN', {
-                    month: 'short',
-                    year: 'numeric',
-                  })}
-                </p>
-              </div>
-            </div>
+        <div className="flex flex-col gap-5">
+          {/* Profile Banner Card */}
+          <Card className="overflow-hidden">
+            <div className="h-24 bg-gradient-to-r from-[var(--accent-soft)] via-[var(--bg-elevated)] to-[var(--accent-soft)] border-b border-[var(--border-hairline)]" />
 
-            <div className="flex flex-wrap gap-2">
-              {isSelf ? (
-                <Link to="/settings">
-                  <Button variant="secondary" size="sm">
-                    Edit profile &amp; settings
-                  </Button>
-                </Link>
-              ) : (
-                <>
-                  {(relation.state === 'none' || relation.state === 'rejected') && (
-                    <Button
-                      size="sm"
-                      disabled={connectMutation.isPending}
-                      onClick={() => connectMutation.mutate()}
-                    >
-                      <UserPlus className="w-4 h-4" />
-                      <span>{connectMutation.isPending ? 'Sending...' : 'Connect'}</span>
-                    </Button>
-                  )}
-                  {relation.state === 'outgoing_pending' && relation.row && (
+            <div className="p-6 -mt-12 flex flex-col gap-5">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="flex flex-wrap items-end gap-4">
+                  <UserAvatar
+                    src={viewedProfile.avatar_url}
+                    name={viewedProfile.full_name}
+                    size="xl"
+                    className="ring-4 ring-[var(--bg-card)]"
+                  />
+                  <div className="pb-1">
+                    <h1 className="font-headline text-[24px] font-semibold text-[var(--ink-primary)]">
+                      {viewedProfile.full_name}
+                    </h1>
+                    <p className="font-mono text-[12px] text-[var(--ink-muted)] flex flex-wrap items-center gap-2">
+                      <span>@{viewedProfile.username}</span>
+                      {(viewedProfile.city || viewedProfile.state || viewedProfile.country) && (
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="w-3 h-3" />
+                          {[viewedProfile.city, viewedProfile.state, viewedProfile.country]
+                            .filter(Boolean)
+                            .join(', ')}
+                        </span>
+                      )}
+                      <span>
+                        • Joined{' '}
+                        {new Date(viewedProfile.created_at).toLocaleDateString('en-IN', {
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {isSelf ? (
+                    <Link to="/settings">
+                      <Button variant="secondary" size="sm">
+                        Edit profile &amp; settings
+                      </Button>
+                    </Link>
+                  ) : (
                     <>
-                      <Button size="sm" variant="secondary" disabled>
-                        Request sent
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="tertiary"
-                        disabled={removeMutation.isPending}
-                        onClick={() => removeMutation.mutate(relation.row!.id)}
-                      >
-                        Cancel
-                      </Button>
-                    </>
-                  )}
-                  {relation.state === 'incoming_pending' && relation.row && (
-                    <>
-                      <Button
-                        size="sm"
-                        disabled={respondMutation.isPending}
-                        onClick={() =>
-                          respondMutation.mutate({ id: relation.row!.id, status: 'accepted' })
-                        }
-                      >
-                        <UserCheck className="w-4 h-4" />
-                        <span>Accept</span>
-                      </Button>
+                      {(relation.state === 'none' || relation.state === 'rejected') && (
+                        <Button
+                          size="sm"
+                          disabled={connectMutation.isPending}
+                          onClick={() => connectMutation.mutate()}
+                        >
+                          <UserPlus className="w-4 h-4" />
+                          <span>{connectMutation.isPending ? 'Sending...' : 'Connect'}</span>
+                        </Button>
+                      )}
+                      {relation.state === 'outgoing_pending' && relation.row && (
+                        <>
+                          <Badge variant="muted" className="px-3 py-1.5">
+                            Request sent
+                          </Badge>
+                          <Button
+                            size="sm"
+                            variant="tertiary"
+                            disabled={removeMutation.isPending}
+                            onClick={() => removeMutation.mutate(relation.row!.id)}
+                          >
+                            Cancel
+                          </Button>
+                        </>
+                      )}
+                      {relation.state === 'incoming_pending' && relation.row && (
+                        <>
+                          <Button
+                            size="sm"
+                            disabled={respondMutation.isPending}
+                            onClick={() =>
+                              respondMutation.mutate({ id: relation.row!.id, status: 'accepted' })
+                            }
+                          >
+                            <UserCheck className="w-4 h-4" />
+                            <span>Accept</span>
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled={respondMutation.isPending}
+                            onClick={() =>
+                              respondMutation.mutate({ id: relation.row!.id, status: 'rejected' })
+                            }
+                          >
+                            Decline
+                          </Button>
+                        </>
+                      )}
+                      {relation.state === 'accepted' && relation.row && (
+                        <>
+                          <Badge variant="success" className="px-3 py-1.5">
+                            Connected
+                          </Badge>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled={removeMutation.isPending}
+                            onClick={() => removeMutation.mutate(relation.row!.id)}
+                          >
+                            <UserMinus className="w-4 h-4" />
+                            <span>Remove</span>
+                          </Button>
+                        </>
+                      )}
                       <Button
                         size="sm"
                         variant="secondary"
-                        disabled={respondMutation.isPending}
-                        onClick={() =>
-                          respondMutation.mutate({ id: relation.row!.id, status: 'rejected' })
-                        }
+                        aria-label="Report user"
+                        onClick={() => {
+                          setReportSent(false);
+                          setReportOpen(true);
+                        }}
                       >
-                        Decline
+                        <Flag className="w-4 h-4" />
                       </Button>
-                    </>
-                  )}
-                  {relation.state === 'accepted' && relation.row && (
-                    <>
-                      <Badge variant="success">Connected</Badge>
                       <Button
                         size="sm"
-                        variant="secondary"
-                        disabled={removeMutation.isPending}
-                        onClick={() => removeMutation.mutate(relation.row!.id)}
+                        variant="danger"
+                        onClick={() => blockMutation.mutate()}
+                        disabled={blockMutation.isPending}
                       >
-                        <UserMinus className="w-4 h-4" />
-                        <span>Remove</span>
+                        <Ban className="w-4 h-4" />
+                        <span>Block</span>
                       </Button>
                     </>
                   )}
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => {
-                      setReportSent(false);
-                      setReportOpen(true);
-                    }}
-                  >
-                    <Flag className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="danger"
-                    onClick={() => blockMutation.mutate()}
-                    disabled={blockMutation.isPending}
-                  >
-                    <Ban className="w-4 h-4" />
-                    <span>Block</span>
-                  </Button>
-                </>
+                </div>
+              </div>
+
+              {profileConnectError && (
+                <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-4 py-2.5 text-[13px] text-red-500">
+                  {profileConnectError}
+                </div>
               )}
+
+              <SegmentedTabs
+                ariaLabel="Profile sections"
+                value={profileTab}
+                onChange={setProfileTab}
+                tabs={[
+                  { id: 'overview', label: 'Overview' },
+                  { id: 'communities', label: `Circles (${joinedCommunities.length})` },
+                  { id: 'discussions', label: `Discussions (${userDiscussions.length})` },
+                ]}
+              />
             </div>
-          </div>
+          </Card>
 
-          {profileConnectError && (
-            <div className="rounded-xl bg-[#FF5F54]/10 border border-[#FF5F54]/30 px-4 py-2.5 text-body-sm text-[#FF5F54]">
-              {profileConnectError}
-            </div>
-          )}
+          {profileTab === 'overview' && (
+            <Card className="p-6 flex flex-col gap-5">
+              {viewedProfile.bio && (
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)] mb-1">
+                    About
+                  </p>
+                  <p className="text-[14.5px] leading-relaxed text-[var(--ink-secondary)] max-w-[68ch]">
+                    {viewedProfile.bio}
+                  </p>
+                </div>
+              )}
 
-          {viewedProfile.bio && (
-            <p className="font-body text-body-md text-[#9AAAC2] max-w-prose">
-              {viewedProfile.bio}
-            </p>
-          )}
+              {viewedProfile.conversation_topics && (
+                <div className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] p-4">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] mb-1">
+                    What I can talk about for hours
+                  </p>
+                  <p className="text-[14.5px] text-[var(--ink-primary)]">
+                    {viewedProfile.conversation_topics}
+                  </p>
+                </div>
+              )}
 
-          {viewedProfile.conversation_topics && (
-            <div className="rounded-xl bg-[#0B0F1A] border border-white/10 p-4">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-[#65C9FF] mb-1">
-                What I can talk about for hours
-              </p>
-              <p className="font-body text-body-md text-white">
-                {viewedProfile.conversation_topics}
-              </p>
-            </div>
-          )}
+              {!isSelf && sharedInterestNames.length > 0 && (
+                <div className="flex flex-col gap-2">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
+                    Shared interests ({sharedInterestNames.length})
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {sharedInterestNames.map((name) => (
+                      <Badge key={name} variant="primary">
+                        {name}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-          {!isSelf && sharedInterestNames.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[#7DA0FF]">
-                Shared interests ({sharedInterestNames.length})
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {sharedInterestNames.map((name) => (
-                  <Badge key={name} variant="primary">
-                    {name}
-                  </Badge>
-                ))}
+              <div className="flex flex-col gap-2">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  Interests &amp; languages
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {(viewedProfile.interests ?? []).map((i) => (
+                    <Badge key={i.id}>{i.name}</Badge>
+                  ))}
+                  {(viewedProfile.languages ?? []).map((lang) => (
+                    <Badge key={lang} variant="muted">
+                      {lang}
+                    </Badge>
+                  ))}
+                </div>
               </div>
-            </div>
+            </Card>
           )}
 
-          <div className="flex flex-col gap-2">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-              Interests &amp; languages
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {(viewedProfile.interests ?? []).map((i) => (
-                <Badge key={i.id}>{i.name}</Badge>
-              ))}
-              {(viewedProfile.languages ?? []).map((lang) => (
-                <Badge key={lang} variant="muted">
-                  {lang}
-                </Badge>
-              ))}
-            </div>
-          </div>
-        </Card>
+          {profileTab === 'communities' && (
+            <section className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {joinedCommunities.length === 0 ? (
+                <div className="sm:col-span-2">
+                  <EmptyState
+                    icon={<Users className="w-5 h-5" />}
+                    title="No joined circles yet"
+                    description="Communities this member joins will appear here."
+                  />
+                </div>
+              ) : (
+                joinedCommunities.map((c) => (
+                  <Link key={c.id} to={`/communities/${c.id}`}>
+                    <Card className="p-4 flex flex-col gap-1.5 hover:border-[var(--border-strong)] transition-colors h-full">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-[15px] font-semibold text-[var(--ink-primary)]">
+                          {c.name}
+                        </p>
+                        <Badge>{c.category}</Badge>
+                      </div>
+                      <p className="text-[13px] text-[var(--ink-muted)] line-clamp-2">
+                        {c.description}
+                      </p>
+                    </Card>
+                  </Link>
+                ))
+              )}
+            </section>
+          )}
+
+          {profileTab === 'discussions' && (
+            <section className="flex flex-col gap-4">
+              {userDiscussions.length === 0 ? (
+                <EmptyState
+                  icon={<MessageSquareText className="w-5 h-5" />}
+                  title="No discussions yet"
+                  description="Threads started by this member will appear here."
+                />
+              ) : (
+                userDiscussions.map((d) => <DiscussionCard key={d.id} discussion={d} />)
+              )}
+            </section>
+          )}
+        </div>
       )}
 
       <Modal open={reportOpen} onClose={() => setReportOpen(false)} title="Report user">
         {reportSent ? (
           <div className="flex flex-col gap-3">
-            <p className="text-body-md text-[#2FC941]">User report submitted for moderator review.</p>
+            <p className="text-[14px] text-emerald-600 dark:text-emerald-400">
+              User report submitted for moderator review.
+            </p>
             <Button size="sm" variant="secondary" onClick={() => setReportOpen(false)}>
               Close
             </Button>
@@ -786,7 +890,7 @@ export function ProfilePage() {
             <select
               value={reportCat}
               onChange={(e) => setReportCat(e.target.value as ReportCategory)}
-              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-3 py-2 text-body-md text-white"
+              className="editorial-input px-3 py-2 text-[14px]"
             >
               <option value="harassment">Harassment</option>
               <option value="hate_speech">Hate speech</option>
@@ -800,7 +904,7 @@ export function ProfilePage() {
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
               placeholder="Describe the issue..."
-              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-3 text-body-md text-white"
+              className="editorial-input p-3 text-[14px]"
             />
             <div className="flex justify-end gap-2">
               <Button size="sm" variant="secondary" onClick={() => setReportOpen(false)}>

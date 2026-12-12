@@ -18,7 +18,7 @@ export function CommentTree({
   discussionId: string;
 }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3.5">
       {comments.map((comment) => (
         <CommentNode key={comment.id} comment={comment} discussionId={discussionId} />
       ))}
@@ -85,8 +85,8 @@ function CommentNode({
   });
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-start gap-3">
+    <div className="flex flex-col gap-2.5">
+      <div className="flex items-start gap-2.5">
         <Link to={`/profile/${comment.author?.username ?? ''}`}>
           <UserAvatar
             src={comment.author?.avatar_url}
@@ -95,19 +95,19 @@ function CommentNode({
           />
         </Link>
         <div
-          className={`flex-1 rounded-xl p-4 flex flex-col gap-2 border ${
+          className={`flex-1 rounded-xl px-4 py-3 flex flex-col gap-1.5 border ${
             comment.depth > 0
-              ? 'bg-[#0B0F1A]/80 border-white/10 border-l-2 border-l-[#7DA0FF]/60'
-              : 'bg-white/[0.03] border-white/10'
+              ? 'bg-[var(--bg-elevated)]/75 border-[var(--border-hairline)]'
+              : 'bg-[var(--bg-elevated)]/45 border-[var(--border-hairline)]'
           }`}
         >
           <div className="flex items-center justify-between gap-2">
             <Link
               to={`/profile/${comment.author?.username ?? ''}`}
-              className="font-label text-label-md text-white hover:text-[#7DA0FF]"
+              className="text-[13px] font-semibold text-[var(--ink-primary)] hover:text-[var(--accent)]"
             >
               {comment.author?.full_name ?? 'Curious Mind'}{' '}
-              <span className="font-mono text-[11px] text-[#9AAAC2] font-normal">
+              <span className="font-mono text-[11px] text-[var(--ink-muted)] font-normal">
                 • {formatRelativeTime(comment.created_at)}
               </span>
             </Link>
@@ -119,26 +119,26 @@ function CommentNode({
                   setReportSent(false);
                   setReportOpen(true);
                 }}
-                className="text-[#9AAAC2] hover:text-[#FF5F54]"
+                className="text-[var(--ink-muted)] hover:text-red-500 transition-colors"
               >
                 <Flag className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
 
-          <p className="font-body text-body-md text-[#9AAAC2] whitespace-pre-wrap break-words">
+          <p className="text-[14px] leading-relaxed text-[var(--ink-secondary)] whitespace-pre-wrap break-words">
             <LinkedText text={comment.content} />
           </p>
 
-          <div className="flex items-center gap-3 pt-1">
+          <div className="flex items-center gap-4 pt-1">
             <button
               type="button"
               disabled={!user || reactMutation.isPending}
               onClick={() => reactMutation.mutate()}
-              className={`inline-flex items-center gap-1 font-mono text-[11px] ${
+              className={`inline-flex items-center gap-1 font-mono text-[11px] transition-colors ${
                 comment.has_reacted
-                  ? 'text-[#7DA0FF]'
-                  : 'text-[#9AAAC2] hover:text-[#7DA0FF]'
+                  ? 'text-[var(--accent)] font-semibold'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--accent)]'
               }`}
             >
               <Lightbulb className="w-3.5 h-3.5" />
@@ -149,7 +149,7 @@ function CommentNode({
               <button
                 type="button"
                 onClick={() => setReplyOpen((v) => !v)}
-                className="inline-flex items-center gap-1 font-mono text-[11px] text-[#9AAAC2] hover:text-white"
+                className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors"
               >
                 <CornerDownRight className="w-3.5 h-3.5" />
                 <span>Reply</span>
@@ -172,7 +172,7 @@ function CommentNode({
                 value={replyContent}
                 onChange={(e) => setReplyContent(e.target.value)}
                 placeholder="Write a thoughtful reply..."
-                className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-2.5 text-body-sm text-white focus:border-[#7DA0FF] focus:outline-none"
+                className="editorial-input p-2.5 text-[13px]"
               />
               <div className="flex justify-end gap-2">
                 <Button size="sm" variant="secondary" onClick={() => setReplyOpen(false)}>
@@ -188,7 +188,7 @@ function CommentNode({
       </div>
 
       {comment.replies && comment.replies.length > 0 && (
-        <div className="pl-5 md:pl-8 flex flex-col gap-3">
+        <div className="ml-4 pl-4 md:ml-5 md:pl-5 border-l border-[var(--border-strong)] flex flex-col gap-3">
           {comment.replies.map((child) => (
             <CommentNode key={child.id} comment={child} discussionId={discussionId} />
           ))}
@@ -198,7 +198,9 @@ function CommentNode({
       <Modal open={reportOpen} onClose={() => setReportOpen(false)} title="Report comment">
         {reportSent ? (
           <div className="flex flex-col gap-3">
-            <p className="text-body-md text-[#2FC941]">Comment reported for moderation review.</p>
+            <p className="text-[14px] text-emerald-600 dark:text-emerald-400">
+              Comment reported for moderation review.
+            </p>
             <Button size="sm" variant="secondary" onClick={() => setReportOpen(false)}>
               Close
             </Button>
@@ -214,7 +216,7 @@ function CommentNode({
             <select
               value={reportCategory}
               onChange={(e) => setReportCategory(e.target.value as ReportCategory)}
-              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-3 py-2 text-body-md text-white"
+              className="editorial-input px-3 py-2 text-[14px]"
             >
               <option value="spam">Spam</option>
               <option value="harassment">Harassment</option>
@@ -230,7 +232,7 @@ function CommentNode({
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
               placeholder="Reason..."
-              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-3 text-body-md text-white"
+              className="editorial-input p-3 text-[14px]"
             />
             <div className="flex justify-end gap-2">
               <Button size="sm" variant="secondary" onClick={() => setReportOpen(false)}>

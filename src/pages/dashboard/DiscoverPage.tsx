@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { MessageSquarePlus, Search } from 'lucide-react';
+import { MessageSquarePlus, Search, Users } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { AppShell } from '../../components/layout/AppShell';
 import { discussionSchema } from '../../lib/validators';
@@ -104,16 +104,13 @@ export function DiscoverPage() {
 
   return (
     <AppShell>
-      <header className="flex flex-col gap-gutter-md">
+      <header className="flex flex-col gap-4 pb-5 border-b border-[var(--border-hairline)]">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-widest text-[#7DA0FF]">
-              DISCOVER FEED
-            </p>
-            <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-white">
+            <h1 className="font-headline text-[24px] sm:text-[28px] font-semibold text-[var(--ink-primary)]">
               Welcome back, {profile?.full_name.split(' ')[0] ?? 'friend'}
             </h1>
-            <p className="font-body text-body-md text-[#9AAAC2]">
+            <p className="text-[14px] text-[var(--ink-muted)] mt-0.5">
               {userInterestNames.length > 0
                 ? `Curated around ${userInterestNames.slice(0, 3).join(', ')}.`
                 : 'Explore communities and start calm, thoughtful discussions.'}
@@ -134,18 +131,18 @@ export function DiscoverPage() {
           }}
         >
           <label className="relative flex items-center">
-            <Search className="w-5 h-5 text-[#9AAAC2] absolute left-4 pointer-events-none" />
+            <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3.5 pointer-events-none" />
             <input
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search people, communities, discussions, or interests..."
-              className="w-full rounded-full bg-[#0B0F1A] border border-white/10 pl-12 pr-4 py-3 text-body-md text-white placeholder:text-[#9AAAC2]/55 focus:border-[#7DA0FF] focus:outline-none"
+              placeholder="Search people, communities, discussions, or topics..."
+              className="editorial-input pl-10 pr-4 py-2.5 text-[14px]"
             />
           </label>
         </form>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
           <FilterChip
             label="All"
             selected={selectedInterest === 'All'}
@@ -162,43 +159,38 @@ export function DiscoverPage() {
         </div>
       </header>
 
-      <section className="flex flex-col gap-gutter-md">
+      <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-headline text-title-lg text-white">Recommended communities</h2>
-          <Link to="/communities" className="font-mono text-[12px] text-[#7DA0FF] hover:underline">
+          <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">
+            Recommended circles
+          </h2>
+          <Link to="/communities" className="text-[13px] font-medium text-[var(--accent)] hover:underline">
             See all →
           </Link>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {recommendedCommunities.slice(0, 2).map((c) => (
-            <Card key={c.id} className="p-5 flex flex-col justify-between gap-4 hover:border-[#7DA0FF]/45 transition-colors">
-              <div className="flex flex-col gap-2">
+            <Card key={c.id} className="p-4 flex flex-col justify-between gap-3 hover:border-[var(--border-strong)] transition-colors">
+              <div className="flex flex-col gap-1.5">
                 <div className="flex items-start justify-between gap-2">
                   <Link
                     to={`/communities/${c.id}`}
-                    className="font-title text-title-md text-white hover:text-[#7DA0FF]"
+                    className="text-[15px] font-semibold text-[var(--ink-primary)] hover:text-[var(--accent)]"
                   >
                     {c.name}
                   </Link>
                   <Badge>{c.category}</Badge>
                 </div>
-                <p className="font-mono text-[11px] text-[#9AAAC2] tabular-nums">
-                  {c.member_count} members • {c.languages}
-                </p>
-                <p className="font-body text-body-md text-[#9AAAC2] line-clamp-2">
-                  {c.description}
-                </p>
+                <p className="text-[13px] text-[var(--ink-muted)] line-clamp-2">{c.description}</p>
               </div>
-              <footer className="flex items-center justify-between pt-3 border-t border-white/10">
-                <Link
-                  to={`/communities/${c.id}`}
-                  className="font-mono text-[11px] text-[#7DA0FF] hover:underline"
-                >
-                  Open room
-                </Link>
+              <footer className="flex items-center justify-between pt-2.5 border-t border-[var(--border-hairline)]">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
+                  <Users className="w-3.5 h-3.5" />
+                  {c.member_count} • {c.languages}
+                </span>
                 <Button
                   size="sm"
-                  variant={c.is_member ? 'success' : 'primary'}
+                  variant={c.is_member ? 'success' : 'secondary'}
                   disabled={joinMutation.isPending}
                   onClick={() => joinMutation.mutate({ id: c.id, isMember: Boolean(c.is_member) })}
                 >
@@ -210,16 +202,18 @@ export function DiscoverPage() {
         </div>
       </section>
 
-      <section className="flex flex-col gap-gutter-md">
+      <section className="flex flex-col gap-3.5">
         <div className="flex items-center justify-between">
-          <h2 className="font-headline text-title-lg text-white">Recent discussions</h2>
-          <Link to="/discussions" className="font-mono text-[12px] text-[#7DA0FF] hover:underline">
+          <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">
+            Recent discussions
+          </h2>
+          <Link to="/discussions" className="text-[13px] font-medium text-[var(--accent)] hover:underline">
             All discussions →
           </Link>
         </div>
 
         {discussionsLoading ? (
-          <Card className="p-6 text-body-md text-[#9AAAC2]">Loading discussions...</Card>
+          <Card className="p-6 text-[14px] text-[var(--ink-muted)]">Loading discussions...</Card>
         ) : filteredDiscussions.length === 0 ? (
           <EmptyState
             icon={<MessageSquarePlus className="w-5 h-5" />}
@@ -240,13 +234,8 @@ export function DiscoverPage() {
       >
         <form onSubmit={handleSubmit(onCreateDiscussion)} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-              Community
-            </span>
-            <select
-              {...register('community_id')}
-              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-3 py-2.5 text-body-md text-white"
-            >
+            <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Community</span>
+            <select {...register('community_id')} className="editorial-input px-3 py-2.5 text-[14px]">
               <option value="">Select community...</option>
               {communities.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -255,18 +244,13 @@ export function DiscoverPage() {
               ))}
             </select>
             {errors.community_id && (
-              <span className="text-body-sm text-[#FF5F54]">{errors.community_id.message}</span>
+              <span className="text-[12px] text-red-500">{errors.community_id.message}</span>
             )}
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-              Channel
-            </span>
-            <select
-              {...register('channel')}
-              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-3 py-2.5 text-body-md text-white"
-            >
+            <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Channel</span>
+            <select {...register('channel')} className="editorial-input px-3 py-2.5 text-[14px]">
               {(activeCommunityObj?.channels ?? ['# general']).map((ch) => (
                 <option key={ch} value={ch}>
                   {ch}
@@ -276,36 +260,32 @@ export function DiscoverPage() {
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-              Title
-            </span>
+            <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Title</span>
             <input
               type="text"
               {...register('title')}
               placeholder="What would you like to explore?"
-              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2.5 text-body-md text-white"
+              className="editorial-input px-3.5 py-2.5 text-[14px]"
             />
             {errors.title && (
-              <span className="text-body-sm text-[#FF5F54]">{errors.title.message}</span>
+              <span className="text-[12px] text-red-500">{errors.title.message}</span>
             )}
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-              Thoughts
-            </span>
+            <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Thoughts</span>
             <textarea
               rows={4}
               {...register('content')}
               placeholder="Give context so others can reply thoughtfully..."
-              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-3 text-body-md text-white"
+              className="editorial-input p-3 text-[14px]"
             />
             {errors.content && (
-              <span className="text-body-sm text-[#FF5F54]">{errors.content.message}</span>
+              <span className="text-[12px] text-red-500">{errors.content.message}</span>
             )}
           </label>
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex justify-end gap-2.5 pt-2">
             <Button variant="secondary" size="sm" onClick={() => setComposerOpen(false)}>
               Cancel
             </Button>

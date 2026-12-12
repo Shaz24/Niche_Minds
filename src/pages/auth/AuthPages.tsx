@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { KeyRound, Lock } from 'lucide-react';
+import { KeyRound, Lock, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { z } from 'zod';
 import {
   forgotPasswordSchema,
@@ -39,37 +39,83 @@ function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <main className="min-h-screen bg-[#070A12] atmos-grid-bg flex flex-col items-center justify-center px-gutter-md py-12 relative overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-36 left-1/2 -translate-x-1/2 w-[720px] h-[380px] rounded-full bg-[#3156C4]/25 blur-[130px]"
-      />
-
-      <Card className="relative z-10 w-full max-w-md overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.65),0_0_50px_rgba(49,86,196,0.2)]">
-        <div className="h-10 px-4 border-b border-white/10 bg-white/[0.02] flex items-center justify-between gap-3">
-          <span className="font-mono text-[10px] tracking-widest text-[#7DA0FF]">
-            {label}
-          </span>
-          <ThemeToggle compact className="w-7 h-7" />
+    <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] grid grid-cols-1 lg:grid-cols-2 atmos-grid-bg">
+      {/* Left Brand Manifesto Panel (Desktop) */}
+      <aside className="hidden lg:flex flex-col justify-between p-12 border-r border-[var(--border-hairline)] bg-[var(--bg-card)]/60 backdrop-blur-sm">
+        <div className="flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2.5">
+            <BrandLogo size="md" />
+            <span className="font-display font-semibold text-[18px] text-[var(--ink-primary)]">
+              oneUPONzero
+            </span>
+          </Link>
+          <ThemeToggle compact />
         </div>
 
-        <div className="p-7 sm:p-8 flex flex-col gap-6">
-          <div className="flex flex-col items-center text-center gap-2">
-            <Link to="/" className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-              <BrandLogo size="lg" />
-            </Link>
-            <h1 className="font-headline text-headline-md text-white">{title}</h1>
-            <p className="font-body text-body-md text-[#9AAAC2]">{subtitle}</p>
+        <div className="max-w-md flex flex-col gap-6">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">
+            {label}
+          </p>
+          <h2 className="font-display text-[36px] leading-[1.12] font-semibold text-[var(--ink-primary)]">
+            Find your kind of curious.
+          </h2>
+          <p className="text-[15px] leading-relaxed text-[var(--ink-muted)]">
+            Built for introverted students and young builders in Odisha and around the world who
+            prefer slow, thoughtful text conversations over viral feeds.
+          </p>
+
+          <div className="flex flex-col gap-3 pt-2">
+            {[
+              { icon: Sparkles, text: '85+ curated topics & 4,500+ OpenAlex research subjects' },
+              { icon: Users, text: 'Symmetric matching based on interests, topics & language' },
+              { icon: ShieldCheck, text: 'Private email protection, blocking & community moderation' },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.text} className="flex items-center gap-3 text-[13.5px] text-[var(--ink-secondary)]">
+                  <span className="w-8 h-8 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                    <Icon className="w-4 h-4" />
+                  </span>
+                  <span>{item.text}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <p className="font-mono text-[12px] text-[var(--ink-muted)]">
+          © 2026 oneUPONzero • Free forever.
+        </p>
+      </aside>
+
+      {/* Right Auth Form Column */}
+      <section className="flex flex-col items-center justify-center px-4 py-10 relative">
+        <div className="lg:hidden w-full max-w-md flex items-center justify-between mb-6">
+          <Link to="/" className="flex items-center gap-2">
+            <BrandLogo size="sm" />
+            <span className="font-display font-semibold text-[16px]">oneUPONzero</span>
+          </Link>
+          <ThemeToggle compact />
+        </div>
+
+        <Card className="w-full max-w-md p-6 sm:p-8 flex flex-col gap-6">
+          <div className="flex flex-col gap-1.5">
+            <span className="font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">
+              {label}
+            </span>
+            <h1 className="font-headline text-[24px] font-semibold text-[var(--ink-primary)]">
+              {title}
+            </h1>
+            <p className="text-[14px] text-[var(--ink-muted)]">{subtitle}</p>
           </div>
           {children}
-        </div>
-      </Card>
+        </Card>
+      </section>
     </main>
   );
 }
 
-const inputCls =
-  'w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2.5 text-body-md text-white placeholder:text-[#9AAAC2]/50 focus:border-[#7DA0FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DA0FF]/40';
+const inputCls = 'editorial-input px-3.5 py-2.5 text-[14px]';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -117,31 +163,39 @@ export function LoginPage() {
       subtitle="Log in to continue your conversations on oneUPONzero."
     >
       <Button variant="secondary" onClick={handleGoogle} className="w-full">
-        <KeyRound className="w-4 h-4 text-[#7DA0FF]" />
+        <KeyRound className="w-4 h-4 text-[var(--accent)]" />
         <span>Continue with Google</span>
       </Button>
 
       <div className="flex items-center gap-3">
-        <div className="h-px flex-1 bg-white/10" />
-        <span className="font-mono text-[11px] text-[#9AAAC2]">or with email</span>
-        <div className="h-px flex-1 bg-white/10" />
+        <div className="h-px flex-1 bg-[var(--border-hairline)]" />
+        <span className="font-mono text-[11px] text-[var(--ink-muted)]">or with email</span>
+        <div className="h-px flex-1 bg-[var(--border-hairline)]" />
       </div>
 
       {serverError && (
-        <div role="alert" className="rounded-xl bg-[#FF5F54]/10 border border-[#FF5F54]/40 p-3 text-body-sm text-[#FF5F54]">
+        <div
+          role="alert"
+          className="rounded-xl bg-red-500/10 border border-red-500/30 p-3 text-[13px] text-red-500"
+        >
           {serverError}
         </div>
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1.5">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">Email</span>
+          <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Email</span>
           <input type="email" {...register('email')} placeholder="you@example.com" className={inputCls} />
-          {errors.email && <span className="text-body-sm text-[#FF5F54]">{errors.email.message}</span>}
+          {errors.email && <span className="text-[12px] text-red-500">{errors.email.message}</span>}
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">Password</span>
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Password</span>
+            <Link to="/forgot-password" className="text-[12px] font-medium text-[var(--accent)] hover:underline">
+              Forgot password?
+            </Link>
+          </div>
           <input
             type="password"
             autoComplete="current-password"
@@ -150,24 +204,18 @@ export function LoginPage() {
             className={inputCls}
           />
           {errors.password && (
-            <span className="text-body-sm text-[#FF5F54]">{errors.password.message}</span>
+            <span className="text-[12px] text-red-500">{errors.password.message}</span>
           )}
         </label>
 
-        <div className="flex items-center justify-end">
-          <Link to="/forgot-password" className="font-label text-label-md text-[#7DA0FF] hover:underline">
-            Forgot password?
-          </Link>
-        </div>
-
-        <Button type="submit" disabled={isSubmitting} className="w-full py-3">
+        <Button type="submit" disabled={isSubmitting} className="w-full py-2.5">
           {isSubmitting ? 'Logging in...' : 'Log in'}
         </Button>
       </form>
 
-      <p className="text-center font-body text-body-sm text-[#9AAAC2]">
+      <p className="text-center text-[13px] text-[var(--ink-muted)]">
         New to oneUPONzero?{' '}
-        <Link to="/signup" className="font-label text-[#7DA0FF] hover:underline">
+        <Link to="/signup" className="font-semibold text-[var(--accent)] hover:underline">
           Create a free account
         </Link>
       </p>
@@ -221,13 +269,16 @@ export function SignupPage() {
       subtitle="Free forever. Find your kind of curious."
     >
       {serverError && (
-        <div role="alert" className="rounded-xl bg-[#FF5F54]/10 border border-[#FF5F54]/40 p-3 text-body-sm text-[#FF5F54]">
+        <div
+          role="alert"
+          className="rounded-xl bg-red-500/10 border border-red-500/30 p-3 text-[13px] text-red-500"
+        >
           {serverError}
         </div>
       )}
 
       {confirmationSent ? (
-        <div className="rounded-xl bg-[#2FC941]/10 border border-[#2FC941]/40 p-4 text-body-md text-[#2FC941] flex flex-col gap-3">
+        <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-4 text-[14px] text-emerald-700 dark:text-emerald-400 flex flex-col gap-3">
           <p>Check your inbox to verify your email address, then log in to begin onboarding.</p>
           <Link to="/login">
             <Button size="sm" variant="secondary">
@@ -238,50 +289,40 @@ export function SignupPage() {
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-              Full name
-            </span>
+            <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Full name</span>
             <input type="text" {...register('fullName')} placeholder="Arjun Mohanty" className={inputCls} />
             {errors.fullName && (
-              <span className="text-body-sm text-[#FF5F54]">{errors.fullName.message}</span>
+              <span className="text-[12px] text-red-500">{errors.fullName.message}</span>
             )}
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-              Username
-            </span>
+            <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Username</span>
             <input type="text" {...register('username')} placeholder="arjun_curious" className={inputCls} />
             {errors.username && (
-              <span className="text-body-sm text-[#FF5F54]">{errors.username.message}</span>
+              <span className="text-[12px] text-red-500">{errors.username.message}</span>
             )}
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-              Email
-            </span>
+            <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Email</span>
             <input type="email" {...register('email')} placeholder="arjun@example.com" className={inputCls} />
             {errors.email && (
-              <span className="text-body-sm text-[#FF5F54]">{errors.email.message}</span>
+              <span className="text-[12px] text-red-500">{errors.email.message}</span>
             )}
           </label>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="flex flex-col gap-1.5">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-                Password
-              </span>
+              <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Password</span>
               <input type="password" {...register('password')} placeholder="Min 8 chars" className={inputCls} />
               {errors.password && (
-                <span className="text-body-sm text-[#FF5F54]">{errors.password.message}</span>
+                <span className="text-[12px] text-red-500">{errors.password.message}</span>
               )}
             </label>
 
             <label className="flex flex-col gap-1.5">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-                Confirm
-              </span>
+              <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Confirm</span>
               <input
                 type="password"
                 {...register('confirmPassword')}
@@ -289,7 +330,7 @@ export function SignupPage() {
                 className={inputCls}
               />
               {errors.confirmPassword && (
-                <span className="text-body-sm text-[#FF5F54]">{errors.confirmPassword.message}</span>
+                <span className="text-[12px] text-red-500">{errors.confirmPassword.message}</span>
               )}
             </label>
           </div>
@@ -298,29 +339,29 @@ export function SignupPage() {
             <input
               type="checkbox"
               {...register('agreeTerms')}
-              className="mt-0.5 rounded bg-[#0B0F1A] border-white/20 text-[#7DA0FF] focus:ring-[#7DA0FF]"
+              className="mt-0.5 rounded border-[var(--border-strong)] text-[var(--accent)]"
             />
-            <span className="font-body text-body-sm text-[#9AAAC2]">
+            <span className="text-[13px] text-[var(--ink-muted)]">
               I agree to the{' '}
-              <Link to="/privacy" className="text-[#7DA0FF] hover:underline">
+              <Link to="/privacy" className="text-[var(--accent)] hover:underline">
                 Terms of Service &amp; Privacy Policy
               </Link>
               .
             </span>
           </label>
           {errors.agreeTerms && (
-            <span className="text-body-sm text-[#FF5F54]">{errors.agreeTerms.message}</span>
+            <span className="text-[12px] text-red-500">{errors.agreeTerms.message}</span>
           )}
 
-          <Button type="submit" disabled={isSubmitting} className="w-full mt-2 py-3">
+          <Button type="submit" disabled={isSubmitting} className="w-full mt-1 py-2.5">
             {isSubmitting ? 'Creating account...' : 'Create account'}
           </Button>
         </form>
       )}
 
-      <p className="text-center font-body text-body-sm text-[#9AAAC2]">
+      <p className="text-center text-[13px] text-[var(--ink-muted)]">
         Already have an account?{' '}
-        <Link to="/login" className="font-label text-[#7DA0FF] hover:underline">
+        <Link to="/login" className="font-semibold text-[var(--accent)] hover:underline">
           Log in
         </Link>
       </p>
@@ -360,33 +401,31 @@ export function ForgotPasswordPage() {
       subtitle="Enter your email address and we will send a recovery link."
     >
       {error && (
-        <div role="alert" className="rounded-xl bg-[#FF5F54]/10 border border-[#FF5F54]/40 p-3 text-body-sm text-[#FF5F54]">
+        <div role="alert" className="rounded-xl bg-red-500/10 border border-red-500/30 p-3 text-[13px] text-red-500">
           {error}
         </div>
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1.5">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-            Email address
-          </span>
+          <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Email address</span>
           <input type="email" {...register('email')} placeholder="arjun@example.com" className={inputCls} />
-          {errors.email && <span className="text-body-sm text-[#FF5F54]">{errors.email.message}</span>}
+          {errors.email && <span className="text-[12px] text-red-500">{errors.email.message}</span>}
         </label>
 
-        <Button type="submit" disabled={isSubmitting} className="w-full py-3">
+        <Button type="submit" disabled={isSubmitting} className="w-full py-2.5">
           {isSubmitting ? 'Sending...' : 'Send reset link'}
         </Button>
       </form>
 
       {sent && (
-        <div className="rounded-xl bg-[#2FC941]/10 border border-[#2FC941]/40 p-3 text-body-sm text-[#2FC941]">
+        <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 text-[13px] text-emerald-700 dark:text-emerald-400">
           If an account exists for that email, a reset link has been sent.
         </div>
       )}
 
-      <p className="text-center font-body text-body-sm text-[#9AAAC2]">
-        <Link to="/login" className="font-label text-[#7DA0FF] hover:underline">
+      <p className="text-center text-[13px] text-[var(--ink-muted)]">
+        <Link to="/login" className="font-semibold text-[var(--accent)] hover:underline">
           Back to log in
         </Link>
       </p>
@@ -421,39 +460,36 @@ export function ResetPasswordPage() {
       title="Create new password"
       subtitle="Choose a strong password of at least 8 characters."
     >
-      <div className="flex justify-center">
-        <Lock className="w-5 h-5 text-[#7DA0FF]" />
+      <div className="flex items-center gap-2 text-[13px] text-[var(--ink-muted)]">
+        <Lock className="w-4 h-4 text-[var(--accent)]" />
+        <span>End-to-end encrypted by Supabase Auth</span>
       </div>
       {error && (
-        <div role="alert" className="rounded-xl bg-[#FF5F54]/10 border border-[#FF5F54]/40 p-3 text-body-sm text-[#FF5F54]">
+        <div role="alert" className="rounded-xl bg-red-500/10 border border-red-500/30 p-3 text-[13px] text-red-500">
           {error}
         </div>
       )}
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1.5">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-            New password
-          </span>
+          <span className="text-[12px] font-medium text-[var(--ink-secondary)]">New password</span>
           <input type="password" {...register('password')} className={inputCls} />
           {errors.password && (
-            <span className="text-body-sm text-[#FF5F54]">{errors.password.message}</span>
+            <span className="text-[12px] text-red-500">{errors.password.message}</span>
           )}
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-            Confirm password
-          </span>
+          <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Confirm password</span>
           <input type="password" {...register('confirmPassword')} className={inputCls} />
           {errors.confirmPassword && (
-            <span className="text-body-sm text-[#FF5F54]">{errors.confirmPassword.message}</span>
+            <span className="text-[12px] text-red-500">{errors.confirmPassword.message}</span>
           )}
         </label>
-        <Button type="submit" disabled={isSubmitting} className="w-full py-3">
+        <Button type="submit" disabled={isSubmitting} className="w-full py-2.5">
           Update password
         </Button>
       </form>
       {done && (
-        <div className="rounded-xl bg-[#2FC941]/10 border border-[#2FC941]/40 p-3 text-body-sm text-[#2FC941] flex justify-between items-center">
+        <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 text-[13px] text-emerald-700 dark:text-emerald-400 flex justify-between items-center">
           <span>Password updated.</span>
           <Button size="sm" variant="secondary" onClick={() => navigate('/discover')}>
             Continue

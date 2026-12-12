@@ -2,9 +2,43 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-canvas: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --bg-subtle: #eef2f8;
+  --border-hairline: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --ink-primary: #0f172a;
+  --ink-secondary: #334155;
+  --ink-muted: #64748b;
+  --accent: #3b5bdb;
+  --accent-strong: #2b4bc4;
+  --accent-soft: rgba(59, 91, 219, 0.1);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+html.dark {
+  --bg-canvas: #080b12;
+  --bg-card: #0e1320;
+  --bg-elevated: #131a2b;
+  --bg-subtle: #111726;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --ink-primary: #f1f5f9;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #8b9bb4;
+  --accent: #7da0ff;
+  --accent-strong: #6289f5;
+  --accent-soft: rgba(125, 160, 255, 0.13);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
 @layer base {
   html {
     color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   html.light {
@@ -12,82 +46,74 @@
   }
 
   body {
-    background-color: #070a12;
-    color: #ffffff;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
     font-family: 'Inter', sans-serif;
     transition: background-color 180ms ease, color 180ms ease;
-  }
-
-  html.light body {
-    background-color: #f4f7fc;
-    color: #0f172a;
   }
 
   input,
   textarea,
   select {
-    background-color: #0b0f1a;
-    color: #ffffff;
+    background-color: var(--bg-elevated);
+    color: var(--ink-primary);
+    border-color: var(--border-hairline);
   }
 
-  html.light input,
-  html.light textarea,
-  html.light select {
-    background-color: #ffffff;
-    color: #0f172a;
-    border-color: rgba(15, 23, 42, 0.14);
-  }
-
-  html.light input::placeholder,
-  html.light textarea::placeholder {
-    color: #64748b;
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--ink-muted);
   }
 }
 
 .atmos-grid-bg {
-  background-image: radial-gradient(rgba(125, 160, 255, 0.08) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-color: var(--bg-canvas);
+  background-image:
+    linear-gradient(to right, rgba(125, 160, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(125, 160, 255, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
 }
 
 html.light .atmos-grid-bg {
-  background-image: radial-gradient(rgba(47, 88, 204, 0.13) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-color: var(--bg-canvas);
+  background-image:
+    linear-gradient(to right, rgba(59, 91, 219, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 91, 219, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
 }
 
-.atmos-glass {
-  background: rgba(13, 17, 28, 0.84);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 20px 50px rgba(0, 0, 0, 0.45);
+.editorial-input {
+  width: 100%;
+  border-radius: 12px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-primary);
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
 }
 
-html.light .atmos-glass {
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(15, 23, 42, 0.1);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 16px 36px rgba(15, 23, 42, 0.08);
+.editorial-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-/* Light theme semantic overrides for dark-first surfaces & ink */
+/* Backwards-compatible Light Mode overrides for any residual dark-first classes */
 html.light .bg-\[\#070A12\],
 html.light .bg-\[\#05070D\],
 html.light .bg-surface {
-  background-color: #f4f7fc !important;
+  background-color: var(--bg-canvas) !important;
 }
 
 html.light .bg-\[\#070A12\]\/80,
 html.light .bg-\[\#070A12\]\/85 {
-  background-color: rgba(244, 247, 252, 0.86) !important;
+  background-color: rgba(248, 250, 252, 0.88) !important;
 }
 
 html.light .bg-\[\#0B0F1A\],
 html.light .bg-\[\#0B0F1A\]\/80,
 html.light .bg-\[\#0B0F1A\]\/90,
 html.light .bg-\[\#090D16\] {
-  background-color: #eef2fa !important;
+  background-color: var(--bg-elevated) !important;
 }
 
 html.light .bg-\[\#0D111C\],
@@ -95,7 +121,7 @@ html.light .bg-\[\#0D111C\]\/80,
 html.light .bg-\[\#0D111C\]\/88,
 html.light .bg-\[\#0D111C\]\/90,
 html.light .bg-\[\#0D111C\]\/95 {
-  background-color: rgba(255, 255, 255, 0.94) !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
 }
 
 html.light .bg-\[\#0F1A38\],
@@ -105,7 +131,7 @@ html.light .bg-\[\#0F1A38\]\/80,
 html.light .bg-\[\#0F1A38\]\/95,
 html.light .bg-\[\#121D3B\],
 html.light .bg-\[\#142042\] {
-  background-color: #e8eefc !important;
+  background-color: #ebf0ff !important;
 }
 
 html.light .bg-white\/\[0\.02\],
@@ -118,7 +144,7 @@ html.light .hover\:bg-white\/\[0\.04\]:hover,
 html.light .hover\:bg-white\/\[0\.05\]:hover,
 html.light .hover\:bg-white\/\[0\.06\]:hover,
 html.light .hover\:bg-white\/\[0\.08\]:hover {
-  background-color: rgba(15, 23, 42, 0.045) !important;
+  background-color: rgba(15, 23, 42, 0.04) !important;
 }
 
 html.light .text-white:not(.keep-white),
@@ -133,14 +159,14 @@ html.light .text-\[\#9AAAC2\],
 html.light .text-\[\#9AAAC2\]\/70,
 html.light .text-\[\#9AAAC2\]\/80,
 html.light .text-on-surface-variant {
-  color: #475569 !important;
+  color: #64748b !important;
 }
 
 html.light .text-\[\#7DA0FF\],
 html.light .text-\[\#9AABFF\],
 html.light .hover\:text-\[\#7DA0FF\]:hover,
 html.light .group:hover .group-hover\:text-\[\#9AABFF\] {
-  color: #2f58cc !important;
+  color: #3b5bdb !important;
 }
 
 html.light .text-\[\#65C9FF\] {
@@ -161,11 +187,11 @@ html.light .border-white\/12,
 html.light .border-white\/15,
 html.light .border-white\/20,
 html.light .border-white\/25 {
-  border-color: rgba(15, 23, 42, 0.11) !important;
+  border-color: rgba(15, 23, 42, 0.09) !important;
 }
 
 html.light .hover\:border-white\/25:hover {
-  border-color: rgba(15, 23, 42, 0.22) !important;
+  border-color: rgba(15, 23, 42, 0.18) !important;
 }
 
 html.light .border-\[\#7DA0FF\]\/25,
@@ -175,22 +201,22 @@ html.light .border-\[\#7DA0FF\]\/40,
 html.light .border-\[\#7DA0FF\]\/45,
 html.light .border-\[\#7DA0FF\]\/50,
 html.light .border-\[\#7DA0FF\]\/60 {
-  border-color: rgba(47, 88, 204, 0.28) !important;
+  border-color: rgba(59, 91, 219, 0.25) !important;
 }
 
 html.light .bg-\[\#3156C4\]\/18,
 html.light .bg-\[\#3156C4\]\/22,
 html.light .bg-\[\#3156C4\]\/25,
 html.light .bg-\[\#3156C4\]\/35 {
-  background-color: rgba(59, 102, 219, 0.08) !important;
+  background-color: rgba(59, 91, 219, 0.07) !important;
 }
 
 html.light .bg-\[\#65C9FF\]\/10 {
-  background-color: rgba(2, 132, 199, 0.07) !important;
+  background-color: rgba(2, 132, 199, 0.06) !important;
 }
 
 html.light .bg-white\/10 {
-  background-color: rgba(15, 23, 42, 0.09) !important;
+  background-color: rgba(15, 23, 42, 0.08) !important;
 }
 
 html.light dialog::backdrop {

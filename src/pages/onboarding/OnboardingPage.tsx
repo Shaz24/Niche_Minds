@@ -23,8 +23,9 @@ import { Badge, Button, Card, FilterChip, UserAvatar } from '../../components/ui
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { OpenAlexTopicModal } from '../../components/interests/OpenAlexTopicModal';
 
-const inputCls =
-  'w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2.5 text-body-md text-white placeholder:text-[#9AAAC2]/50 focus:border-[#7DA0FF] focus:outline-none';
+const inputCls = 'editorial-input px-3.5 py-2.5 text-[14px]';
+
+const STEP_LABELS = ['Profile', 'Interests', 'Introduction', 'Languages', 'Ready'];
 
 export function OnboardingPage() {
   const { user, profile, refreshProfile } = useAuth();
@@ -37,7 +38,7 @@ export function OnboardingPage() {
   const [city, setCity] = useState(profile?.city || 'Bhubaneswar');
   const [stateName, setStateName] = useState(profile?.state || 'Odisha');
   const [country, setCountry] = useState(profile?.country || 'India');
-  const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url ?? null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(profile?.avatar_url ?? null);
 
   const [selectedInterestIds, setSelectedInterestIds] = useState<string[]>(
     profile?.interests?.map((i) => i.id) ?? []
@@ -155,46 +156,42 @@ export function OnboardingPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#070A12] atmos-grid-bg relative overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[820px] h-[380px] rounded-full bg-[#3156C4]/22 blur-[140px]"
-      />
-
-      <div className="relative z-10 min-h-screen max-w-3xl mx-auto px-gutter-md md:px-gutter-lg py-12 flex flex-col justify-between gap-gutter-lg">
-        <div className="flex flex-col gap-gutter-lg">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Badge>STEP 0{step} / 05</Badge>
-              <span className="font-mono text-[12px] text-[#9AAAC2]">
-                {step === 1 && 'Personal information'}
-                {step === 2 && 'Select interests'}
-                {step === 3 && 'Personal introduction'}
-                {step === 4 && 'Language preferences'}
-                {step === 5 && 'Ready to explore'}
-              </span>
-            </div>
-            <div className="flex items-center gap-3">
-              {step === 2 && (
-                <span className="font-mono text-[12px] text-[#7DA0FF] tabular-nums">
-                  {selectedInterestIds.length} selected
+    <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] atmos-grid-bg">
+      <div className="min-h-screen max-w-3xl mx-auto px-4 lg:px-6 py-10 flex flex-col justify-between gap-6">
+        <div className="flex flex-col gap-6">
+          {/* Progress Header */}
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <Badge variant="primary">Step {step} of 5</Badge>
+                <span className="text-[13px] font-medium text-[var(--ink-muted)]">
+                  {STEP_LABELS[step - 1]}
                 </span>
-              )}
-              <ThemeToggle compact />
+              </div>
+              <div className="flex items-center gap-3">
+                {step === 2 && (
+                  <span className="font-mono text-[12px] text-[var(--accent)] tabular-nums">
+                    {selectedInterestIds.length} selected
+                  </span>
+                )}
+                <ThemeToggle compact />
+              </div>
             </div>
-          </div>
 
-          <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">
-            <motion.div
-              className="h-full bg-gradient-to-r from-[#7DA0FF] to-[#65C9FF]"
-              initial={false}
-              animate={{ width: `${(step / 5) * 100}%` }}
-              transition={{ duration: 0.3 }}
-            />
+            <div className="grid grid-cols-5 gap-1.5" aria-hidden="true">
+              {[1, 2, 3, 4, 5].map((s) => (
+                <div
+                  key={s}
+                  className={`h-1.5 rounded-full transition-colors duration-300 ${
+                    s <= step ? 'bg-[var(--accent)]' : 'bg-[var(--border-hairline)]'
+                  }`}
+                />
+              ))}
+            </div>
           </div>
 
           {errorMsg && (
-            <div role="alert" className="rounded-xl bg-[#FF5F54]/10 border border-[#FF5F54]/40 p-3 text-body-sm text-[#FF5F54]">
+            <div role="alert" className="rounded-xl bg-red-500/10 border border-red-500/30 p-3 text-[13px] text-red-500">
               {errorMsg}
             </div>
           )}
@@ -202,26 +199,26 @@ export function OnboardingPage() {
           <AnimatePresence mode="wait">
             <motion.div
               key={step}
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.22 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
             >
               {step === 1 && (
                 <Card className="p-6 flex flex-col gap-5">
                   <div>
-                    <h1 className="font-headline text-headline-md text-white">
+                    <h1 className="font-headline text-[22px] font-semibold text-[var(--ink-primary)]">
                       Tell us who you are
                     </h1>
-                    <p className="font-body text-body-md text-[#9AAAC2] mt-1">
+                    <p className="text-[14px] text-[var(--ink-muted)] mt-1">
                       Your name, handle, and city help nearby curious people connect with you.
                     </p>
                   </div>
 
                   <div className="flex items-center gap-4">
-                    <UserAvatar src={avatarUrl} name={fullName || 'Niche Mind'} size="xl" />
-                    <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.05] border border-white/15 font-label text-label-md text-white hover:border-[#7DA0FF]">
-                      <Upload className="w-4 h-4 text-[#7DA0FF]" />
+                    <UserAvatar src={avatarUrl} name={fullName || 'oneUPONzero'} size="xl" />
+                    <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[13px] font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] transition-colors">
+                      <Upload className="w-4 h-4 text-[var(--accent)]" />
                       <span>Upload profile image</span>
                       <input
                         type="file"
@@ -234,9 +231,7 @@ export function OnboardingPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <label className="flex flex-col gap-1.5">
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-                        Full name
-                      </span>
+                      <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Full name</span>
                       <input
                         type="text"
                         value={fullName}
@@ -245,9 +240,7 @@ export function OnboardingPage() {
                       />
                     </label>
                     <label className="flex flex-col gap-1.5">
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-                        Username
-                      </span>
+                      <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Username</span>
                       <input
                         type="text"
                         value={username}
@@ -259,20 +252,11 @@ export function OnboardingPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <label className="flex flex-col gap-1.5">
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-                        City
-                      </span>
-                      <input
-                        type="text"
-                        value={city}
-                        onChange={(e) => setCity(e.target.value)}
-                        className={inputCls}
-                      />
+                      <span className="text-[12px] font-medium text-[var(--ink-secondary)]">City</span>
+                      <input type="text" value={city} onChange={(e) => setCity(e.target.value)} className={inputCls} />
                     </label>
                     <label className="flex flex-col gap-1.5">
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-                        State
-                      </span>
+                      <span className="text-[12px] font-medium text-[var(--ink-secondary)]">State</span>
                       <input
                         type="text"
                         value={stateName}
@@ -281,9 +265,7 @@ export function OnboardingPage() {
                       />
                     </label>
                     <label className="flex flex-col gap-1.5">
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
-                        Country
-                      </span>
+                      <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Country</span>
                       <input
                         type="text"
                         value={country}
@@ -298,35 +280,35 @@ export function OnboardingPage() {
               {step === 2 && (
                 <div className="flex flex-col gap-5">
                   <div>
-                    <h1 className="font-headline text-headline-md text-white">
+                    <h1 className="font-headline text-[22px] font-semibold text-[var(--ink-primary)]">
                       What sparks your curiosity?
                     </h1>
-                    <p className="font-body text-body-md text-[#9AAAC2] mt-1">
-                      Select multiple interests so we can recommend communities and thoughtful people.
+                    <p className="text-[14px] text-[var(--ink-muted)] mt-1">
+                      Select multiple topics so we can recommend circles and thoughtful peers.
                     </p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3">
                     <label className="relative flex-1 min-w-[220px] flex items-center">
-                      <Search className="w-4 h-4 text-[#9AAAC2] absolute left-4 pointer-events-none" />
+                      <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3.5 pointer-events-none" />
                       <input
                         type="search"
                         value={interestSearch}
                         onChange={(e) => setInterestSearch(e.target.value)}
                         placeholder="Search topics (e.g. Mythology, Quantum Physics, Chess, Anime)..."
-                        className="w-full rounded-full bg-[#0B0F1A] border border-white/10 pl-11 pr-4 py-2.5 text-body-md text-white focus:border-[#7DA0FF] focus:outline-none"
+                        className="editorial-input pl-10 pr-4 py-2 text-[14px]"
                       />
                     </label>
                     <Button variant="secondary" size="sm" onClick={() => setCustomModalOpen(true)}>
                       <Plus className="w-4 h-4" />
-                      <span>Request custom interest</span>
+                      <span>OpenAlex / Custom topic</span>
                     </Button>
                   </div>
 
-                  <Card className="p-6 flex flex-col gap-6">
+                  <Card className="p-5 flex flex-col gap-5 max-h-[420px] overflow-y-auto">
                     {groupedInterests.map(([category, items]) => (
-                      <div key={category} className="flex flex-col gap-3">
-                        <h2 className="font-mono text-[11px] uppercase tracking-wider text-[#7DA0FF]">
+                      <div key={category} className="flex flex-col gap-2.5">
+                        <h2 className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
                           {category}
                         </h2>
                         <div className="flex flex-wrap gap-2">
@@ -354,29 +336,29 @@ export function OnboardingPage() {
               {step === 3 && (
                 <Card className="p-6 flex flex-col gap-5">
                   <div>
-                    <h1 className="font-headline text-headline-md text-white">
+                    <h1 className="font-headline text-[22px] font-semibold text-[var(--ink-primary)]">
                       Introduce your mind, not your resume.
                     </h1>
-                    <p className="font-body text-body-md text-[#9AAAC2] mt-1">
+                    <p className="text-[14px] text-[var(--ink-muted)] mt-1">
                       Share what excites you so like-minded people know how to start a conversation.
                     </p>
                   </div>
 
                   <label className="flex flex-col gap-1.5">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+                    <span className="text-[13px] font-medium text-[var(--accent)]">
                       What can you talk about for hours?
                     </span>
                     <textarea
-                      rows={3}
+                      rows={4}
                       value={conversationTopics}
                       onChange={(e) => setConversationTopics(e.target.value)}
-                      placeholder="e.g., Local-first AI for Odia, Samanta Chandrasekhar’s astronomy, and Stoic ethics"
+                      placeholder="e.g., Orbital mechanics, regional Odia poetry, cognitive bias, and indie game design..."
                       className={inputCls}
                     />
                   </label>
 
                   <label className="flex flex-col gap-1.5">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#9AAAC2]">
+                    <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
                       Short personal bio
                     </span>
                     <textarea
@@ -393,15 +375,15 @@ export function OnboardingPage() {
               {step === 4 && (
                 <Card className="p-6 flex flex-col gap-5">
                   <div>
-                    <h1 className="font-headline text-headline-md text-white">
+                    <h1 className="font-headline text-[22px] font-semibold text-[var(--ink-primary)]">
                       Preferred languages
                     </h1>
-                    <p className="font-body text-body-md text-[#9AAAC2] mt-1">
+                    <p className="text-[14px] text-[var(--ink-muted)] mt-1">
                       Choose the languages you feel comfortable reading and conversing in.
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap gap-3">
+                  <div className="flex flex-wrap gap-2.5">
                     {(['English', 'Hindi', 'Odia'] as PreferredLanguage[]).map((lang) => (
                       <FilterChip
                         key={lang}
@@ -423,39 +405,40 @@ export function OnboardingPage() {
               )}
 
               {step === 5 && (
-                <div className="flex flex-col gap-gutter-lg">
+                <div className="flex flex-col gap-6">
                   <header className="flex flex-col items-center text-center gap-3">
-                    <span className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#0F1A38] border border-[#2FC941]/45 text-[#2FC941]">
-                      <CheckCircle2 className="w-7 h-7" />
+                    <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-500/12 border border-emerald-500/30 text-emerald-500">
+                      <CheckCircle2 className="w-6 h-6" />
                     </span>
-                    <h1 className="font-headline text-headline-lg text-white">
+                    <h1 className="font-headline text-[28px] font-semibold text-[var(--ink-primary)]">
                       Welcome to oneUPONzero, {fullName.split(' ')[0] || 'friend'}.
                     </h1>
-                    <p className="font-body text-body-md text-[#9AAAC2] max-w-xl">
-                      Your preferences are saved. Join communities or connect with peers below.
+                    <p className="text-[14.5px] text-[var(--ink-muted)] max-w-xl">
+                      Your preferences are saved. Join circles or connect with peers below.
                     </p>
                   </header>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Card className="p-5 flex flex-col gap-3">
-                      <h2 className="font-mono text-[11px] uppercase tracking-wider text-[#7DA0FF]">
+                      <h2 className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
                         Recommended communities
                       </h2>
-                      {communities.slice(0, 3).map((c) => (
+                      {communities.slice(0, 4).map((c) => (
                         <div
                           key={c.id}
-                          className="rounded-xl bg-[#0B0F1A] border border-white/10 p-3 flex items-center justify-between gap-3"
+                          className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] p-3 flex items-center justify-between gap-3"
                         >
                           <div className="min-w-0">
-                            <p className="font-label text-label-md text-white truncate">{c.name}</p>
-                            <p className="font-mono text-[11px] text-[#9AAAC2]">
-                              {c.member_count} members
+                            <p className="text-[13.5px] font-semibold text-[var(--ink-primary)] truncate">
+                              {c.name}
+                            </p>
+                            <p className="font-mono text-[11px] text-[var(--ink-muted)]">
+                              {c.category}
                             </p>
                           </div>
                           <Button
                             size="sm"
-                            variant={c.is_member ? 'success' : 'primary'}
-                            disabled={c.is_member || joinMutation.isPending}
+                            variant={c.is_member ? 'success' : 'secondary'}
                             onClick={() => joinMutation.mutate(c.id)}
                           >
                             {c.is_member ? 'Joined' : 'Join'}
@@ -465,14 +448,12 @@ export function OnboardingPage() {
                     </Card>
 
                     <Card className="p-5 flex flex-col gap-3">
-                      <h2 className="font-mono text-[11px] uppercase tracking-wider text-[#65C9FF]">
+                      <h2 className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
                         Recommended people
                       </h2>
-                      {connectError && (
-                        <p className="font-body text-[12px] text-[#FF5F54]">{connectError}</p>
-                      )}
+                      {connectError && <p className="text-[12px] text-red-500">{connectError}</p>}
                       {recommendations.length === 0 ? (
-                        <p className="font-body text-body-sm text-[#9AAAC2]">
+                        <p className="text-[13px] text-[var(--ink-muted)]">
                           More curious peers will appear here as members join.
                         </p>
                       ) : (
@@ -482,15 +463,15 @@ export function OnboardingPage() {
                           return (
                             <div
                               key={p.id}
-                              className="rounded-xl bg-[#0B0F1A] border border-white/10 p-3 flex items-center justify-between gap-3"
+                              className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] p-3 flex items-center justify-between gap-3"
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
                                 <UserAvatar src={p.avatar_url} name={p.full_name} size="sm" />
                                 <div className="min-w-0">
-                                  <p className="font-label text-label-md text-white truncate">
+                                  <p className="text-[13.5px] font-semibold text-[var(--ink-primary)] truncate">
                                     {p.full_name}
                                   </p>
-                                  <p className="font-mono text-[11px] text-[#7DA0FF]">
+                                  <p className="font-mono text-[11px] text-[var(--accent)]">
                                     {p.match_percentage}% match
                                   </p>
                                 </div>
@@ -523,7 +504,7 @@ export function OnboardingPage() {
           </AnimatePresence>
         </div>
 
-        <footer className="flex items-center justify-between pt-4 border-t border-white/10">
+        <footer className="flex items-center justify-between pt-4 border-t border-[var(--border-hairline)]">
           {step > 1 && step < 5 ? (
             <Button variant="secondary" onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3 | 4)}>
               Back

@@ -87,18 +87,18 @@ export function OpenAlexTopicModal({
           className="flex flex-col gap-2"
         >
           <label className="relative flex items-center">
-            <Search className="w-4 h-4 text-[#9AAAC2] absolute left-3.5 pointer-events-none" />
+            <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3.5 pointer-events-none" />
             <input
               type="text"
               value={topicInput}
               onChange={(e) => setTopicInput(e.target.value)}
               maxLength={50}
               placeholder="Search OpenAlex or enter custom topic..."
-              className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 pl-10 pr-4 py-2.5 text-body-md text-white focus:border-[#7DA0FF] focus:outline-none"
+              className="editorial-input pl-10 pr-4 py-2.5 text-body-md"
             />
           </label>
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[11px] text-[#9AAAC2]">
+            <span className="font-mono text-[11px] text-[var(--ink-muted)]">
               {topicInput.trim().length >= 2
                 ? 'Pick an OpenAlex match below or add directly:'
                 : 'Type any subject (e.g. Mythology, Quantum, Botany)'}
@@ -125,12 +125,12 @@ export function OpenAlexTopicModal({
 
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-[#7DA0FF]">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-[var(--accent)]">
               <Sparkles className="w-3 h-3" />
               <span>OpenAlex Topic Index</span>
             </span>
             {isFetching && (
-              <span className="font-mono text-[10px] text-[#9AAAC2]">Searching...</span>
+              <span className="font-mono text-[10px] text-[var(--ink-muted)]">Searching...</span>
             )}
           </div>
 
@@ -138,11 +138,13 @@ export function OpenAlexTopicModal({
             {openAlexResults.map((topic) => (
               <div
                 key={topic.id}
-                className="rounded-xl bg-[#0B0F1A] border border-white/10 p-3 flex flex-col gap-1.5"
+                className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] p-3 flex flex-col gap-1.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="font-label text-label-md text-white">{topic.name}</p>
+                    <p className="font-label text-label-md text-[var(--ink-primary)]">
+                      {topic.name}
+                    </p>
                     <Badge variant="muted" className="mt-1">
                       {topic.field}
                     </Badge>
@@ -160,7 +162,7 @@ export function OpenAlexTopicModal({
                 </div>
 
                 {topic.description && (
-                  <p className="font-body text-[12px] text-[#9AAAC2] line-clamp-2">
+                  <p className="font-body text-[12px] text-[var(--ink-muted)] line-clamp-2">
                     {topic.description}
                   </p>
                 )}
@@ -170,7 +172,7 @@ export function OpenAlexTopicModal({
                     href={topic.wikipediaUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-mono text-[11px] text-[#65C9FF] hover:underline w-fit"
+                    className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--accent)] hover:underline w-fit"
                   >
                     <span>Wikipedia reference</span>
                     <ExternalLink className="w-3 h-3" />

@@ -16,7 +16,7 @@ import {
 } from '../../services/discussion.service';
 import { DiscussionCard } from '../../components/discussions/DiscussionCard';
 import { CommentTree } from '../../components/discussions/CommentTree';
-import { Button, Card, EmptyState, Modal } from '../../components/ui/primitives';
+import { Button, Card, EmptyState, Modal, SegmentedTabs } from '../../components/ui/primitives';
 
 export function DiscussionsFeedPage() {
   const { user } = useAuth();
@@ -69,16 +69,13 @@ export function DiscussionsFeedPage() {
 
   return (
     <AppShell>
-      <header className="flex flex-col gap-4 pb-4 border-b border-white/10">
+      <header className="flex flex-col gap-4 pb-5 border-b border-[var(--border-hairline)]">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-widest text-[#7DA0FF]">
-              REALTIME THREADS
-            </p>
-            <h1 className="font-headline text-headline-lg-mobile lg:text-headline-md text-white">
+            <h1 className="font-headline text-[24px] sm:text-[28px] font-semibold text-[var(--ink-primary)]">
               Discussion rooms
             </h1>
-            <p className="font-body text-body-md text-[#9AAAC2]">
+            <p className="text-[14px] text-[var(--ink-muted)] mt-0.5">
               Chronological and community-driven conversations.
             </p>
           </div>
@@ -90,53 +87,30 @@ export function DiscussionsFeedPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="relative flex-1 min-w-[220px] flex items-center">
-            <Search className="w-4 h-4 text-[#9AAAC2] absolute left-4 pointer-events-none" />
+            <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3.5 pointer-events-none" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search discussions..."
-              className="w-full rounded-full bg-[#0B0F1A] border border-white/10 pl-11 pr-4 py-2.5 text-body-md text-white focus:border-[#7DA0FF] focus:outline-none"
+              className="editorial-input pl-10 pr-4 py-2 text-[14px]"
             />
           </label>
 
-          <div
-            role="tablist"
-            aria-label="Sort discussions"
-            className="inline-flex items-center gap-1 p-1 rounded-full bg-[#0B0F1A] border border-white/10"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={sort === 'latest'}
-              onClick={() => setSort('latest')}
-              className={`px-4 py-1.5 rounded-full font-mono text-[12px] transition-colors ${
-                sort === 'latest'
-                  ? 'bg-[#0F1A38] text-[#7DA0FF] border border-[#7DA0FF]/40'
-                  : 'text-[#9AAAC2] hover:text-white'
-              }`}
-            >
-              Latest
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={sort === 'popular'}
-              onClick={() => setSort('popular')}
-              className={`px-4 py-1.5 rounded-full font-mono text-[12px] transition-colors ${
-                sort === 'popular'
-                  ? 'bg-[#0F1A38] text-[#7DA0FF] border border-[#7DA0FF]/40'
-                  : 'text-[#9AAAC2] hover:text-white'
-              }`}
-            >
-              Popular
-            </button>
-          </div>
+          <SegmentedTabs
+            ariaLabel="Sort discussions"
+            value={sort}
+            onChange={setSort}
+            tabs={[
+              { id: 'latest', label: 'Latest' },
+              { id: 'popular', label: 'Popular' },
+            ]}
+          />
         </div>
       </header>
 
       {isLoading ? (
-        <Card className="p-6 text-body-md text-[#9AAAC2]">Loading discussions...</Card>
+        <Card className="p-6 text-[14px] text-[var(--ink-muted)]">Loading discussions...</Card>
       ) : discussions.length === 0 ? (
         <EmptyState
           icon={<MessageSquarePlus className="w-5 h-5" />}
@@ -145,7 +119,7 @@ export function DiscussionsFeedPage() {
           action={<Button onClick={() => setComposerOpen(true)}>Start discussion</Button>}
         />
       ) : (
-        <div className="flex flex-col gap-gutter-md">
+        <div className="flex flex-col gap-4">
           {discussions.map((d) => (
             <DiscussionCard key={d.id} discussion={d} />
           ))}
@@ -163,7 +137,7 @@ export function DiscussionsFeedPage() {
           <select
             value={communityId || communities[0]?.id || ''}
             onChange={(e) => setCommunityId(e.target.value)}
-            className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-3 py-2.5 text-body-md text-white"
+            className="editorial-input px-3 py-2.5 text-[14px]"
           >
             {communities.map((c) => (
               <option key={c.id} value={c.id}>
@@ -177,7 +151,7 @@ export function DiscussionsFeedPage() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Discussion title"
-            className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 px-4 py-2.5 text-body-md text-white"
+            className="editorial-input px-3.5 py-2.5 text-[14px]"
           />
           <textarea
             rows={4}
@@ -185,9 +159,9 @@ export function DiscussionsFeedPage() {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Share your perspective..."
-            className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-3 text-body-md text-white"
+            className="editorial-input p-3 text-[14px]"
           />
-          <div className="flex justify-end gap-3">
+          <div className="flex justify-end gap-2.5">
             <Button variant="secondary" size="sm" onClick={() => setComposerOpen(false)}>
               Cancel
             </Button>
@@ -241,14 +215,14 @@ export function DiscussionDetailPage() {
 
   return (
     <AppShell activeDiscussionId={id}>
-      <Link to="/discussions" className="font-mono text-[12px] text-[#7DA0FF] hover:underline">
+      <Link to="/discussions" className="text-[13px] font-medium text-[var(--accent)] hover:underline">
         ← Back to discussions
       </Link>
 
       {isLoading ? (
-        <Card className="p-6 text-body-md text-[#9AAAC2]">Loading thread...</Card>
+        <Card className="p-6 text-[14px] text-[var(--ink-muted)]">Loading thread...</Card>
       ) : !discussion ? (
-        <Card className="p-6 text-body-md text-[#9AAAC2]">Discussion not found or removed.</Card>
+        <Card className="p-6 text-[14px] text-[var(--ink-muted)]">Discussion not found or removed.</Card>
       ) : (
         <>
           <DiscussionCard
@@ -258,7 +232,7 @@ export function DiscussionDetailPage() {
           />
 
           <Card className="p-5 lg:p-6 flex flex-col gap-5">
-            <h2 className="font-headline text-title-lg text-white">
+            <h2 className="text-[16px] font-semibold text-[var(--ink-primary)]">
               Replies ({flatComments.length})
             </h2>
 
@@ -277,7 +251,7 @@ export function DiscussionDetailPage() {
                   value={replyContent}
                   onChange={(e) => setReplyContent(e.target.value)}
                   placeholder="Add a thoughtful reply... (use @username to mention someone)"
-                  className="w-full rounded-xl bg-[#0B0F1A] border border-white/10 p-3 text-body-md text-white placeholder:text-[#9AAAC2]/55 focus:border-[#7DA0FF] focus:outline-none"
+                  className="editorial-input p-3 text-[14px]"
                 />
                 <div className="flex justify-end">
                   <Button type="submit" size="sm" disabled={replyMutation.isPending}>
@@ -288,7 +262,7 @@ export function DiscussionDetailPage() {
             )}
 
             {commentTree.length === 0 ? (
-              <p className="font-body text-body-md text-[#9AAAC2]">
+              <p className="text-[14px] text-[var(--ink-muted)]">
                 No replies yet — share the first thoughtful response.
               </p>
             ) : (

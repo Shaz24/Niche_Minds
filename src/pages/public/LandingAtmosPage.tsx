@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
-  ArrowUpRight,
+  ArrowRight,
   ChevronDown,
   Compass,
   Globe2,
@@ -17,72 +17,76 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { isSupabaseConfigured } from '../../integrations/supabase/client';
 import { listCommunities } from '../../services/community.service';
-import { Badge, Button } from '../../components/ui/primitives';
+import { Badge, Button, Card } from '../../components/ui/primitives';
 import { BrandLogo } from '../../components/ui/BrandLogo';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
 
 type PreviewTab = 'overview' | 'communities' | 'matching' | 'discussions';
 
+const TOPIC_REALMS = [
+  'Mythology & Epics',
+  'Quantum Physics',
+  'Artificial Intelligence',
+  'Neuroscience',
+  'Stoic Philosophy',
+  'Indian History',
+  'World Cinema',
+  'Anime & Manga',
+  'Creative Writing',
+  'Architecture',
+  'Chess & Strategy',
+  'Sustainability',
+];
+
 const PREVIEW_PROMPTS = [
   {
-    id: 'nlp',
-    question: 'Who shares my curiosity in local-first AI & Odia literature?',
+    id: 'cosmos',
+    question: 'Who around Odisha discusses backyard astronomy & Samanta Chandrasekhar?',
     answer:
-      'Found 14 curious minds in Bhubaneswar & Cuttack with 88–96% interest compatibility. AI Explorers and Philosophy Corner have active discussions tonight.',
+      'Space & The Unknown brings together students from NIT Rourkela, Bhubaneswar, and Cuttack comparing historical naked-eye lunar tables against modern orbital ephemeris.',
     highlights: [
-      { label: 'Ananya Panda • IIT Bhubaneswar', meta: '94% match • AI, Odia NLP, Cognitive Science' },
-      { label: 'Meera Senapati • Ravenshaw Univ', meta: '89% match • Odia Literature, Stoic Ethics' },
+      { label: 'Space & The Unknown', meta: '# orbital-math • Calm reading & gear notes' },
+      { label: 'Transparent peer score', meta: '94% overlap across interests, languages & city' },
     ],
   },
   {
-    id: 'cosmos',
-    question: 'What is active right now in Space & The Unknown?',
+    id: 'myth',
+    question: 'Where can I compare Indian, Greek, and Norse mythology without surface-level memes?',
     answer:
-      '3 active threads tonight, including a deep comparison of Samanta Chandrasekhar’s 19th-century Khandapada lunar tables against JPL Horizons orbital ephemeris.',
+      'Mythology & Folklore explores ancient epics, regional Odia folktales, and comparative symbolism alongside 85+ curated topic realms and 4,500+ OpenAlex research subjects.',
     highlights: [
-      { label: 'Rohan Das • NIT Rourkela', meta: 'Moderator • Orbital Math & Backyard Telescopes' },
-      { label: '# orbital-math • 14 thoughtful replies', meta: 'English • Zero algorithmic noise' },
+      { label: 'Mythology & Folklore', meta: 'English, Hindi & Odia • Primary sources welcome' },
+      { label: 'Click-to-verify links', meta: 'Wikipedia & research links right in threads' },
     ],
   },
   {
     id: 'scoring',
     question: 'How does oneUPONzero match people without swiping?',
     answer:
-      'Every match is calculated transparently in PostgreSQL: 60% shared interests, 25% conversation topics, 10% language compatibility, and 5% regional proximity.',
+      'Compatibility is symmetric and transparent: 60% shared interests, 25% conversation topics, 10% shared languages, and 5% regional proximity—normalized gracefully if optional fields are blank.',
     highlights: [
-      { label: 'Interests over appearance', meta: 'No appearance ranking or swipe decks' },
-      { label: 'Safety built into every layer', meta: 'Supabase RLS, block controls & moderation' },
+      { label: 'Curiosity over appearance', meta: 'Zero swiping, zero vanity rankings' },
+      { label: 'Safety built in', meta: 'Row-level security, blocking & moderation tools' },
     ],
   },
-];
-
-const REGIONAL_SIGNALS = [
-  { region: 'Bhubaneswar', metric: 'AI Explorers & Tech', status: 'Active circles' },
-  { region: 'Rourkela', metric: 'Space & The Unknown', status: 'Live threads' },
-  { region: 'Cuttack', metric: 'Philosophy & Odia Lit', status: 'Reading circles' },
-  { region: 'Across India', metric: 'Psychology Lab', status: 'Open in EN/HI/OR' },
 ];
 
 const FAQ_ITEMS = [
   {
     q: 'Is oneUPONzero really free?',
-    a: 'Yes. oneUPONzero is 100% free with no subscriptions, no paywalls, and no ad-driven engagement loops.',
+    a: 'Yes. oneUPONzero is 100% free with no subscriptions, no paywalls, and no ad-driven feeds.',
   },
   {
     q: 'Is this a dating app?',
     a: 'No. There is zero swiping and zero appearance-based matching. Connections are built purely around shared interests, conversation topics, and languages.',
   },
   {
-    q: 'How does people matching work?',
-    a: 'Our PostgreSQL matching engine scores compatibility transparently: 60% shared interests, 25% conversation topics ("What can you talk about for hours?"), 10% language overlap, and 5% city/state proximity.',
+    q: 'How does matching work?',
+    a: 'Our PostgreSQL matching engine scores compatibility symmetrically: 60% shared interests, 25% conversation topics ("What can you talk about for hours?"), 10% language match, and 5% city/state proximity.',
   },
   {
     q: 'Which languages are supported?',
-    a: 'You can select English, Hindi, and Odia during onboarding and filter communities or peers by preferred language.',
-  },
-  {
-    q: 'How are communities moderated and kept safe?',
-    a: 'Every user can block accounts and report posts, comments, or profiles. Row Level Security hides blocked content at the database layer while moderators review reports.',
+    a: 'You can pick English, Hindi, and Odia during onboarding and filter communities or peers by preferred language.',
   },
 ];
 
@@ -96,15 +100,13 @@ function Reveal({
   className?: string;
 }) {
   const prefersReduced = useReducedMotion();
-  if (prefersReduced) {
-    return <div className={className}>{children}</div>;
-  }
+  if (prefersReduced) return <div className={className}>{children}</div>;
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -114,96 +116,48 @@ function Reveal({
 
 export function LandingAtmosPage() {
   const { user, isConfigured } = useAuth();
-  const [now, setNow] = useState(() => new Date());
   const [previewTab, setPreviewTab] = useState<PreviewTab>('overview');
   const [activePromptIdx, setActivePromptIdx] = useState(0);
-  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const { data: communities = [] } = useQuery({
-    queryKey: ['public-communities'],
+    queryKey: ['public-landing-communities'],
     queryFn: () => listCommunities(),
-    enabled: isSupabaseConfigured,
-  });
-
-  const formattedClock = now.toLocaleTimeString('en-IN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
-
-  const formattedDate = now.toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'long',
+    enabled: Boolean(isConfigured && isSupabaseConfigured),
   });
 
   const activePrompt = PREVIEW_PROMPTS[activePromptIdx];
 
   return (
-    <div className="min-h-screen bg-[#070A12] text-on-surface font-body relative overflow-x-hidden">
-      {/* Atmos Deep Cobalt Horizon Glows */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-48 left-1/2 -translate-x-1/2 w-[960px] h-[520px] rounded-full bg-[#3156C4]/25 blur-[140px]" />
-        <div className="absolute top-[28%] -left-32 w-[480px] h-[480px] rounded-full bg-[#398BFF]/12 blur-[140px]" />
-        <div className="absolute top-[55%] -right-32 w-[520px] h-[520px] rounded-full bg-[#65C9FF]/10 blur-[150px]" />
-      </div>
-
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] relative overflow-x-hidden atmos-grid-bg">
       {!isConfigured && (
-        <div className="relative z-40 bg-primary-container/90 border-b border-primary/50 px-gutter-md py-2 text-center font-body text-body-sm text-on-primary-container">
-          Supabase env vars not set yet — add <code className="font-mono text-secondary">VITE_SUPABASE_URL</code> &amp;{' '}
-          <code className="font-mono text-secondary">VITE_SUPABASE_ANON_KEY</code> to{' '}
-          <code className="font-mono text-secondary">.env</code> to enable live data.
+        <div className="relative z-40 bg-[var(--accent-soft)] border-b border-[var(--accent)]/25 px-4 py-2 text-center font-mono text-[12px]">
+          Supabase not configured — add <code className="text-[var(--accent)]">VITE_SUPABASE_URL</code> &amp;{' '}
+          <code className="text-[var(--accent)]">VITE_SUPABASE_ANON_KEY</code> to <code className="text-[var(--accent)]">.env</code>.
         </div>
       )}
 
-      {/* Atmos Top Status + Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#070A12]/80 backdrop-blur-xl">
-        <div className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-lg h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4 min-w-0">
-            <Link to="/" className="flex items-center gap-2.5 shrink-0">
-              <BrandLogo size="sm" />
-              <span className="font-display font-semibold text-title-md text-white tracking-tight">
-                oneUPONzero
-              </span>
-            </Link>
+      {/* Minimal Sticky Header */}
+      <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/88 backdrop-blur-xl">
+        <div className="max-w-[1200px] mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-2.5 shrink-0">
+            <BrandLogo size="sm" />
+            <span className="font-display font-semibold text-[17px] tracking-tight text-[var(--ink-primary)]">
+              oneUPONzero
+            </span>
+          </Link>
 
-            <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 font-mono text-[11px] text-[#9AAAC2]">
-              <span className="w-2 h-2 rounded-full bg-[#2FC941] animate-pulse" />
-              <span>System active</span>
-              <span className="text-white/30">•</span>
-              <span className="tabular-nums">
-                {formattedDate} • {formattedClock}
-              </span>
-            </div>
-          </div>
-
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-6">
-            <a
-              href="#how-it-works"
-              className="font-label text-label-md text-[#9AAAC2] hover:text-white transition-colors"
-            >
-              How it works
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-7 text-[13.5px] font-medium text-[var(--ink-muted)]">
+            <a href="#features" className="hover:text-[var(--ink-primary)] transition-colors">
+              Features
             </a>
-            <Link
-              to="/communities"
-              className="font-label text-label-md text-[#9AAAC2] hover:text-white transition-colors"
-            >
+            <Link to="/communities" className="hover:text-[var(--ink-primary)] transition-colors">
               Communities
             </Link>
-            <Link
-              to="/about"
-              className="font-label text-label-md text-[#9AAAC2] hover:text-white transition-colors"
-            >
-              About
+            <Link to="/how-it-works" className="hover:text-[var(--ink-primary)] transition-colors">
+              How it works
             </Link>
-            <a
-              href="#faq"
-              className="font-label text-label-md text-[#9AAAC2] hover:text-white transition-colors"
-            >
+            <a href="#faq" className="hover:text-[var(--ink-primary)] transition-colors">
               FAQ
             </a>
           </nav>
@@ -218,12 +172,12 @@ export function LandingAtmosPage() {
               <>
                 <Link
                   to="/login"
-                  className="px-3.5 py-2 rounded-full font-label text-label-md text-[#9AAAC2] hover:text-white transition-colors"
+                  className="px-3 py-1.5 rounded-xl text-[13px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors"
                 >
                   Log in
                 </Link>
                 <Link to="/signup">
-                  <Button size="sm">Find your people</Button>
+                  <Button size="sm">Join free</Button>
                 </Link>
               </>
             )}
@@ -232,350 +186,297 @@ export function LandingAtmosPage() {
       </header>
 
       <main className="relative z-10">
-        {/* Hero Section (Atmos Typography + Interactive Desktop Window) */}
-        <section className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-lg pt-14 pb-20 flex flex-col gap-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div className="lg:col-span-7 flex flex-col gap-5">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0F1A38]/80 border border-[#7DA0FF]/35 w-fit font-mono text-[12px] text-[#7DA0FF]">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Unified space for curious minds • Odisha &amp; beyond</span>
-              </div>
-              <h1 className="font-display text-[40px] leading-[46px] sm:text-[56px] sm:leading-[62px] lg:text-[64px] lg:leading-[70px] tracking-[-0.03em] font-semibold text-white text-balance">
-                Find your kind of{' '}
-                <span className="bg-gradient-to-r from-[#2F58CC] via-[#0284C7] to-[#1E293B] dark:from-[#7DA0FF] dark:via-[#65C9FF] dark:to-white bg-clip-text text-transparent">
-                  curious.
-                </span>
-              </h1>
+        {/* Editorial Hero */}
+        <section className="max-w-[1200px] mx-auto px-4 lg:px-6 pt-14 pb-16 lg:pt-20 lg:pb-24 flex flex-col gap-12">
+          <div className="max-w-3xl flex flex-col gap-6">
+            <Badge variant="primary" className="w-fit px-3 py-1">
+              Odisha &amp; India • Free Interest Network
+            </Badge>
+
+            <h1 className="font-display text-[38px] leading-[1.08] sm:text-[54px] lg:text-[62px] tracking-[-0.03em] font-semibold text-[var(--ink-primary)] text-balance">
+              Find people you can talk to{' '}
+              <span className="text-[var(--accent)]">for hours.</span>
+            </h1>
+
+            <p className="text-[17px] leading-relaxed text-[var(--ink-muted)] max-w-2xl text-pretty">
+              oneUPONzero connects thoughtful students and young builders through{' '}
+              <span className="text-[var(--ink-primary)] font-medium">85+ curated topics</span>,
+              the 4,500+ OpenAlex subject index, calm niche communities, and real-time text threads—never
+              swipe decks or noisy feeds.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link to={user ? '/discover' : '/signup'}>
+                <Button size="lg">
+                  <Compass className="w-4 h-4" />
+                  <span>{user ? 'Open Discover' : 'Create free profile'}</span>
+                </Button>
+              </Link>
+              <Link to="/communities">
+                <Button variant="secondary" size="lg">
+                  <span>Browse communities</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </Link>
             </div>
 
-            <div className="lg:col-span-5 flex flex-col gap-5">
-              <p className="font-body text-body-lg text-[#9AAAC2] text-pretty">
-                oneUPONzero connects introverted college students and young builders through shared
-                interests, calm communities, and threaded text discussions—built for people you
-                can talk to for hours.
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <Link to={user ? '/discover' : '/signup'}>
-                  <Button size="lg">
-                    <Compass className="w-4 h-4" />
-                    <span>{user ? 'Open Discover' : 'Join oneUPONzero free'}</span>
-                  </Button>
-                </Link>
-                <Link to="/communities">
-                  <Button
-                    variant="secondary"
-                    size="lg"
-                    className="bg-white/[0.04] border-white/15 hover:border-[#7DA0FF]/60"
-                  >
-                    <span>Explore communities</span>
-                  </Button>
-                </Link>
-              </div>
+            {/* Topic Realms Strip */}
+            <div className="flex flex-wrap gap-1.5 pt-2">
+              {TOPIC_REALMS.map((realm) => (
+                <span
+                  key={realm}
+                  className="px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[var(--bg-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)]"
+                >
+                  {realm}
+                </span>
+              ))}
             </div>
           </div>
 
-          {/* Atmos-style Interactive macOS Window Preview */}
+          {/* Interactive Workspace Preview Card */}
           <Reveal>
-            <div className="rounded-2xl bg-[#0D111C]/90 backdrop-blur-2xl border border-white/12 shadow-[0_24px_60px_rgba(15,23,42,0.12)] dark:shadow-[0_32px_90px_rgba(0,0,0,0.65),0_0_60px_rgba(49,86,196,0.22)] overflow-hidden">
-              {/* Window Chrome */}
-              <div className="h-11 px-4 border-b border-white/10 bg-white/[0.02] flex items-center justify-between gap-4">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-[11px] text-[#9AAAC2]">
-                    oneUPONzero • Workspace v1.0
-                  </span>
+            <Card className="overflow-hidden shadow-[0_24px_60px_rgba(15,23,42,0.08)] dark:shadow-[0_32px_80px_rgba(0,0,0,0.55)]">
+              <div className="px-4 py-3 border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)]/70 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-[12px] font-mono text-[var(--ink-muted)]">
+                  <BrandLogo size="sm" className="w-5 h-5" />
+                  <span>oneUPONzero workspace</span>
                 </div>
-                <span className="font-mono text-[11px] text-[#7DA0FF] hidden md:inline">
-                  {formattedDate} • {formattedClock}
-                </span>
-              </div>
-
-              {/* Window Body */}
-              <div className="grid grid-cols-1 md:grid-cols-[210px_minmax(0,1fr)] min-h-[380px]">
-                {/* Window Sidebar */}
-                <div className="border-b md:border-b-0 md:border-r border-white/10 p-3 flex md:flex-col gap-1 overflow-x-auto">
+                <div className="flex flex-wrap gap-1">
                   {(
                     [
-                      { id: 'overview', label: 'Overview', icon: Layers },
-                      { id: 'communities', label: 'Communities', icon: Users },
-                      { id: 'matching', label: 'People Match', icon: Sparkles },
-                      { id: 'discussions', label: 'Discussions', icon: MessageSquareText },
+                      { id: 'overview', label: 'Overview' },
+                      { id: 'communities', label: 'Circles' },
+                      { id: 'matching', label: 'Match Math' },
+                      { id: 'discussions', label: 'Threads' },
                     ] as const
-                  ).map((item) => {
-                    const IconComp = item.icon;
-                    const active = previewTab === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setPreviewTab(item.id)}
-                        className={`flex items-center gap-2.5 px-3 py-2 rounded-lg font-label text-label-md whitespace-nowrap transition-colors ${
-                          active
-                            ? 'bg-[#3156C4]/35 text-white border border-[#7DA0FF]/40'
-                            : 'text-[#9AAAC2] hover:text-white hover:bg-white/[0.04]'
-                        }`}
-                      >
-                        <IconComp className="w-4 h-4 text-[#7DA0FF]" />
-                        <span>{item.label}</span>
-                      </button>
-                    );
-                  })}
+                  ).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setPreviewTab(item.id)}
+                      className={`px-3 py-1 rounded-lg text-[12px] font-medium transition-colors ${
+                        previewTab === item.id
+                          ? 'bg-[var(--bg-card)] text-[var(--ink-primary)] border border-[var(--border-hairline)] shadow-sm'
+                          : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
                 </div>
+              </div>
 
-                {/* Window Content Area */}
-                <div className="p-5 sm:p-7 flex flex-col justify-between gap-6">
-                  <AnimatePresence mode="wait">
-                    {previewTab === 'overview' && (
-                      <motion.div
-                        key="overview"
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: 0.2 }}
-                        className="flex flex-col gap-6"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <div>
-                            <p className="font-mono text-[11px] uppercase tracking-wider text-[#7DA0FF]">
-                              System Overview
-                            </p>
-                            <h2 className="font-headline text-headline-sm text-white mt-0.5">
-                              Interest-driven discovery in real time
-                            </h2>
-                          </div>
-                          <Badge variant="success">Live Supabase Sync</Badge>
+              <div className="p-6 sm:p-8 min-h-[290px] flex flex-col justify-between">
+                <AnimatePresence mode="wait">
+                  {previewTab === 'overview' && (
+                    <motion.div
+                      key="overview"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18 }}
+                      className="flex flex-col gap-6"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <h2 className="font-headline text-[20px] font-semibold text-[var(--ink-primary)]">
+                            Built for curious minds, not algorithms
+                          </h2>
+                          <p className="text-[14px] text-[var(--ink-muted)] mt-0.5">
+                            Chronological threads, nested replies, and transparent compatibility.
+                          </p>
                         </div>
+                        <Badge variant="success">Live Supabase Sync</Badge>
+                      </div>
 
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                          <div className="rounded-xl bg-white/[0.04] border border-white/10 p-4">
-                            <p className="font-mono text-[11px] text-[#9AAAC2]">COMMUNITIES</p>
-                            <p className="font-display text-headline-md text-white mt-1 tabular-nums">
-                              {communities.length || 8}
-                            </p>
-                          </div>
-                          <div className="rounded-xl bg-white/[0.04] border border-white/10 p-4">
-                            <p className="font-mono text-[11px] text-[#9AAAC2]">INTERESTS</p>
-                            <p className="font-display text-headline-md text-white mt-1 tabular-nums">
-                              15+
-                            </p>
-                          </div>
-                          <div className="rounded-xl bg-white/[0.04] border border-white/10 p-4">
-                            <p className="font-mono text-[11px] text-[#9AAAC2]">LANGUAGES</p>
-                            <p className="font-display text-headline-md text-[#65C9FF] mt-1">
-                              EN · HI · OR
-                            </p>
-                          </div>
-                          <div className="rounded-xl bg-white/[0.04] border border-white/10 p-4">
-                            <p className="font-mono text-[11px] text-[#9AAAC2]">ADS / SWIPING</p>
-                            <p className="font-display text-headline-md text-[#2FC941] mt-1">
-                              0%
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="rounded-xl bg-gradient-to-r from-[#E8EEFC] to-[#F8FAFC] dark:from-[#0F1A38]/80 dark:to-white/[0.03] border border-[#7DA0FF]/25 p-4 flex flex-wrap items-center justify-between gap-4">
-                          <div>
-                            <p className="font-label text-label-md text-white">
-                              Built for depth, not clicks
-                            </p>
-                            <p className="font-body text-body-sm text-[#9AAAC2]">
-                              Chronological threads, nested replies (depth 3), and weighted peer
-                              matching.
-                            </p>
-                          </div>
-                          <Link to="/signup">
-                            <Button size="sm">Create free profile</Button>
-                          </Link>
-                        </div>
-                      </motion.div>
-                    )}
-
-                    {previewTab === 'communities' && (
-                      <motion.div
-                        key="communities"
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: 0.2 }}
-                        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
-                      >
-                        {(communities.length > 0
-                          ? communities.slice(0, 4)
-                          : [
-                              {
-                                id: '1',
-                                name: 'Space & The Unknown',
-                                category: 'Space',
-                                languages: 'English',
-                                member_count: 0,
-                              },
-                              {
-                                id: '2',
-                                name: 'AI Explorers',
-                                category: 'Artificial Intelligence',
-                                languages: 'English & Odia',
-                                member_count: 0,
-                              },
-                              {
-                                id: '3',
-                                name: 'Psychology Lab',
-                                category: 'Psychology',
-                                languages: 'English & Odia',
-                                member_count: 0,
-                              },
-                              {
-                                id: '4',
-                                name: 'Philosophy Corner',
-                                category: 'Philosophy',
-                                languages: 'Odia, Hindi & English',
-                                member_count: 0,
-                              },
-                            ]
-                        ).map((c) => (
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        {[
+                          { label: 'Communities', value: String(communities.length || 13) },
+                          { label: 'Curated Topics', value: '85+' },
+                          { label: 'OpenAlex Index', value: '4,500+' },
+                          { label: 'Ads / Swiping', value: '0%' },
+                        ].map((stat) => (
                           <div
-                            key={c.id}
-                            className="rounded-xl bg-white/[0.04] border border-white/10 p-4 flex flex-col justify-between gap-2"
+                            key={stat.label}
+                            className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] p-4"
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <p className="font-title text-title-md text-white">{c.name}</p>
-                              <Badge>{c.category}</Badge>
-                            </div>
-                            <p className="font-mono text-[11px] text-[#9AAAC2]">
-                              {c.languages} • {c.member_count} members
+                            <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                              {stat.label}
+                            </p>
+                            <p className="font-display text-[26px] font-semibold text-[var(--ink-primary)] mt-1 tabular-nums">
+                              {stat.value}
                             </p>
                           </div>
                         ))}
-                      </motion.div>
-                    )}
+                      </div>
+                    </motion.div>
+                  )}
 
-                    {previewTab === 'matching' && (
-                      <motion.div
-                        key="matching"
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: 0.2 }}
-                        className="flex flex-col gap-4"
-                      >
-                        <p className="font-mono text-[11px] text-[#7DA0FF]">
-                          TRANSPARENT COMPATIBILITY SCORING
-                        </p>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                          {[
-                            { pct: '60%', label: 'Shared interests' },
-                            { pct: '25%', label: 'Conversation topics' },
-                            { pct: '10%', label: 'Language match' },
-                            { pct: '5%', label: 'Location relevance' },
-                          ].map((w) => (
-                            <div
-                              key={w.label}
-                              className="rounded-xl bg-white/[0.04] border border-white/10 p-4"
-                            >
-                              <p className="font-display text-headline-md text-[#7DA0FF]">
-                                {w.pct}
-                              </p>
-                              <p className="font-body text-body-sm text-[#9AAAC2] mt-1">
-                                {w.label}
-                              </p>
-                            </div>
-                          ))}
+                  {previewTab === 'communities' && (
+                    <motion.div
+                      key="communities"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18 }}
+                      className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                    >
+                      {(communities.length > 0
+                        ? communities.slice(0, 4)
+                        : [
+                            { id: '1', name: 'Space & The Unknown', category: 'Space', languages: 'English', member_count: 18 },
+                            { id: '2', name: 'Mythology & Folklore', category: 'Mythology', languages: 'EN · HI · OR', member_count: 14 },
+                            { id: '3', name: 'AI Explorers', category: 'AI', languages: 'English & Odia', member_count: 22 },
+                            { id: '4', name: 'Philosophy Corner', category: 'Philosophy', languages: 'EN · HI · OR', member_count: 15 },
+                          ]
+                      ).map((c) => (
+                        <div
+                          key={c.id}
+                          className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] p-4 flex flex-col justify-between gap-2"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="font-semibold text-[15px] text-[var(--ink-primary)]">{c.name}</p>
+                            <Badge>{c.category}</Badge>
+                          </div>
+                          <p className="font-mono text-[11px] text-[var(--ink-muted)]">
+                            {c.languages} • {c.member_count} members
+                          </p>
                         </div>
-                      </motion.div>
-                    )}
+                      ))}
+                    </motion.div>
+                  )}
 
-                    {previewTab === 'discussions' && (
-                      <motion.div
-                        key="discussions"
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: 0.2 }}
-                        className="rounded-xl bg-white/[0.04] border border-white/10 p-5 flex flex-col gap-3"
-                      >
-                        <span className="font-mono text-[11px] text-[#65C9FF]">
-                          AI EXPLORERS • # ODIA-NLP
-                        </span>
-                        <h3 className="font-title text-title-lg text-white">
-                          Can small, community-curated datasets outperform web-scale scraping for
-                          Odia NLP?
-                        </h3>
-                        <p className="font-body text-body-md text-[#9AAAC2]">
-                          Threaded replies update in real time via Supabase Realtime—never buried by
-                          viral ranking algorithms.
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+                  {previewTab === 'matching' && (
+                    <motion.div
+                      key="matching"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18 }}
+                      className="grid grid-cols-2 sm:grid-cols-4 gap-3"
+                    >
+                      {[
+                        { pct: '60%', label: 'Shared interests', desc: 'Symmetric overlap' },
+                        { pct: '25%', label: 'Talk topics', desc: 'What you love' },
+                        { pct: '10%', label: 'Languages', desc: 'EN, HI, or Odia' },
+                        { pct: '5%', label: 'Location', desc: 'City or state' },
+                      ].map((w) => (
+                        <div
+                          key={w.label}
+                          className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] p-4"
+                        >
+                          <p className="font-display text-[26px] font-semibold text-[var(--accent)]">
+                            {w.pct}
+                          </p>
+                          <p className="text-[13px] font-semibold text-[var(--ink-primary)] mt-1">
+                            {w.label}
+                          </p>
+                          <p className="text-[12px] text-[var(--ink-muted)] mt-0.5">{w.desc}</p>
+                        </div>
+                      ))}
+                    </motion.div>
+                  )}
+
+                  {previewTab === 'discussions' && (
+                    <motion.div
+                      key="discussions"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18 }}
+                      className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] p-5 flex flex-col gap-2.5"
+                    >
+                      <span className="font-mono text-[11px] text-[var(--accent)]">
+                        AI EXPLORERS • # ODIA-NLP
+                      </span>
+                      <h3 className="text-[17px] font-semibold text-[var(--ink-primary)]">
+                        Can small, community-curated datasets outperform web-scale scraping for Odia NLP?
+                      </h3>
+                      <p className="text-[14px] text-[var(--ink-muted)] leading-relaxed">
+                        Threaded replies update live in real time, shared URLs become clickable references, and conversations stay chronological without viral ranking tricks.
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
-            </div>
+            </Card>
           </Reveal>
         </section>
 
-        {/* How It Works (Atmos 3-Column Feature Strip) */}
-        <section id="how-it-works" className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-lg py-20 border-t border-white/10">
-          <Reveal className="max-w-2xl mb-12">
-            <p className="font-mono text-[12px] uppercase tracking-wider text-[#7DA0FF] mb-2">
-              How it works
+        {/* Bento Feature Strip */}
+        <section id="features" className="max-w-[1200px] mx-auto px-4 lg:px-6 py-16 border-t border-[var(--border-hairline)]">
+          <Reveal className="max-w-xl mb-10">
+            <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--accent)] mb-2">
+              Architecture &amp; Craft
             </p>
-            <h2 className="font-display text-headline-lg text-white">
-              From quiet curiosity to conversations that last hours.
+            <h2 className="font-headline text-[30px] sm:text-[34px] leading-tight font-semibold text-[var(--ink-primary)]">
+              Quiet spaces engineered for long-form curiosity.
             </h2>
           </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               {
-                step: '01',
-                title: 'Share what excites you',
-                body: 'Pick your curiosities across 15+ categories and answer: “What can you talk about for hours?”',
+                icon: Layers,
+                title: '85+ Curated Realms',
+                body: 'Explore everything from Mythology and Literature to Quantum Physics and Systems Design—plus 4,500+ OpenAlex topics.',
               },
               {
-                step: '02',
-                title: 'Discover aligned peers',
-                body: 'Transparent weighted matching surfaces people who share your topics and languages—never swiping.',
+                icon: Sparkles,
+                title: 'Symmetric Matching',
+                body: 'Weighted compatibility (60/25/10/5) connects minds over curiosity and language, never photos or swipe tricks.',
               },
               {
-                step: '03',
-                title: 'Join calm discussions',
-                body: 'Enter focused community channels and exchange nested replies with live Realtime updates.',
+                icon: MessageSquareText,
+                title: 'Threaded Depth',
+                body: 'Chronological discussions, nested replies up to 3 levels, live Realtime popups, and automatic clickable references.',
               },
-            ].map((card, i) => (
-              <Reveal key={card.step} delay={i * 0.08}>
-                <div className="h-full rounded-2xl bg-white/[0.03] border border-white/10 p-6 flex flex-col gap-4 hover:border-[#7DA0FF]/50 transition-colors">
-                  <span className="font-mono text-[12px] text-[#7DA0FF]">{card.step}</span>
-                  <h3 className="font-headline text-title-lg text-white">{card.title}</h3>
-                  <p className="font-body text-body-md text-[#9AAAC2]">{card.body}</p>
-                </div>
-              </Reveal>
-            ))}
+              {
+                icon: ShieldCheck,
+                title: 'RLS Safety Built In',
+                body: 'Private emails stay hidden, blocked users disappear everywhere, and reports go directly to community moderators.',
+              },
+            ].map((item, idx) => {
+              const IconComp = item.icon;
+              return (
+                <Reveal key={item.title} delay={idx * 0.05}>
+                  <Card className="h-full p-5 flex flex-col gap-3">
+                    <span className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/25 text-[var(--accent)] flex items-center justify-center">
+                      <IconComp className="w-4 h-4" />
+                    </span>
+                    <h3 className="text-[16px] font-semibold text-[var(--ink-primary)]">
+                      {item.title}
+                    </h3>
+                    <p className="text-[13.5px] leading-relaxed text-[var(--ink-muted)]">
+                      {item.body}
+                    </p>
+                  </Card>
+                </Reveal>
+              );
+            })}
           </div>
         </section>
 
-        {/* Interactive Discovery & Prompt Showcase (Atmos Assistant Window) */}
-        <section className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-lg py-20 border-t border-white/10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <Reveal className="lg:col-span-5 flex flex-col gap-5">
-              <p className="font-mono text-[12px] uppercase tracking-wider text-[#65C9FF]">
-                Interactive Discovery
+        {/* Interactive Discovery Q&A */}
+        <section className="max-w-[1200px] mx-auto px-4 lg:px-6 py-16 border-t border-[var(--border-hairline)]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <Reveal className="lg:col-span-5 flex flex-col gap-4">
+              <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">
+                Explore Use Cases
               </p>
-              <h2 className="font-display text-headline-lg text-white">
+              <h2 className="font-headline text-[28px] sm:text-[32px] leading-tight font-semibold text-[var(--ink-primary)]">
                 Find people you actually want to talk to.
               </h2>
-              <p className="font-body text-body-md text-[#9AAAC2]">
-                Select a curiosity query to preview how oneUPONzero connects students and young
-                professionals across Odisha and India.
-              </p>
-
-              <div className="flex flex-col gap-2.5 pt-2">
+              <div className="flex flex-col gap-2 pt-2">
                 {PREVIEW_PROMPTS.map((item, idx) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setActivePromptIdx(idx)}
-                    className={`text-left px-4 py-3 rounded-xl border font-label text-label-md transition-all ${
+                    className={`text-left px-4 py-3 rounded-xl border text-[13.5px] font-medium transition-all ${
                       activePromptIdx === idx
-                        ? 'bg-[#121D3B] border-[#7DA0FF]/45 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_4px_14px_rgba(4,7,15,0.35)]'
-                        : 'bg-white/[0.03] border-white/10 text-[#9AAAC2] hover:text-white hover:border-white/25'
+                        ? 'bg-[var(--bg-card)] border-[var(--accent)]/45 text-[var(--ink-primary)] shadow-sm'
+                        : 'bg-[var(--bg-elevated)]/60 border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
                     {item.question}
@@ -584,209 +485,116 @@ export function LandingAtmosPage() {
               </div>
             </Reveal>
 
-            <Reveal delay={0.1} className="lg:col-span-7">
-              <div className="rounded-2xl bg-[#0D111C]/90 border border-white/12 p-6 shadow-[0_24px_70px_rgba(0,0,0,0.55)] flex flex-col gap-5">
-                <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                  <span className="font-mono text-[11px] text-[#7DA0FF]">
-                    oneUPONzero • INTELLIGENCE
+            <Reveal delay={0.08} className="lg:col-span-7">
+              <Card className="p-6 flex flex-col gap-5">
+                <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+                  <span className="font-mono text-[11px] text-[var(--accent)]">
+                    CURIOSITY MATCH PREVIEW
                   </span>
-                  <span className="font-mono text-[11px] text-[#2FC941]">● Connected</span>
+                  <Badge variant="success">Live</Badge>
                 </div>
 
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activePrompt.id}
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.22 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18 }}
                     className="flex flex-col gap-4"
                   >
-                    <p className="font-title text-title-md text-white">{activePrompt.question}</p>
-                    <p className="font-body text-body-md text-[#9AAAC2] leading-relaxed">
+                    <p className="text-[17px] font-semibold text-[var(--ink-primary)]">
+                      {activePrompt.question}
+                    </p>
+                    <p className="text-[14.5px] leading-relaxed text-[var(--ink-muted)]">
                       {activePrompt.answer}
                     </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                       {activePrompt.highlights.map((h) => (
                         <div
                           key={h.label}
-                          className="rounded-xl bg-white/[0.04] border border-white/10 p-4"
+                          className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] p-3.5"
                         >
-                          <p className="font-label text-label-md text-white">{h.label}</p>
-                          <p className="font-body text-body-sm text-[#7DA0FF] mt-1">{h.meta}</p>
+                          <p className="text-[13px] font-semibold text-[var(--ink-primary)]">
+                            {h.label}
+                          </p>
+                          <p className="font-mono text-[11px] text-[var(--ink-muted)] mt-1">
+                            {h.meta}
+                          </p>
                         </div>
                       ))}
                     </div>
                   </motion.div>
                 </AnimatePresence>
-              </div>
+              </Card>
             </Reveal>
           </div>
         </section>
 
-        {/* Live Communities Grid + Atmos Member Spotlight */}
-        <section className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-lg py-20 border-t border-white/10">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
-            <div>
-              <p className="font-mono text-[12px] uppercase tracking-wider text-[#7DA0FF] mb-2">
-                Community-first spaces
-              </p>
-              <h2 className="font-display text-headline-lg text-white">
-                Explore active communities
-              </h2>
-            </div>
-            <Link
-              to="/communities"
-              className="inline-flex items-center gap-1.5 font-label text-label-lg text-[#7DA0FF] hover:underline"
-            >
-              <span>Browse all communities</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {(communities.length > 0
-              ? communities.slice(0, 4)
-              : [
-                  {
-                    id: 'space',
-                    name: 'Space & The Unknown',
-                    category: 'Space',
-                    description:
-                      'Orbital mechanics, JWST spectroscopy, and Samanta Chandrasekhar’s astronomy.',
-                    languages: 'English',
-                    member_count: 0,
-                  },
-                  {
-                    id: 'psych',
-                    name: 'Psychology Lab',
-                    category: 'Psychology',
-                    description:
-                      'Deep dives into memory, cognitive bias, and attention hygiene.',
-                    languages: 'English & Odia',
-                    member_count: 0,
-                  },
-                  {
-                    id: 'tech',
-                    name: 'Tech After Hours',
-                    category: 'Technology',
-                    description:
-                      'Systems architecture, local-first software, and engineering craft.',
-                    languages: 'English & Hindi',
-                    member_count: 0,
-                  },
-                  {
-                    id: 'phil',
-                    name: 'Philosophy Corner',
-                    category: 'Philosophy',
-                    description:
-                      'Slow reading circles on Upanishads, Buddhist logic, and Stoic ethics.',
-                    languages: 'Odia, Hindi & EN',
-                    member_count: 0,
-                  },
-                ]
-            ).map((c, idx) => (
-              <Reveal key={c.id} delay={idx * 0.06}>
-                <Link
-                  to={communities.length > 0 ? `/communities/${c.id}` : '/communities'}
-                  className="h-full rounded-2xl bg-white/[0.03] border border-white/10 p-5 flex flex-col justify-between gap-4 hover:border-[#7DA0FF]/50 transition-colors"
-                >
-                  <div className="flex flex-col gap-2.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-title text-title-md text-white">{c.name}</h3>
-                      <Badge>{c.category}</Badge>
-                    </div>
-                    <p className="font-body text-body-sm text-[#9AAAC2] line-clamp-3">
-                      {c.description}
-                    </p>
-                  </div>
-                  <div className="pt-3 border-t border-white/10 flex items-center justify-between font-mono text-[11px] text-[#7DA0FF]">
-                    <span>{c.languages}</span>
-                    <span>{c.member_count} members</span>
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-
-          {/* Regional Signals & Safety Pillars */}
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {REGIONAL_SIGNALS.map((sig) => (
-              <div
-                key={sig.region}
-                className="rounded-xl bg-[#0F1A38]/40 border border-white/10 px-4 py-3.5 flex items-center justify-between gap-3"
-              >
-                <div>
-                  <p className="font-label text-label-md text-white">{sig.region}</p>
-                  <p className="font-body text-body-sm text-[#9AAAC2]">{sig.metric}</p>
-                </div>
-                <span className="font-mono text-[11px] text-[#2FC941] shrink-0">{sig.status}</span>
+        {/* Regional + Language Strip */}
+        <section className="max-w-[1200px] mx-auto px-4 lg:px-6 py-12 border-t border-[var(--border-hairline)]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <Card className="p-5 flex items-start gap-3">
+              <Globe2 className="w-5 h-5 text-[var(--accent)] shrink-0 mt-0.5" />
+              <div>
+                <p className="text-[14px] font-semibold text-[var(--ink-primary)]">
+                  Bhubaneswar, Cuttack, Rourkela &amp; India
+                </p>
+                <p className="text-[13px] text-[var(--ink-muted)] mt-1">
+                  Started in Odisha for college students &amp; young builders, welcoming everyone globally.
+                </p>
               </div>
-            ))}
+            </Card>
+            <Card className="p-5 flex items-start gap-3">
+              <Users className="w-5 h-5 text-[var(--accent)] shrink-0 mt-0.5" />
+              <div>
+                <p className="text-[14px] font-semibold text-[var(--ink-primary)]">
+                  English · Hindi · Odia
+                </p>
+                <p className="text-[13px] text-[var(--ink-muted)] mt-1">
+                  Pick the languages you think and discuss best in, and filter peers accordingly.
+                </p>
+              </div>
+            </Card>
+            <Card className="p-5 flex items-start gap-3">
+              <Lock className="w-5 h-5 text-[var(--accent)] shrink-0 mt-0.5" />
+              <div>
+                <p className="text-[14px] font-semibold text-[var(--ink-primary)]">
+                  Calm &amp; Ad-Free Forever
+                </p>
+                <p className="text-[13px] text-[var(--ink-muted)] mt-1">
+                  No paywalls, no influencer vanity metrics, and strict RLS privacy controls.
+                </p>
+              </div>
+            </Card>
           </div>
         </section>
 
-        {/* Trust & Security Strip */}
-        <section className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-lg py-12">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-6 flex items-start gap-4">
-              <Lock className="w-5 h-5 text-[#7DA0FF] shrink-0 mt-0.5" />
-              <div>
-                <h3 className="font-title text-title-md text-white">Private by architecture</h3>
-                <p className="font-body text-body-sm text-[#9AAAC2] mt-1">
-                  Private email addresses are never exposed on public profiles. Supabase RLS protects
-                  every row.
-                </p>
-              </div>
-            </div>
-            <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-6 flex items-start gap-4">
-              <ShieldCheck className="w-5 h-5 text-[#65C9FF] shrink-0 mt-0.5" />
-              <div>
-                <h3 className="font-title text-title-md text-white">Built-in safety controls</h3>
-                <p className="font-body text-body-sm text-[#9AAAC2] mt-1">
-                  Block users, hide blocked content automatically, and report inappropriate threads
-                  to moderators.
-                </p>
-              </div>
-            </div>
-            <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-6 flex items-start gap-4">
-              <Globe2 className="w-5 h-5 text-[#2FC941] shrink-0 mt-0.5" />
-              <div>
-                <h3 className="font-title text-title-md text-white">Starting in Odisha</h3>
-                <p className="font-body text-body-sm text-[#9AAAC2] mt-1">
-                  Designed for students and young professionals in English, Hindi, and Odia.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* FAQ Accordion (Atmos FAQ Section) */}
-        <section id="faq" className="max-w-3xl mx-auto px-gutter-md lg:px-gutter-lg py-20 border-t border-white/10">
-          <Reveal className="text-center mb-10">
-            <p className="font-mono text-[12px] uppercase tracking-wider text-[#7DA0FF] mb-2">FAQ</p>
-            <h2 className="font-display text-headline-lg text-white">
-              Answers to common questions
+        {/* FAQ */}
+        <section id="faq" className="max-w-[820px] mx-auto px-4 lg:px-6 py-16 border-t border-[var(--border-hairline)]">
+          <div className="text-center mb-8">
+            <h2 className="font-headline text-[28px] font-semibold text-[var(--ink-primary)]">
+              Frequently asked questions
             </h2>
-          </Reveal>
+          </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2.5">
             {FAQ_ITEMS.map((item, idx) => {
-              const isOpen = openFaqIdx === idx;
+              const isOpen = openFaq === idx;
               return (
-                <div
-                  key={item.q}
-                  className="rounded-xl bg-white/[0.03] border border-white/10 overflow-hidden"
-                >
+                <Card key={item.q} className="overflow-hidden">
                   <button
                     type="button"
-                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
                     className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left"
                   >
-                    <span className="font-title text-title-md text-white">{item.q}</span>
+                    <span className="text-[14.5px] font-semibold text-[var(--ink-primary)]">
+                      {item.q}
+                    </span>
                     <ChevronDown
-                      className={`w-4 h-4 text-[#9AAAC2] transition-transform duration-200 shrink-0 ${
-                        isOpen ? 'rotate-180 text-[#7DA0FF]' : ''
+                      className={`w-4 h-4 text-[var(--accent)] shrink-0 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180' : ''
                       }`}
                     />
                   </button>
@@ -796,123 +604,80 @@ export function LandingAtmosPage() {
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
+                        transition={{ duration: 0.18 }}
                         className="overflow-hidden"
                       >
-                        <p className="px-5 pb-4 font-body text-body-md text-[#9AAAC2]">{item.a}</p>
+                        <p className="px-5 pb-4 text-[13.5px] leading-relaxed text-[var(--ink-muted)] border-t border-[var(--border-hairline)] pt-3">
+                          {item.a}
+                        </p>
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </div>
+                </Card>
               );
             })}
           </div>
         </section>
 
-        {/* Final CTA Banner */}
-        <section className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-lg pb-24">
-          <Reveal>
-            <div className="rounded-2xl bg-gradient-to-br from-[#E8EEFC] via-[#FFFFFF] to-[#EEF2FA] dark:from-[#0F1A38] dark:via-[#0D111C] dark:to-[#090D16] border border-[#7DA0FF]/35 p-8 md:p-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-[0_18px_50px_rgba(15,23,42,0.08)] dark:shadow-[0_0_50px_rgba(49,86,196,0.22)]">
-              <div className="max-w-xl">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[#65C9FF] mb-2">
-                  Get started
-                </p>
-                <h2 className="font-display text-headline-lg text-white">
-                  Start exploring your kind of curious today.
-                </h2>
-                <p className="font-body text-body-md text-[#9AAAC2] mt-2">
-                  Free forever. Connect with thoughtful people across Bhubaneswar, Cuttack,
-                  Rourkela, and beyond.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-3 shrink-0">
-                <Link to="/signup">
-                  <Button size="lg">Create free account</Button>
-                </Link>
-                <Link to="/login">
-                  <Button variant="secondary" size="lg">
-                    Log in
-                  </Button>
-                </Link>
-              </div>
+        {/* Final CTA */}
+        <section className="max-w-[1200px] mx-auto px-4 lg:px-6 pb-20">
+          <Card className="p-8 md:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 bg-gradient-to-br from-[var(--accent-soft)] via-[var(--bg-card)] to-[var(--bg-card)]">
+            <div className="max-w-xl">
+              <h2 className="font-headline text-[28px] sm:text-[32px] font-semibold text-[var(--ink-primary)]">
+                Start exploring your kind of curious today.
+              </h2>
+              <p className="text-[14.5px] text-[var(--ink-muted)] mt-2">
+                Free forever. Connect with thoughtful people across Odisha, India, and beyond.
+              </p>
             </div>
-          </Reveal>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link to="/signup">
+                <Button size="lg">Create free account</Button>
+              </Link>
+              <Link to="/login">
+                <Button variant="secondary" size="lg">
+                  Log in
+                </Button>
+              </Link>
+            </div>
+          </Card>
         </section>
       </main>
 
-      {/* Atmos Multi-Column Footer */}
-      <footer className="relative z-10 border-t border-white/10 bg-[#05070D]">
-        <div className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-lg py-12 grid grid-cols-2 md:grid-cols-4 gap-8">
+      <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-card)]">
+        <div className="max-w-[1200px] mx-auto px-4 lg:px-6 py-10 grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="col-span-2 md:col-span-1 flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <BrandLogo size="sm" />
-              <span className="font-display font-semibold text-title-md text-white">
+              <span className="font-display font-semibold text-[16px] text-[var(--ink-primary)]">
                 oneUPONzero
               </span>
             </div>
-            <p className="font-body text-body-sm text-[#9AAAC2]">
+            <p className="text-[13px] text-[var(--ink-muted)]">
               Find your kind of curious. Built for meaningful text conversations.
             </p>
           </div>
 
-          <div className="flex flex-col gap-2.5">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-[#7DA0FF]">
-              Explore
-            </p>
-            <Link to="/" className="font-body text-body-sm text-[#9AAAC2] hover:text-white">
-              Home
-            </Link>
-            <Link
-              to="/communities"
-              className="font-body text-body-sm text-[#9AAAC2] hover:text-white"
-            >
-              Communities
-            </Link>
-            <Link
-              to="/how-it-works"
-              className="font-body text-body-sm text-[#9AAAC2] hover:text-white"
-            >
-              How it works
-            </Link>
-            <Link to="/about" className="font-body text-body-sm text-[#9AAAC2] hover:text-white">
-              About
-            </Link>
+          <div className="flex flex-col gap-2 text-[13px] text-[var(--ink-muted)]">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">Explore</p>
+            <Link to="/" className="hover:text-[var(--ink-primary)]">Home</Link>
+            <Link to="/communities" className="hover:text-[var(--ink-primary)]">Communities</Link>
+            <Link to="/how-it-works" className="hover:text-[var(--ink-primary)]">How it works</Link>
+            <Link to="/about" className="hover:text-[var(--ink-primary)]">About</Link>
           </div>
 
-          <div className="flex flex-col gap-2.5">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-[#7DA0FF]">
-              Account
-            </p>
-            <Link to="/signup" className="font-body text-body-sm text-[#9AAAC2] hover:text-white">
-              Create account
-            </Link>
-            <Link to="/login" className="font-body text-body-sm text-[#9AAAC2] hover:text-white">
-              Log in
-            </Link>
-            <Link to="/discover" className="font-body text-body-sm text-[#9AAAC2] hover:text-white">
-              Discover
-            </Link>
+          <div className="flex flex-col gap-2 text-[13px] text-[var(--ink-muted)]">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">Account</p>
+            <Link to="/signup" className="hover:text-[var(--ink-primary)]">Create account</Link>
+            <Link to="/login" className="hover:text-[var(--ink-primary)]">Log in</Link>
+            <Link to="/discover" className="hover:text-[var(--ink-primary)]">Discover</Link>
           </div>
 
-          <div className="flex flex-col gap-2.5">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-[#7DA0FF]">
-              Support &amp; Legal
-            </p>
-            <Link to="/help" className="font-body text-body-sm text-[#9AAAC2] hover:text-white">
-              Help &amp; FAQ
-            </Link>
-            <Link to="/privacy" className="font-body text-body-sm text-[#9AAAC2] hover:text-white">
-              Privacy &amp; Terms
-            </Link>
+          <div className="flex flex-col gap-2 text-[13px] text-[var(--ink-muted)]">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">Support</p>
+            <Link to="/help" className="hover:text-[var(--ink-primary)]">Help &amp; FAQ</Link>
+            <Link to="/privacy" className="hover:text-[var(--ink-primary)]">Privacy &amp; Terms</Link>
           </div>
-        </div>
-        <div className="border-t border-white/10 py-5 px-gutter-md lg:px-gutter-lg max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-4">
-          <p className="font-mono text-[11px] text-[#9AAAC2]">
-            © 2026 oneUPONzero. All rights reserved.
-          </p>
-          <p className="font-mono text-[11px] text-[#9AAAC2]">
-            Atmos-inspired interface • Supabase + React
-          </p>
         </div>
       </footer>
     </div>
