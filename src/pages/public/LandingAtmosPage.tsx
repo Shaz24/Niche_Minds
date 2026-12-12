@@ -1,7 +1,14 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'motion/react';
 import {
   ArrowRight,
   ChevronDown,
@@ -114,9 +121,66 @@ function Reveal({
   );
 }
 
+function ResponsiveHeroLogo() {
+  const prefersReduced = useReducedMotion();
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+
+  const springX = useSpring(pointerX, { stiffness: 220, damping: 20, mass: 0.5 });
+  const springY = useSpring(pointerY, { stiffness: 220, damping: 20, mass: 0.5 });
+
+  const rotateY = useTransform(springX, [-0.5, 0.5], [-10, 10]);
+  const rotateX = useTransform(springY, [-0.5, 0.5], [10, -10]);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (prefersReduced || e.pointerType === 'touch') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    pointerX.set((e.clientX - rect.left) / rect.width - 0.5);
+    pointerY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const resetPointer = () => {
+    pointerX.set(0);
+    pointerY.set(0);
+  };
+
+  return (
+    <div
+      style={{ perspective: 900 }}
+      className="relative my-1 w-full flex items-center justify-center px-2"
+    >
+      <motion.div
+        initial={prefersReduced ? false : { opacity: 0, scale: 0.94, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        whileHover={prefersReduced ? undefined : { scale: 1.04 }}
+        whileTap={prefersReduced ? undefined : { scale: 0.97 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        style={prefersReduced ? undefined : { rotateX, rotateY, transformStyle: 'preserve-3d' }}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={resetPointer}
+        onPointerCancel={resetPointer}
+        className="group relative flex items-center justify-center cursor-pointer touch-manipulation"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-4 rounded-full bg-gradient-to-tr from-[#38BDF8]/15 via-[#2563EB]/15 to-[#A855F7]/15 opacity-60 blur-2xl transition-opacity duration-300 group-hover:opacity-100"
+        />
+        <img
+          src="/images/hero-logo.png"
+          alt="oneUPONzero — Find your kind of curious"
+          width={953}
+          height={992}
+          draggable={false}
+          className="relative w-[clamp(11.5rem,38vw,21rem)] max-w-full h-auto aspect-[953/992] object-contain select-none transition-[filter] duration-300 drop-shadow-[0_4px_14px_rgba(15,23,42,0.3)] group-hover:drop-shadow-[0_10px_24px_rgba(37,99,235,0.35)] dark:drop-shadow-[0_12px_34px_rgba(56,189,248,0.2)] dark:group-hover:drop-shadow-[0_16px_46px_rgba(56,189,248,0.38)]"
+        />
+      </motion.div>
+    </div>
+  );
+}
+
 export function LandingAtmosPage() {
   const { user, isConfigured } = useAuth();
-  const prefersReduced = useReducedMotion();
   const [previewTab, setPreviewTab] = useState<PreviewTab>('overview');
   const [activePromptIdx, setActivePromptIdx] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -194,19 +258,8 @@ export function LandingAtmosPage() {
               Odisha &amp; India • Free Interest Network
             </Badge>
 
-            {/* Centered Transparent Brand Logo Showcase */}
-            <motion.div
-              initial={prefersReduced ? false : { opacity: 0, scale: 0.94, y: 8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="relative my-1 flex items-center justify-center"
-            >
-              <img
-                src="/images/hero-logo.png"
-                alt="oneUPONzero — Find your kind of curious"
-                className="w-56 h-auto sm:w-64 md:w-72 object-contain select-none drop-shadow-[0_2px_12px_rgba(15,23,42,0.35)] dark:drop-shadow-[0_12px_36px_rgba(56,189,248,0.22)]"
-              />
-            </motion.div>
+            {/* Centered Responsive Transparent Brand Logo */}
+            <ResponsiveHeroLogo />
 
             <h1 className="font-display text-[36px] leading-[1.08] sm:text-[52px] lg:text-[60px] tracking-[-0.03em] font-semibold text-[var(--ink-primary)] text-balance">
               Find people you can talk to{' '}
