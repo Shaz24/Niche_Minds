@@ -28,6 +28,7 @@ import { listCommunities } from '../../services/community.service';
 import { Badge, Button, Card } from '../../components/ui/primitives';
 import { BrandLogo } from '../../components/ui/BrandLogo';
 import FluxLines from '../../components/ui/FluxLines';
+import TechText from '../../components/ui/TechText';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
 
 type PreviewTab = 'overview' | 'communities' | 'matching' | 'discussions';
@@ -284,10 +285,47 @@ export function LandingAtmosPage() {
             {/* Centered Responsive Transparent Brand Logo */}
             <ResponsiveHeroLogo />
 
-            <h1 className="font-display text-[36px] leading-[1.08] sm:text-[52px] lg:text-[60px] tracking-[-0.03em] font-semibold text-[var(--ink-primary)] text-balance">
-              Find people you can talk to{' '}
-              <span className="text-[var(--accent)]">for hours.</span>
-            </h1>
+            <div className="w-full flex flex-col items-center">
+              <h1 className="sr-only">Find people you can talk to for hours.</h1>
+              <div className="w-full h-[64px] sm:h-[82px] lg:h-[94px] text-[var(--ink-primary)]">
+                <TechText
+                  text="Find people you can"
+                  fontFamily="'Space Grotesk', sans-serif"
+                  fontWeight={600}
+                  fontSize={62}
+                  letterSpacing={-0.03}
+                  color="currentColor"
+                  accentColor={isLight ? '#2563EB' : '#38BDF8'}
+                  reveal="letter"
+                  dashLength={4}
+                  dashGap={2}
+                  specks={15}
+                  intro="none"
+                  introDuration={2}
+                  clickKick
+                  guides={false}
+                />
+              </div>
+              <div className="w-full h-[64px] sm:h-[82px] lg:h-[94px] -mt-2 sm:-mt-3 text-[var(--accent)]">
+                <TechText
+                  text="talk to for hours."
+                  fontFamily="'Space Grotesk', sans-serif"
+                  fontWeight={600}
+                  fontSize={62}
+                  letterSpacing={-0.03}
+                  color="currentColor"
+                  accentColor={isLight ? '#7C3AED' : '#A78BFA'}
+                  reveal="letter"
+                  dashLength={4}
+                  dashGap={2}
+                  specks={15}
+                  intro="none"
+                  introDuration={2}
+                  clickKick
+                  guides={false}
+                />
+              </div>
+            </div>
 
             <p className="text-[17px] leading-relaxed text-[var(--ink-muted)] max-w-2xl text-pretty">
               oneUPONzero connects thoughtful students and young builders through{' '}
